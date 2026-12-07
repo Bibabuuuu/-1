@@ -41,7 +41,8 @@ class LocalPlanningTools:
         try:
             query = json.loads(path.read_text(encoding="utf-8"))
             path.unlink()
-        except FileNotFoundError:
+        except (FileNotFoundError, PermissionError):
+            # A Windows share violation can occur just after the request is renamed into place.
             return
         name, arguments = query["name"], query["arguments"]
         _, callback = self.tools[name]
@@ -76,10 +77,13 @@ def call_local_tool(directory, name, arguments):
     while time.monotonic() < deadline and directory.is_dir():
         try:
             reply = json.loads(reply_path.read_text(encoding="utf-8"))
-        except FileNotFoundError:
+        except (FileNotFoundError, PermissionError):
             reply = None
         if reply is not None:
-            reply_path.unlink(missing_ok=True)
+            try:
+                reply_path.unlink(missing_ok=True)
+            except PermissionError:
+                pass
             return reply
         time.sleep(.025)
     return {"feasible": False, "ok": False, "failure": "The simulator tool did not respond."}

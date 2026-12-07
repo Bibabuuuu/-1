@@ -28,6 +28,11 @@ PARK_JOINTS = {
     "left": (-2.42, .54, .67, 2.07, -2.14, .90, -1.40),
     "right": (-.37, -1.68, 1.22, 2.07, -.04, -.39, .72),
 }
+# Work-ready, downward wrists in front of the mount and on either side of the table.
+READY_JOINTS = {
+    "left": (-2.03338, .81523, .60842, 1.62400, -2.13771, .68455, -1.20389),
+    "right": (1.99743, .79822, -.54959, 1.62393, -1.05822, .70267, 1.24346),
+}
 
 
 def urdf_origin(element):
@@ -188,7 +193,7 @@ class MotionPreviewRejected(RuntimeError):
 class NeroPackArm:
     """Local actuator control and preflight using measured robot joints."""
 
-    def __init__(self, root):
+    def __init__(self, root, *, ready_pose=False):
         self.sim = MjSim.from_xml_string(ET.tostring(root, encoding="unicode"))
         self.model, self.data = self.sim.model._model, self.sim.data._data
         self.probe = mujoco.MjData(self.model)
@@ -209,7 +214,8 @@ class NeroPackArm:
         self.actuators = {side: [self.model.actuator(j.name).id for j in joints] for side, joints in self.joints.items()}
         self.grippers = {side: self.model.actuator(f"{side}_grip").id for side in SIDES}
         self.sites = {side: self.model.site(f"{side}_tcp").id for side in SIDES}
-        for side, q in PARK_JOINTS.items():
+        self.home_joints = READY_JOINTS if ready_pose else PARK_JOINTS
+        for side, q in self.home_joints.items():
             self.data.qpos[self.q_indices[side]] = q
             self.data.ctrl[self.actuators[side]] = q
             for finger, opening in ((1, GRIPPER_TRAVEL), (2, -GRIPPER_TRAVEL)):
@@ -317,6 +323,19 @@ class NeroPackArm:
                 hits.update(pair - set(parts))
         return all(f"nero_{self.side}_gripper_link{i}" in hits for i in (1, 2))
 
+    def tabletop_penetration(self, item):
+        """Read simulated contact depth between the payload and the tabletop."""
+        table = self.model.geom("table_top").id
+        depths = [0.]
+        for contact in self.data.contact:
+            ids = (contact.geom1, contact.geom2)
+            if table in ids and any(self.geoms[g].startswith(item + "_") for g in ids):
+                depths.append(-contact.dist)
+        return max(depths)
+
+    def stop_arm(self):
+        self.data.ctrl[self.actuators[self.side]] = self.data.qpos[self.q_indices[self.side]]
+
     def collision(self, data, *, preview):
         for touch in data.contact:
             if touch.dist > -.0004:
@@ -395,7 +414,7 @@ class NeroPackArm:
         if collision:
             self.guard_hits += 1
             self.contact_stops += 1
-            self.data.ctrl[self.actuators[self.side]] = self.data.qpos[self.q_indices[self.side]]
+            self.stop_arm()
             raise RuntimeError(f"contact guard stopped at {collision}")
         if after_step is not None:
             after_step()
@@ -437,7 +456,7 @@ class NeroPackArm:
 
     def _transfer_path(self, q, start, basis, goal, rotation, pose_is_clear, *, holding):
         rotation_path = Slerp([0, 1], Rotation.from_matrix(np.stack((basis, rotation))))
-        for seed in (q, np.zeros(7), PARK_JOINTS[self.side]):
+        for seed in (q, np.zeros(7), self.home_joints[self.side]):
             target = self.solve(self.side, goal, rotation, seed)
             if target is None:
                 continue
@@ -510,7 +529,7 @@ class NeroPackArm:
             if distance <= tolerance and angle <= .065:
                 return round(float(distance) * 1000, 2)
             self._step(after_step)
-        self.data.ctrl[self.actuators[self.side]] = self.data.qpos[self.q_indices[self.side]]
+        self.stop_arm()
         raise RuntimeError(f"{phase}: {self.side} servo stopped {distance * 1000:.1f} mm from the goal")
 
     def close(self):

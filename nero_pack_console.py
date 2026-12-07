@@ -164,7 +164,7 @@ def request_handler(console):
 def run_scene(console):
     meshes = load_meshes()
     items = tuple(replace(item, mesh=meshes[item.name], half_size=meshes[item.name].half_size) for item in ITEMS)
-    env, _ = make_pack(console.seed, items=items, robot="nero")
+    env, _ = make_pack(console.seed, items=items, robot="nero", ready_pose=console.tool_mode)
     options = view_options()
     packing = PackingJobState()
     last_frame = None

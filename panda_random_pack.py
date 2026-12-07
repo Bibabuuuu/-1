@@ -92,7 +92,7 @@ def add_pack_box(asset, world, xy):
         add_geom(box, flap, "mesh", invisible, mesh=flap, friction=FRICTION)
 
 
-def make_pack(seed, *, preview_models=False, items=ITEMS, robot="panda"):
+def make_pack(seed, *, preview_models=False, items=ITEMS, robot="panda", ready_pose=False):
     rng = np.random.default_rng(seed)
     env = make_lift(horizon=3600, seed=seed) if robot == "panda" else None
     try:
@@ -134,7 +134,7 @@ def make_pack(seed, *, preview_models=False, items=ITEMS, robot="panda"):
             initial[item.name] = [x, y, TABLE_Z + hz + .002, np.cos(yaw / 2), 0, 0, np.sin(yaw / 2)]
 
         if env is None:
-            env = NeroPackArm(root)
+            env = NeroPackArm(root, ready_pose=ready_pose)
         else:
             env.reset_from_xml_string(ET.tostring(root, encoding="unicode"))
             env.sim.data.set_joint_qpos(env.cube.joints[0], [0, 0, -.2, 1, 0, 0, 0])
@@ -356,16 +356,22 @@ def item_bounds(item, yaw=0.0):
     return vertices.min(axis=0), vertices.max(axis=0)
 
 
-def item_clear(cloud, item, center, rotation):
+def points_inside_item(cloud, item, center, rotation):
     local = (cloud - center) @ rotation
     low, high = item_bounds(item)
-    nearby = local[np.all((local >= low) & (local <= high), axis=1)]
+    bounded = np.all((local >= low) & (local <= high), axis=1)
     if item.mesh is None:
-        return len(nearby) < 4
+        return bounded
+    nearby = local[bounded]
     inside = np.zeros(len(nearby), dtype=bool)
     for _, planes in item_collision_parts(item.mesh.collision):
         inside |= np.all(nearby @ planes[:, :3].T + planes[:, 3] <= 0, axis=1)
-    return np.count_nonzero(inside) < 4
+    bounded[bounded] = inside
+    return bounded
+
+
+def item_clear(cloud, item, center, rotation):
+    return np.count_nonzero(points_inside_item(cloud, item, center, rotation)) < 4
 
 
 def held_item_clear(cloud, item, relative, grasp_basis, tcp, tool_rotation):

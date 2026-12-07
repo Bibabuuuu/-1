@@ -12,8 +12,9 @@ from codex_recovery_decision import CodexRequest
 from nero_pack_arm import GRIPPER_TRAVEL
 from packing_ik_mcp import LocalPlanningTools
 from panda_random_pack import (
-    BOX_FLOOR, BOX_HALF, BOX_WALL, TABLE_Z, HeldPackingItem, held_item_clear,
-    locate_box, measure_item, pack_cloud, pack_score_box, pack_score_item, pickup_from_depth, wrist_rotation,
+    BOX_FLOOR, BOX_HALF, BOX_WALL, TABLE_Z, HeldPackingItem, item_clear, item_collision_parts,
+    locate_box, measure_item, pack_cloud, pack_score_box, pack_score_item, pickup_from_depth,
+    points_inside_item, wrist_rotation,
 )
 
 
@@ -28,14 +29,21 @@ MOTION_FIELDS = {
     "tcp_mm": vector_schema(3),
     "orientation": {
         "description": "Null keeps the measured tool orientation. A number is object yaw in degrees for a "
-                       "downward-facing grasp. Four numbers are an absolute tool quaternion [x,y,z,w].",
-        "anyOf": [{"type": "null"}, {"type": "number"}, vector_schema(4)],
+                       "downward-facing grasp. Four numbers are an absolute tool quaternion [x,y,z,w]. "
+                       "For a top grasp pass the orientation from grasp_hint. Its grasp_axis_deg allows "
+                       "either wrist direction on the same line. The feasible path with less joint travel wins.",
+        "anyOf": [{"type": "null"}, {"type": "number"}, vector_schema(4),
+                  {"type": "object", "properties": {"grasp_axis_deg": {"type": "number"}},
+                   "required": ["grasp_axis_deg"], "additionalProperties": False}],
     },
 }
 MAX_OPENING_MM = 2000 * GRIPPER_TRAVEL
+TABLE_CONTACT_TOLERANCE_M = .001
 OPERATOR_PROMPT = (
     "Use the available NERO simulator tools to carry out the operator's task under the scoring rules they give. "
-    "You decide which tools to call and in what order. Tool results report what actually happened, including "
+    "You decide which tools to call and in what order. When following a top-grasp hint, pass its orientation "
+    "object so the motion tool can choose the shorter of the two equivalent jaw directions. "
+    "Tool results report what actually happened, including "
     "rejections and partial motion. Respond in the operator's language. Return done when finished or hold "
     "when the task cannot progress."
 )
@@ -68,11 +76,12 @@ class NeroFastTools:
 
     def tool_set(self):
         return LocalPlanningTools([
-            self._tool("observe_nero", "Read the latest RGB-D item poses, box dimensions, optional top-grasp poses, "
+            self._tool("observe_nero", "Read the latest RGB-D item poses, box dimensions, optional top-grasp poses "
+                       "with an orientation that picks the lower-travel jaw direction, "
                        "measured arm poses and home poses. RGB-D score checks are observations, not ground truth.",
                        {}, [], self.observe, read_only=True),
             self._tool("preview_nero_move", "Check a path to a world TCP pose in millimeters without moving. "
-                       "Returns IK or collision failures. Moving rechecks the scene independently.",
+                       "Reports joint travel or the reason the path failed. Moving rechecks the scene independently.",
                        MOTION_FIELDS, ["arm", "tcp_mm"], partial(self.tcp, execute=False), read_only=True),
             self._tool("move_nero", "Move one arm to a world TCP pose in millimeters while keeping its current "
                        "gripper command. Checks joint limits and the path, then reports measured motion.",
@@ -145,7 +154,10 @@ class NeroFastTools:
                 row["grasp_observation_failure"] = str(error)
             else:
                 grasp[2] = max(grasp[2], support + self.env.finger_depth + .003)
-                row["grasp_hint"] = {"tcp_mm": mm(grasp), "down_yaw_deg": round(math.degrees(yaw), 2)}
+                yaw_deg = math.degrees(yaw)
+                row["grasp_hint"] = {"tcp_mm": mm(grasp), "down_yaw_deg": round(yaw_deg, 2),
+                                     "alternate_down_yaw_deg": round(yaw_deg % 360 - 180, 2),
+                                     "orientation": {"grasp_axis_deg": round(yaw_deg, 2)}}
         return {"arms": {arm: self._arm(arm) for arm in self.env.home}, "items": items,
                 "box": {"center_xy_mm": None if box is None else mm(box), "inside_xy_mm": mm(2 * BOX_HALF),
                         "floor_z_mm": round(1000 * BOX_FLOOR, 2), "rim_z_mm": round(1000 * BOX_WALL, 2)},
@@ -156,9 +168,63 @@ class NeroFastTools:
         if held is None:
             return pack_cloud(frame), None
         tcp, rotation = self.env.pose(arm)
-        forward = (rotation @ held.basis)[:, 0]
-        cloud = pack_cloud(frame, held.item, tcp + rotation @ held.relative, math.atan2(forward[1], forward[0]))
-        return cloud, partial(held_item_clear, cloud, held.item, held.relative, held.basis)
+        center = tcp + rotation @ held.relative
+        basis = rotation @ held.basis
+        forward = basis[:, 0]
+        cloud = pack_cloud(frame, held.item, center, math.atan2(forward[1], forward[0]))
+        cloud = cloud[~points_inside_item(cloud, held.item, center, basis)]
+        vertices = np.vstack([points for points, _ in item_collision_parts(held.item.mesh.collision)])
+        table = self.env.model.geom("table_top")
+        table_low = table.pos[:2] - table.size[:2]
+        table_high = table.pos[:2] + table.size[:2]
+        table_z = float(table.pos[2] + table.size[2])
+        starting_bottom = (vertices @ basis[2] + center[2]).min()
+        lowest = min(table_z, starting_bottom) - TABLE_CONTACT_TOLERANCE_M
+
+        def clear(goal, orientation):
+            payload_center = goal + orientation @ held.relative
+            payload_basis = orientation @ held.basis
+            points = vertices @ payload_basis.T + payload_center
+            low, high = points.min(axis=0), points.max(axis=0)
+            over_table = np.all(high[:2] >= table_low) and np.all(low[:2] <= table_high)
+            if over_table and low[2] < lowest:
+                raise RuntimeError(f"carried {held.item.name} would hit the tabletop")
+            return item_clear(cloud, held.item, payload_center, payload_basis)
+
+        return cloud, clear
+
+    def _record_payload_motion(self, item):
+        tolerance = TABLE_CONTACT_TOLERANCE_M
+        limit = max(tolerance, self.env.tabletop_penetration(item) + tolerance)
+
+        def after_step():
+            nonlocal limit
+            depth = self.env.tabletop_penetration(item)
+            if depth > limit:
+                self.env.stop_arm()
+                raise RuntimeError(f"tabletop contact stopped carried {item}")
+            if depth == 0:
+                limit = tolerance
+            if self.record is not None:
+                self.record()
+
+        return after_step
+
+    def _preview_orientations(self, target, rotations, clear, holding):
+        start = self.env.data.qpos[self.env.q_indices[self.env.side]]
+        feasible, failures = [], []
+        for rotation in rotations:
+            try:
+                path, _ = self.env.preview_motion(target, rotation, "TCP preview",
+                                                  pose_is_clear=clear, holding=holding)
+            except RuntimeError as error:
+                failures.append(str(error))
+                continue
+            travel = np.rad2deg(np.abs(np.diff(np.vstack((start, path)), axis=0)).sum(axis=0))
+            feasible.append((rotation, travel, len(path)))
+        if not feasible:
+            raise RuntimeError(" | ".join(failures))
+        return min(feasible, key=lambda option: option[1].sum())
 
     def tcp(self, arm, tcp_mm, orientation=None, *, execute):
         if not isinstance(arm, str) or arm not in self.env.home:
@@ -166,13 +232,19 @@ class NeroFastTools:
         target = np.asarray(tcp_mm, dtype=float) / 1000
         if target.shape != (3,) or not np.all(np.isfinite(target)):
             raise ValueError("TCP needs three finite world coordinates in millimeters")
-        if orientation is None:
-            rotation = self.env.pose(arm)[1]
+        if isinstance(orientation, dict):
+            axis = orientation.get("grasp_axis_deg")
+            if type(axis) not in (int, float) or not math.isfinite(axis):
+                raise ValueError("grasp axis needs a finite angle in degrees")
+            yaw = math.radians(axis)
+            rotations = (wrist_rotation(yaw), wrist_rotation(yaw + math.pi))
+        elif orientation is None:
+            rotations = (self.env.pose(arm)[1],)
         elif type(orientation) in (int, float):
-            rotation = wrist_rotation(math.radians(orientation))
+            rotations = (wrist_rotation(math.radians(orientation)),)
         else:
-            rotation = Rotation.from_quat(orientation).as_matrix()
-        if rotation.shape != (3, 3) or not np.all(np.isfinite(rotation)):
+            rotations = (Rotation.from_quat(orientation).as_matrix(),)
+        if any(r.shape != (3, 3) or not np.all(np.isfinite(r)) for r in rotations):
             raise ValueError("orientation needs a finite yaw or quaternion")
         frame, _ = self._frame()
         held = self.held.get(arm)
@@ -180,18 +252,24 @@ class NeroFastTools:
         prior_side, prior_item = self.env.side, self.env.item
         self.env.side, self.env.item = arm, self.grip_contacts.get(arm, "")
         try:
+            rotation = rotations[0]
+            planned = {}
+            if not execute or len(rotations) > 1:
+                rotation, travel, steps = self._preview_orientations(target, rotations, clear, held is not None)
+                planned = {"path_control_steps": steps, "joint_travel_deg": round(float(travel.sum()), 1),
+                           "largest_joint_travel_deg": round(float(travel.max()), 1),
+                           "selected_quaternion_xyzw": attitude(rotation)}
             if not execute:
-                path, _ = self.env.preview_motion(target, rotation, "TCP preview",
-                                                  pose_is_clear=clear, holding=held is not None)
-                return {"path_control_steps": len(path), "arm_state": self._arm(arm)}
+                return {**planned, "arm_state": self._arm(arm)}
             self.stage("快层执行末端运动")
             command = 1 - 2 * float(self.env.data.ctrl[self.env.grippers[arm]]) / GRIPPER_TRAVEL
-            error = self.env.move(target, rotation, command, "TCP move", after_step=self.record, pose_is_clear=clear)
             contact = self.grip_contacts.get(arm)
+            record = self.record if contact is None else self._record_payload_motion(contact)
+            error = self.env.move(target, rotation, command, "TCP move", after_step=record, pose_is_clear=clear)
             if contact is not None and not self._pads_touch(self.items[contact]):
                 self.grip_contacts.pop(arm, None)
                 self.held.pop(arm, None)
-            return {"servo_error_mm": error, "arm_state": self._arm(arm)}
+            return {**planned, "servo_error_mm": error, "arm_state": self._arm(arm)}
         finally:
             if not execute:
                 self.env.side, self.env.item = prior_side, prior_item
