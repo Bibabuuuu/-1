@@ -14,6 +14,8 @@ from urllib.parse import urlsplit
 import cv2
 import mujoco
 
+from codex_recovery_decision import configured_codex_model
+from nero_api_planner import OpenAIPlanner, load_api_key
 from nero_pack_arm import CAMERA_VIEWS, CAMERAS, CONTROL_SUBSTEPS
 from nero_fast_tools import NeroFastTools
 from panda_cup_tray_scene import IMAGE_SIZE, view_options
@@ -39,9 +41,11 @@ class OperatorChange(Exception):
 
 
 class Console:
-    def __init__(self, seed, *, tool_mode=False):
+    def __init__(self, seed, *, tool_mode=False, model=None, api=None):
         self.seed = seed
         self.tool_mode = tool_mode
+        self.model = model
+        self.api = api
         self.lock = threading.Lock()
         self.camera = 0
         self.revision = 0
@@ -116,6 +120,7 @@ class Console:
                     "tool_mode": self.tool_mode, "resetting": self.resetting, "scene_version": self.scene_version,
                     "camera": self.camera, "frame_camera": self.frame_camera,
                     "frame_version": self.frame_version, "preview_version": self.preview_version,
+                    "model": self.model, "model_provider": "OpenAI API" if self.api else "ChatGPT 登录",
                     "sim_time": self.sim_time, "events": list(self.events)}
 
 
@@ -284,6 +289,9 @@ def run_round(console, items):
             console.event("fault", reason)
         elif kind == "plan":
             console.event("planner", data["reason"])
+        elif kind == "model":
+            with console.lock:
+                console.model = data["name"]
         elif kind == "ik":
             item = ITEM_NAMES.get(data["item"], data["item"])
             message = "下降路径预演通过" if data["feasible"] else data["failure"]
@@ -337,7 +345,7 @@ def run_round(console, items):
 
                 try:
                     if fast_tools is not None:
-                        fast_tools.run(task, check_operator)
+                        fast_tools.run(task, check_operator, model=console.model, api=console.api)
                     else:
                         _, requests, _, stopped = execute_packing_job(
                             env, views, items, "codex", record, stage,
@@ -362,8 +370,21 @@ def main():
     parser.add_argument("--seed", type=int, default=17)
     parser.add_argument("--port", type=int, default=8877)
     parser.add_argument("--tools", action="store_true", help="let the slow layer call motion tools directly")
+    parser.add_argument("--model", help="select the slow model for --tools")
+    parser.add_argument("--api", type=Path, nargs="?", const=Path(".env.local"), metavar="ENV_FILE",
+                        help="use OpenAI Responses API with OPENAI_API_KEY from the environment or ENV_FILE")
     args = parser.parse_args()
-    console = Console(args.seed, tool_mode=args.tools)
+    if not args.tools and (args.model or args.api):
+        parser.error("--model and --api require --tools")
+    model = args.model or configured_codex_model()
+    api = None
+    if args.api:
+        key = load_api_key(args.api)
+        if not key:
+            parser.error("OPENAI_API_KEY is required for --api")
+        model = model or "gpt-6.2-sol"
+        api = OpenAIPlanner(key, model)
+    console = Console(args.seed, tool_mode=args.tools, model=model, api=api)
     with ThreadingHTTPServer(("127.0.0.1", args.port), request_handler(console)) as server:
         thread = threading.Thread(target=server.serve_forever, daemon=True)
         thread.start()

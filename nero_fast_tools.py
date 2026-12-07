@@ -318,11 +318,17 @@ class NeroFastTools:
             self.held.pop(arm, None)
         return {"both_pads_touch": touching, "arm_state": self._arm(arm)}
 
-    def run(self, task, check_operator):
+    def run(self, task, check_operator, *, model=None, api=None):
         self.stage("慢层选择要调用的工具")
         tool_set = self.tool_set()
-        request = CodexRequest({"task": task}, self.views[0].read().rgb, ("done", "hold"), OPERATOR_PROMPT,
-                               planning_tool=tool_set)
+        frame = self.views[0].read().rgb
+        choices = ("done", "hold")
+        if api is not None:
+            reply = api.run(task, frame, choices, OPERATOR_PROMPT, tool_set, check_operator, self.on_event)
+            self.on_event("plan", reply)
+            return reply
+        request = CodexRequest({"task": task}, frame, choices, OPERATOR_PROMPT,
+                               planning_tool=tool_set, model=model, limit_duration=False)
         try:
             while True:
                 check_operator()

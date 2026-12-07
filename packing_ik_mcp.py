@@ -45,11 +45,16 @@ class LocalPlanningTools:
             # A Windows share violation can occur just after the request is renamed into place.
             return
         name, arguments = query["name"], query["arguments"]
+        reply_path = self.directory / f"packing-ik-reply-{query['id']}.json"
+        write_json(reply_path, self.invoke(name, arguments))
+
+    def invoke(self, name, arguments):
+        if not isinstance(name, str) or name not in self.tools or not isinstance(arguments, dict):
+            return {"ok": False, "failure": "Invalid tool name or arguments"}
         _, callback = self.tools[name]
         result = callback(arguments)
         self.calls.append({"tool": name, "arguments": arguments, "result": result})
-        reply_path = self.directory / f"packing-ik-reply-{query['id']}.json"
-        write_json(reply_path, result)
+        return result
 
 
 class PackingIKTool(LocalPlanningTools):

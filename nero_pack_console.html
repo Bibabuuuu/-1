@@ -51,6 +51,7 @@
     #reset { border-color: var(--border); }
     aside { display: flex; align-self: start; flex-direction: column; }
     form { display: grid; gap: 10px; padding: 15px; border-bottom: 1px solid var(--line); }
+    #planner-model { margin-top: 4px; }
     textarea {
       resize: vertical; min-height: 84px; color: var(--text); background: #111a1e; border: 1px solid var(--line);
       border-radius: 9px; padding: 10px 11px; font-size: 14px; line-height: 1.6;
@@ -119,7 +120,10 @@
     </section>
     <aside aria-label="慢层指令与反馈">
       <form id="command">
-        <label for="task">给慢层的指令</label>
+        <div>
+          <label for="task">给慢层的指令</label>
+          <p id="planner-model" class="caption" hidden></p>
+        </div>
         <textarea id="task" maxlength="2000" placeholder="先把玩具车放进盒子，给锤子留出位置。"></textarea>
         <div class="actions">
           <button type="submit" id="send" class="primary" disabled title="Ctrl + Enter">发送指令</button>
@@ -138,6 +142,7 @@
     const labels = { operator: "你的指令", planner: "慢层回复", fault: "执行反馈", preview: "预演与观测", motion: "动作结果", system: "场景" };
     const input = byId("task"), send = byId("send"), stop = byId("stop"), reset = byId("reset");
     const picture = byId("picture"), events = byId("events"), banner = byId("status");
+    const planner = byId("planner-model");
     let lastFrame = 0, lastPreview = 0, lastEvent = 0, sceneVersion = 0;
     let ready = false, active = false, sending = false, resetPending = null;
 
@@ -215,6 +220,9 @@
         for (const button of cameraButtons) {
           button.setAttribute("aria-pressed", Number(button.dataset.camera) === state.camera);
         }
+        const modelLabel = (state.model || "Codex 默认模型") + " · " + state.model_provider;
+        if (planner.textContent !== modelLabel) planner.textContent = modelLabel;
+        planner.hidden = false;
         byId("scene").textContent = "种子 " + state.seed + " · 仿真 " + state.sim_time.toFixed(1) + " s · " + state.step + " 步";
         byId("camera-label").textContent = "· " + cameraButtons[state.frame_camera].getAttribute("aria-label");
         if (!ready) {

@@ -28,6 +28,30 @@ DECISION_SCHEMA = {
 }
 
 
+def configured_codex_model():
+    """Read the global model the ephemeral Codex child would normally use."""
+    try:
+        import tomllib
+    except ModuleNotFoundError:
+        return None
+    home = Path(os.environ.get("CODEX_HOME") or Path.home() / ".codex")
+    try:
+        with (home / "config.toml").open("rb") as config:
+            model = tomllib.load(config).get("model")
+    except (OSError, tomllib.TOMLDecodeError):
+        return None
+    return model.strip() if isinstance(model, str) and model.strip() else None
+
+
+def decision_schema(choices, fields=None):
+    fields = fields or {}
+    return {**DECISION_SCHEMA, "properties": {
+        **DECISION_SCHEMA["properties"],
+        "decision": {"type": "string", "enum": list(choices)},
+        **fields,
+    }, "required": [*DECISION_SCHEMA["required"], *fields]}
+
+
 def codex_process_environment():
     child_env = os.environ.copy()
     child_env.pop("OPENAI_API_KEY", None)
@@ -53,7 +77,8 @@ def codex_process_environment():
 class CodexRequest:
     """Run inference in a child process, optionally with a local planning tool."""
 
-    def __init__(self, observation, frame, choices, instruction, *, response_fields=None, planning_tool=None):
+    def __init__(self, observation, frame, choices, instruction, *, response_fields=None, planning_tool=None,
+                 model=None, limit_duration=True):
         self.choices = choices
         self.response_fields = response_fields or {}
         self.started = time.monotonic()
@@ -62,7 +87,9 @@ class CodexRequest:
         self.directory = None
         self.route = None
         self.planning_tool = planning_tool
-        self.timeout = MODEL_TIMEOUT_S if planning_tool is None else MODEL_TOOL_TIMEOUT_S
+        self.timeout = None
+        if limit_duration:
+            self.timeout = MODEL_TIMEOUT_S if planning_tool is None else MODEL_TOOL_TIMEOUT_S
         cli = shutil.which("codex")
         if cli is None:
             self.cancel("Codex CLI is unavailable")
@@ -75,11 +102,7 @@ class CodexRequest:
         self.reply_file = request_dir / "reply.json"
         frame_file = request_dir / "scene.png"
         self.events_file = request_dir / "events.jsonl"
-        schema = {**DECISION_SCHEMA, "properties": {
-            **DECISION_SCHEMA["properties"],
-            "decision": {"type": "string", "enum": list(choices)},
-            **self.response_fields,
-        }, "required": [*DECISION_SCHEMA["required"], *self.response_fields]}
+        schema = decision_schema(choices, self.response_fields)
         try:
             schema_file.write_text(json.dumps(schema), encoding="utf-8")
             Image.fromarray(frame).save(frame_file)
@@ -89,7 +112,7 @@ class CodexRequest:
             command = [
                 cli, "-a", "never", "exec", "--sandbox", "read-only", "--skip-git-repo-check",
                 "--ephemeral", "-c", 'model_reasoning_effort="low"', "--json",
-                *tool_config,
+                *(["--model", model] if model else []), *tool_config,
                 "--output-schema", str(schema_file), "--output-last-message", str(self.reply_file),
                 "--image", str(frame_file), "--", "-",
             ]
@@ -125,7 +148,7 @@ class CodexRequest:
         if self.result is not None:
             return self.result
         if self.process.poll() is None:
-            if time.monotonic() - self.started >= self.timeout:
+            if self.timeout is not None and time.monotonic() - self.started >= self.timeout:
                 return self.cancel("Codex decision timed out")
             if self.planning_tool is not None:
                 self.planning_tool.poll()
