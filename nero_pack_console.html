@@ -189,7 +189,8 @@
         for (const button of cameraButtons) {
           button.setAttribute("aria-pressed", Number(button.dataset.camera) === state.camera);
         }
-        byId("scene").textContent = `种子 ${state.seed}  ·  仿真步 ${state.step}`;
+        const mode = state.tool_mode ? "工具实验  ·  " : "";
+        byId("scene").textContent = `${mode}种子 ${state.seed}  ·  仿真步 ${state.step}`;
         byId("camera-label").textContent = cameraButtons[state.frame_camera].textContent;
         if (state.frame_version !== lastFrame) {
           lastFrame = state.frame_version;

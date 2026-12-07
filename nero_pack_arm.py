@@ -425,7 +425,8 @@ class NeroPackArm:
         count = max(1, int(np.ceil(max(travel / .045, turn / .31))))
         slerp = Slerp([0, 1], Rotation.from_matrix(np.stack((basis, rotation))))
         path = []
-        for part in np.linspace(0, 1, count + 1)[1:]:
+        for index in range(1, count + 1):
+            part = index / count
             point = start + part * (goal - start)
             target = self.solve(self.side, point, slerp(part).as_matrix(), q)
             if target is None:
@@ -472,22 +473,31 @@ class NeroPackArm:
         joint_travel = np.abs(np.diff(np.vstack((start, path)), axis=0)).sum()
         return joint_travel + np.arccos(np.clip(upright, -1, 1))
 
-    def move(self, goal, rotation, gripper, phase, _geoms=(), after_step=None, tolerance=.006,
-             *, monitor_contacts=True, pose_is_clear=None):
+    def preview_motion(self, goal, rotation, phase, *, pose_is_clear=None, holding=False):
+        """Compute the same path used before servo execution, without changing live controls."""
         start, basis = self.pose()
         q = self.data.qpos[self.q_indices[self.side]].copy()
         self._copy_robot_to_probe()
         try:
-            path = self._cartesian_path(q, start, basis, goal, rotation, pose_is_clear)
+            return self._cartesian_path(q, start, basis, goal, rotation, pose_is_clear), False
         except RuntimeError as error:
             if pose_is_clear is None:
-                self.guard_hits += "preview stopped" in str(error)
                 raise MotionPreviewRejected(f"{phase}: {error}") from error
             try:
-                path = self._transfer_path(q, start, basis, goal, rotation, pose_is_clear, holding=gripper > 0)
+                return self._transfer_path(q, start, basis, goal, rotation, pose_is_clear, holding=holding), True
             except RuntimeError as fallback:
-                raise MotionPreviewRejected(f"{phase}: {fallback}") from fallback
-            self.joint_space_transfers += 1
+                raise MotionPreviewRejected(f"{phase}: {error}. {fallback}") from fallback
+
+    def move(self, goal, rotation, gripper, phase, _geoms=(), after_step=None, tolerance=.006,
+             *, monitor_contacts=True, pose_is_clear=None):
+        try:
+            path, fallback = self.preview_motion(goal, rotation, phase, pose_is_clear=pose_is_clear,
+                                                 holding=gripper > 0)
+        except MotionPreviewRejected as error:
+            if pose_is_clear is None:
+                self.guard_hits += "preview stopped" in str(error)
+            raise
+        self.joint_space_transfers += int(fallback)
         self.path_checks += 1
         self.data.ctrl[self.grippers[self.side]] = self._gripper_position(gripper)
         for point in path:

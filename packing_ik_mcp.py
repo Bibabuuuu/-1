@@ -1,4 +1,4 @@
-"""Expose one local, read-only packing preview to the Codex planning subprocess."""
+"""Bridge Codex tool requests to the simulator process that owns the scene."""
 from __future__ import annotations
 
 import json
@@ -20,24 +20,16 @@ def write_json(path, payload):
     pending.replace(path)
 
 
-class PackingIKTool:
-    def __init__(self, input_schema, check):
-        self.input_schema = input_schema
-        self.check = check
+class LocalPlanningTools:
+    result_key = "tool_calls"
+
+    def __init__(self, tools):
+        self.tools = {spec["name"]: (spec, callback) for spec, callback in tools}
         self.calls = []
 
     def configure(self, directory):
         self.directory = directory
-        write_json(directory / SCHEMA_FILE, {
-            "name": TOOL_NAME,
-            "description": (
-                "Check a candidate packing move against the latest NERO observations. Reports grasp and "
-                "descent IK and descent-path preflight. Uses the same item, landing and approach fields as "
-                "a plan move. This tool does not execute the move or advance the robot."
-            ),
-            "inputSchema": self.input_schema,
-            "annotations": {"readOnlyHint": True},
-        })
+        write_json(directory / SCHEMA_FILE, [spec for spec, _ in self.tools.values()])
         args = ["-u", str(Path(__file__).resolve()), str(directory)]
         return ["-c", f"mcp_servers.rua_ik.command={json.dumps(sys.executable)}",
                 "-c", f"mcp_servers.rua_ik.args={json.dumps(args)}",
@@ -51,15 +43,34 @@ class PackingIKTool:
             path.unlink()
         except FileNotFoundError:
             return
-        result = self.check(query["arguments"])
-        self.calls.append({"arguments": query["arguments"], "result": result})
+        name, arguments = query["name"], query["arguments"]
+        _, callback = self.tools[name]
+        result = callback(arguments)
+        self.calls.append({"tool": name, "arguments": arguments, "result": result})
         reply_path = self.directory / f"packing-ik-reply-{query['id']}.json"
         write_json(reply_path, result)
 
 
-def call_preview(directory, arguments):
+class PackingIKTool(LocalPlanningTools):
+    result_key = "ik_tool_calls"
+
+    def __init__(self, input_schema, check):
+        self.check = check
+        super().__init__([({
+            "name": TOOL_NAME,
+            "description": (
+                "Check a candidate packing move against the latest NERO observations. Reports grasp and "
+                "descent IK and descent-path preflight. Uses the same item, landing and approach fields as "
+                "a plan move. This tool does not execute the move or advance the robot."
+            ),
+            "inputSchema": input_schema,
+            "annotations": {"readOnlyHint": True},
+        }, check)])
+
+
+def call_local_tool(directory, name, arguments):
     call_id = uuid4().hex
-    write_json(directory / QUERY_FILE, {"id": call_id, "arguments": arguments})
+    write_json(directory / QUERY_FILE, {"id": call_id, "name": name, "arguments": arguments})
     reply_path = directory / f"packing-ik-reply-{call_id}.json"
     deadline = time.monotonic() + TOOL_TIMEOUT_S - 1
     while time.monotonic() < deadline and directory.is_dir():
@@ -71,11 +82,12 @@ def call_preview(directory, arguments):
             reply_path.unlink(missing_ok=True)
             return reply
         time.sleep(.025)
-    return {"feasible": False, "failure": "The local packing preview did not respond."}
+    return {"feasible": False, "ok": False, "failure": "The simulator tool did not respond."}
 
 
 def serve(directory):
-    tool = json.loads((directory / SCHEMA_FILE).read_text(encoding="utf-8"))
+    specs = json.loads((directory / SCHEMA_FILE).read_text(encoding="utf-8"))
+    tool_names = {spec["name"] for spec in specs}
     for line in sys.stdin.buffer:
         message = json.loads(line)
         if "id" not in message:
@@ -90,9 +102,9 @@ def serve(directory):
                                "capabilities": {"tools": {}},
                                "serverInfo": {"name": "rua_ik", "version": "1.0.0"}}
         elif method == "tools/list":
-            reply["result"] = {"tools": [tool]}
-        elif method == "tools/call" and params.get("name") == TOOL_NAME:
-            result = call_preview(directory, params.get("arguments", {}))
+            reply["result"] = {"tools": specs}
+        elif method == "tools/call" and params.get("name") in tool_names:
+            result = call_local_tool(directory, params["name"], params.get("arguments", {}))
             reply["result"] = {"content": [{"type": "text", "text": json.dumps(result)}],
                                "structuredContent": result}
         elif method == "ping":

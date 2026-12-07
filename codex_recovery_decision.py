@@ -118,7 +118,7 @@ class CodexRequest:
             "codex_exit_code": None if self.process is None else self.process.returncode,
         }
         if self.planning_tool is not None:
-            self.result["ik_tool_calls"] = self.planning_tool.calls
+            self.result[self.planning_tool.result_key] = self.planning_tool.calls
         return self.result
 
     def poll(self):

@@ -15,6 +15,7 @@ import cv2
 import mujoco
 
 from nero_pack_arm import CAMERA_VIEWS, CAMERAS, CONTROL_SUBSTEPS
+from nero_fast_tools import NeroFastTools
 from panda_cup_tray_scene import IMAGE_SIZE, view_options
 from panda_pack_meshes import load_meshes
 from panda_random_pack import ITEMS, PackingJobState, execute_packing_job, make_pack
@@ -38,8 +39,9 @@ class OperatorChange(Exception):
 
 
 class Console:
-    def __init__(self, seed):
+    def __init__(self, seed, *, tool_mode=False):
         self.seed = seed
+        self.tool_mode = tool_mode
         self.lock = threading.Lock()
         self.camera = 0
         self.revision = 0
@@ -77,6 +79,7 @@ class Console:
     def snapshot(self):
         with self.lock:
             return {"seed": self.seed, "phase": self.phase, "active": self.active, "step": self.step,
+                    "tool_mode": self.tool_mode,
                     "camera": self.camera, "frame_camera": self.frame_camera,
                     "frame_version": self.frame_version, "events": list(self.events)}
 
@@ -216,11 +219,25 @@ def run_scene(console):
             item = ITEM_NAMES.get(data["item"], data["item"])
             destination = "箱内" if data["destination"] == "box" else "桌面"
             console.event("motion", f"{item}已放到{destination}，通过视觉复核")
+        elif kind == "tool":
+            tool, result = data["tool"], data["result"]
+            labels = {"observe_nero": "读取场景", "preview_nero_move": "预演位姿",
+                      "move_nero": "移动末端", "set_nero_gripper": "调整夹爪"}
+            label = labels[tool]
+            if not result["ok"]:
+                console.event("fault", f"{label} · {result['failure']}")
+            elif tool == "move_nero":
+                console.event("motion", f"{label} · 到位误差 {result['servo_error_mm']} mm")
+            elif tool == "set_nero_gripper":
+                console.event("motion", f"{label} · 实测开度 {result['arm_state']['opening_mm']} mm")
+            else:
+                console.event("preview", f"{label} · 慢层已收到结果")
 
     try:
         with mujoco.Renderer(env.model, height=450, width=720) as renderer, \
                 mujoco.Renderer(env.model, height=IMAGE_SIZE, width=IMAGE_SIZE * 3 // 2) as sensing:
             views = (*[RGBD(env, sensing, name, robot_prefixes=("nero_",)) for name in CAMERAS], None)
+            fast_tools = NeroFastTools(env, views, items, record, stage, on_event) if console.tool_mode else None
             console.status("等待指令", False)
             seen = 0
             while True:
@@ -242,13 +259,16 @@ def run_scene(console):
                             raise OperatorChange
 
                 try:
-                    _, requests, _, stopped = execute_packing_job(
-                        env, views, items, "codex", record, stage,
-                        lambda item: stage(f"准备移动{ITEM_NAMES.get(item, item)}"),
-                        state=packing, task=task, check_operator=check_operator, on_event=on_event,
-                    )
-                    if stopped and (not requests or requests[-1].get("reply", {}).get("reason") != stopped):
-                        console.event("fault", stopped)
+                    if fast_tools is not None:
+                        fast_tools.run(task, check_operator)
+                    else:
+                        _, requests, _, stopped = execute_packing_job(
+                            env, views, items, "codex", record, stage,
+                            lambda item: stage(f"准备移动{ITEM_NAMES.get(item, item)}"),
+                            state=packing, task=task, check_operator=check_operator, on_event=on_event,
+                        )
+                        if stopped and (not requests or requests[-1].get("reply", {}).get("reason") != stopped):
+                            console.event("fault", stopped)
                 except OperatorChange:
                     console.event("motion", "已结束上一条指令")
                 except RuntimeError as error:
@@ -264,8 +284,9 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--seed", type=int, default=17)
     parser.add_argument("--port", type=int, default=8877)
+    parser.add_argument("--tools", action="store_true", help="let the slow layer call motion tools directly")
     args = parser.parse_args()
-    console = Console(args.seed)
+    console = Console(args.seed, tool_mode=args.tools)
     with ThreadingHTTPServer(("127.0.0.1", args.port), request_handler(console)) as server:
         thread = threading.Thread(target=server.serve_forever, daemon=True)
         thread.start()
