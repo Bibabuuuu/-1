@@ -37,9 +37,8 @@ def load_api_key(path):
 
 
 class OpenAIPlanner:
-    def __init__(self, api_key, model):
+    def __init__(self, api_key):
         self._api_key = api_key
-        self.model = model
 
     def _post(self, body):
         request = Request(RESPONSES_URL, data=json.dumps(body, allow_nan=False).encode("utf-8"), headers={
@@ -79,7 +78,7 @@ class OpenAIPlanner:
         check_operator()
         return pending.result()
 
-    def run(self, task, frame, choices, instructions, tools, check_operator, on_event):
+    def run(self, task, frame, choices, instructions, tools, check_operator, on_event, *, model):
         image = BytesIO()
         Image.fromarray(frame).save(image, "JPEG")
         input_items = [{"role": "user", "content": [
@@ -87,7 +86,7 @@ class OpenAIPlanner:
             {"type": "input_image", "image_url": "data:image/jpeg;base64," + b64encode(image.getvalue()).decode("ascii")},
         ]}]
         body = {
-            "model": self.model, "instructions": instructions, "input": input_items, "store": False,
+            "model": model, "instructions": instructions, "input": input_items, "store": False,
             "reasoning": {"effort": "low"}, "parallel_tool_calls": False,
             "tools": [{"type": "function", "name": spec["name"], "description": spec["description"],
                        "parameters": spec["inputSchema"], "strict": False} for spec, _ in tools.tools.values()],
@@ -99,9 +98,9 @@ class OpenAIPlanner:
             output = response.get("output") if isinstance(response, dict) else None
             if not isinstance(output, list) or response.get("status") != "completed":
                 raise RuntimeError("OpenAI API 未完成本次响应")
-            model = response.get("model")
-            if isinstance(model, str) and model:
-                on_event("model", {"name": model})
+            response_model = response.get("model")
+            if isinstance(response_model, str) and response_model:
+                on_event("model", {"name": response_model})
             calls = [item for item in output if item["type"] == "function_call"]
             if not calls:
                 reply_text = "".join(part["text"] for item in output if item["type"] == "message"

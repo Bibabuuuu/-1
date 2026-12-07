@@ -324,7 +324,8 @@ class NeroFastTools:
         frame = self.views[0].read().rgb
         choices = ("done", "hold")
         if api is not None:
-            reply = api.run(task, frame, choices, OPERATOR_PROMPT, tool_set, check_operator, self.on_event)
+            reply = api.run(task, frame, choices, OPERATOR_PROMPT, tool_set, check_operator, self.on_event,
+                            model=model)
             self.on_event("plan", reply)
             return reply
         request = CodexRequest({"task": task}, frame, choices, OPERATOR_PROMPT,

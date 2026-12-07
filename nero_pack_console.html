@@ -51,7 +51,8 @@
     #reset { border-color: var(--border); }
     aside { display: flex; align-self: start; flex-direction: column; }
     form { display: grid; gap: 10px; padding: 15px; border-bottom: 1px solid var(--line); }
-    #planner-model { margin-top: 4px; }
+    .planner-row { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px 10px; margin-top: 5px; }
+    #switch-model { padding: 4px 8px; font-size: 12px; }
     textarea {
       resize: vertical; min-height: 84px; color: var(--text); background: #111a1e; border: 1px solid var(--line);
       border-radius: 9px; padding: 10px 11px; font-size: 14px; line-height: 1.6;
@@ -122,7 +123,10 @@
       <form id="command">
         <div>
           <label for="task">给慢层的指令</label>
-          <p id="planner-model" class="caption" hidden></p>
+          <div class="planner-row">
+            <p id="planner-model" class="caption" aria-live="polite" hidden></p>
+            <button type="button" id="switch-model" title="切换后的模型用于下一条指令" hidden></button>
+          </div>
         </div>
         <textarea id="task" maxlength="2000" placeholder="先把玩具车放进盒子，给锤子留出位置。"></textarea>
         <div class="actions">
@@ -142,13 +146,14 @@
     const labels = { operator: "你的指令", planner: "慢层回复", fault: "执行反馈", preview: "预演与观测", motion: "动作结果", system: "场景" };
     const input = byId("task"), send = byId("send"), stop = byId("stop"), reset = byId("reset");
     const picture = byId("picture"), events = byId("events"), banner = byId("status");
-    const planner = byId("planner-model");
+    const planner = byId("planner-model"), switchModel = byId("switch-model");
     let lastFrame = 0, lastPreview = 0, lastEvent = 0, sceneVersion = 0;
-    let ready = false, active = false, sending = false, resetPending = null;
+    let ready = false, active = false, sending = false, switching = false, resetPending = null;
 
     function controls() {
       const available = ready && resetPending === null;
-      send.disabled = !available || sending || !input.value.trim();
+      send.disabled = !available || sending || switching || !input.value.trim();
+      switchModel.disabled = !available || sending || switching;
       stop.disabled = !available || !active;
       reset.disabled = !available;
     }
@@ -220,9 +225,15 @@
         for (const button of cameraButtons) {
           button.setAttribute("aria-pressed", Number(button.dataset.camera) === state.camera);
         }
-        const modelLabel = (state.model || "Codex 默认模型") + " · " + state.model_provider;
+        let modelLabel = (state.model || "Codex 默认模型") + " · " + state.model_provider;
+        const astraSelected = state.selected_model === "gpt-6.2-astra";
+        if (state.next_model_pending) modelLabel += astraSelected ? " · 下轮 Astra" : " · 下轮 Sol";
         if (planner.textContent !== modelLabel) planner.textContent = modelLabel;
         planner.hidden = false;
+        switchModel.hidden = !state.tool_mode;
+        switchModel.dataset.model = astraSelected ? "gpt-6.2-sol" : "gpt-6.2-astra";
+        const switchLabel = astraSelected ? "切换到 Sol" : "切换到 Astra";
+        if (switchModel.textContent !== switchLabel) switchModel.textContent = switchLabel;
         byId("scene").textContent = "种子 " + state.seed + " · 仿真 " + state.sim_time.toFixed(1) + " s · " + state.step + " 步";
         byId("camera-label").textContent = "· " + cameraButtons[state.frame_camera].getAttribute("aria-label");
         if (!ready) {
@@ -280,6 +291,17 @@
         sending = false;
         controls();
         input.focus();
+      }
+    });
+    switchModel.addEventListener("click", async () => {
+      switching = true;
+      controls();
+      showError("");
+      try { await post("/api/model", { model: switchModel.dataset.model }); }
+      catch (error) { showError(error.message); }
+      finally {
+        switching = false;
+        controls();
       }
     });
     stop.addEventListener("click", async () => {

@@ -24,6 +24,7 @@ from panda_random_pack import ITEMS, PackingJobState, execute_packing_job, make_
 from panda_rgbd import RGBD
 
 
+PLANNER_MODELS = ("gpt-6.2-sol", "gpt-6.2-astra")
 ITEM_NAMES = {"toy_car": "玩具车", "hammer": "锤子", "toothbrush": "牙刷", "shoe": "鞋子"}
 STAGES = {
     "GPT planning from the scene and full task": "慢层根据当前画面规划",
@@ -45,6 +46,8 @@ class Console:
         self.seed = seed
         self.tool_mode = tool_mode
         self.model = model
+        self.task_model = None
+        self.response_model = None
         self.api = api
         self.lock = threading.Lock()
         self.camera = 0
@@ -79,6 +82,9 @@ class Console:
                 return False
             self.revision += 1
             self.task = task
+            if task is not None:
+                self.task_model = self.model
+                self.response_model = None
             self._append_event("operator", task if task is not None else "请求停止当前任务")
             self.phase = "收到指令" if task is not None else "正在停止任务"
             if task is not None:
@@ -91,6 +97,7 @@ class Console:
                 return
             self.revision += 1
             self.task = None
+            self.task_model = self.response_model = None
             self.resetting = True
             self.phase = "正在重置场景"
             self.active = False
@@ -109,18 +116,22 @@ class Console:
                 self._append_event("system", f"已重置种子 {self.seed} 的场景")
             return self.revision
 
-    def status(self, phase, active):
+    def status(self, phase, active, *, revision=None):
         with self.lock:
-            if not self.resetting:
+            if not self.resetting and (revision is None or self.revision == revision):
                 self.phase, self.active = phase, active
 
     def snapshot(self):
         with self.lock:
+            display_model = self.task_model if self.active else self.model
+            if self.response_model and display_model == self.task_model:
+                display_model = self.response_model
             return {"seed": self.seed, "phase": self.phase, "active": self.active, "step": self.step,
                     "tool_mode": self.tool_mode, "resetting": self.resetting, "scene_version": self.scene_version,
                     "camera": self.camera, "frame_camera": self.frame_camera,
                     "frame_version": self.frame_version, "preview_version": self.preview_version,
-                    "model": self.model, "model_provider": "OpenAI API" if self.api else "ChatGPT 登录",
+                    "model": display_model, "model_provider": "OpenAI API" if self.api else "ChatGPT 登录",
+                    "selected_model": self.model, "next_model_pending": self.active and self.task_model != self.model,
                     "sim_time": self.sim_time, "events": list(self.events)}
 
 
@@ -190,6 +201,13 @@ def request_handler(console):
                 console.submit(None)
             elif path == "/api/reset":
                 console.reset()
+            elif path == "/api/model":
+                model = body.get("model")
+                if not console.tool_mode or model not in PLANNER_MODELS:
+                    self.json({"error": "这个模型当前不可选"}, 400)
+                    return
+                with console.lock:
+                    console.model = model
             elif path == "/api/camera":
                 index = body.get("index")
                 if type(index) is not int or not 0 <= index < len(CAMERA_VIEWS):
@@ -291,7 +309,8 @@ def run_round(console, items):
             console.event("planner", data["reason"])
         elif kind == "model":
             with console.lock:
-                console.model = data["name"]
+                if revision == console.revision:
+                    console.response_model = data["name"]
         elif kind == "ik":
             item = ITEM_NAMES.get(data["item"], data["item"])
             message = "下降路径预演通过" if data["feasible"] else data["failure"]
@@ -328,13 +347,13 @@ def run_round(console, items):
                 with console.lock:
                     if console.resetting:
                         return
-                    revision, task = console.revision, console.task
+                    revision, task, task_model = console.revision, console.task, console.task_model
                 if revision == seen:
                     time.sleep(.05)
                     continue
                 seen = revision
                 if task is None:
-                    console.status("等待指令", False)
+                    console.status("等待指令", False, revision=revision)
                     continue
 
                 def check_operator():
@@ -345,7 +364,7 @@ def run_round(console, items):
 
                 try:
                     if fast_tools is not None:
-                        fast_tools.run(task, check_operator, model=console.model, api=console.api)
+                        fast_tools.run(task, check_operator, model=task_model, api=console.api)
                     else:
                         _, requests, _, stopped = execute_packing_job(
                             env, views, items, "codex", record, stage,
@@ -360,7 +379,7 @@ def run_round(console, items):
                     console.event("fault", str(error))
                 finally:
                     del packing.failures[:-10]
-                    console.status("等待指令", False)
+                    console.status("等待指令", False, revision=revision)
     finally:
         env.close()
 
@@ -382,8 +401,8 @@ def main():
         key = load_api_key(args.api)
         if not key:
             parser.error("OPENAI_API_KEY is required for --api")
-        model = model or "gpt-6.2-sol"
-        api = OpenAIPlanner(key, model)
+        model = model or PLANNER_MODELS[0]
+        api = OpenAIPlanner(key)
     console = Console(args.seed, tool_mode=args.tools, model=model, api=api)
     with ThreadingHTTPServer(("127.0.0.1", args.port), request_handler(console)) as server:
         thread = threading.Thread(target=server.serve_forever, daemon=True)
