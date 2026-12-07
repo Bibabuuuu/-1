@@ -16,8 +16,6 @@
       --muted: #a1b7bd;
       --accent: #83e0c6;
       --warning: #ffc393;
-      --left: #83e0c6;
-      --right: #b6b8ff;
     }
     * { box-sizing: border-box; }
     body { margin: 0; background: var(--background); color: var(--text); }
@@ -29,7 +27,6 @@
     h2, label { font-size: 15px; font-weight: 650; }
     main { display: grid; grid-template-columns: minmax(0, 1fr) minmax(310px, 375px); gap: 16px; padding-bottom: 24px; }
     section, aside { background: var(--panel); border: 1px solid var(--line); border-radius: 14px; min-width: 0; }
-    .visuals { display: grid; align-content: start; gap: 12px; min-width: 0; }
     .viewer { align-self: start; overflow: hidden; }
     .bar { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px 14px; padding: 12px 14px; }
     .caption { font-size: 12px; color: var(--muted); font-variant-numeric: tabular-nums; }
@@ -43,14 +40,6 @@
     .camera-list img { display: block; width: 100%; aspect-ratio: 8 / 5; max-height: 79px; background: #0e141c; object-fit: contain; }
     .camera-list .name { display: flex; align-items: center; justify-content: space-between; gap: 5px; padding: 6px 8px; }
     kbd { font-family: inherit; font-size: 10px; min-width: 15px; text-align: center; color: var(--muted); }
-    .trajectory { overflow: hidden; }
-    .trajectory figcaption { border-bottom: 1px solid var(--line); }
-    .trajectory figure { margin: 0; }
-    .legend { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; font-size: 12px; color: var(--muted); }
-    .marker { width: 7px; height: 7px; display: inline-block; margin-right: 5px; border-radius: 50%; background: var(--arm); }
-    .left { --arm: var(--left); }
-    .right { --arm: var(--right); }
-    #trace { display: block; width: 100%; height: 196px; background: #111a22; }
     button, textarea { font: inherit; }
     button {
       color: var(--text); background: #202e36; border: 1px solid var(--line); border-radius: 8px;
@@ -75,16 +64,6 @@
     .status.busy { color: #f2d39a; }
     .status.loading { color: var(--muted); }
     .error { color: var(--warning); }
-    .robot-status { padding: 13px 14px; border-bottom: 1px solid var(--line); }
-    .arm-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin-top: 9px; }
-    .arm-card { min-width: 0; padding: 9px; border: 1px solid var(--line); border-radius: 9px; background: #131d24; }
-    .arm-name { color: var(--arm); font-size: 13px; font-weight: 650; }
-    .arm-hold { min-height: 16px; margin-top: 5px; font-size: 12px; color: var(--muted); overflow-wrap: anywhere; }
-    .grip-value { display: flex; justify-content: space-between; gap: 5px; margin-top: 6px; font-size: 11px; color: var(--muted); font-variant-numeric: tabular-nums; }
-    .arm-card meter { display: block; width: 100%; height: 8px; appearance: none; margin-top: 3px; }
-    .arm-card meter::-webkit-meter-bar { border: 0; border-radius: 4px; background: #293943; }
-    .arm-card meter::-webkit-meter-optimum-value { border-radius: 4px; background: var(--arm); }
-    .tcp { margin-top: 6px; font-size: 10px; color: var(--muted); font-variant-numeric: tabular-nums; line-height: 1.4; overflow-wrap: anywhere; }
     .log-heading { padding: 15px 15px 5px; }
     #events { margin: 0; padding: 0 15px 12px; list-style: none; overflow: auto; max-height: 37vh; }
     #events li { padding: 9px 0; border-bottom: 1px solid var(--line); }
@@ -100,8 +79,6 @@
       header, main { padding-inline: 13px; }
       header { padding-block: 15px; }
       main { grid-template-columns: minmax(0, 1fr); gap: 12px; }
-      .visuals { display: contents; }
-      aside { grid-row: 2; }
       #events { max-height: 32vh; }
       .screen { max-height: 43vh; }
       .camera-list { gap: 5px; padding: 8px; }
@@ -124,37 +101,22 @@
     </div>
   </header>
   <main>
-    <div class="visuals">
-      <section class="viewer" aria-labelledby="video-title">
-        <div class="bar">
-          <h2 id="video-title">实时画面 <span id="camera-label" class="caption">· 全景</span></h2>
-          <p id="scene" class="caption"></p>
-        </div>
-        <div class="screen">
-          <img id="picture" alt="NERO 双臂与装箱工作台的实时仿真画面" hidden>
-          <p id="loading">正在读取相机</p>
-        </div>
-        <div class="camera-list" role="group" aria-label="相机视角">
-          <button type="button" data-camera="0" aria-label="全景" aria-pressed="true" title="快捷键 1"><img alt=""><span class="name">全景<kbd>1</kbd></span></button>
-          <button type="button" data-camera="1" aria-label="头部" aria-pressed="false" title="快捷键 2"><img alt=""><span class="name">头部<kbd>2</kbd></span></button>
-          <button type="button" data-camera="2" aria-label="左腕" aria-pressed="false" title="快捷键 3"><img alt=""><span class="name">左腕<kbd>3</kbd></span></button>
-          <button type="button" data-camera="3" aria-label="右腕" aria-pressed="false" title="快捷键 4"><img alt=""><span class="name">右腕<kbd>4</kbd></span></button>
-        </div>
-      </section>
-      <section class="trajectory" aria-labelledby="trace-title">
-        <figure>
-          <figcaption class="bar">
-            <h2 id="trace-title">末端实际轨迹 · 俯视</h2>
-            <div class="legend">
-              <span class="left"><i class="marker"></i>左臂</span>
-              <span class="right"><i class="marker"></i>右臂</span>
-              <span>X 向右 · Y 向上</span>
-            </div>
-          </figcaption>
-          <canvas id="trace" width="720" height="196" role="img" aria-label="工作台、装箱区域和双臂末端的俯视轨迹"></canvas>
-        </figure>
-      </section>
-    </div>
+    <section class="viewer" aria-labelledby="video-title">
+      <div class="bar">
+        <h2 id="video-title">实时画面 <span id="camera-label" class="caption">· 全景</span></h2>
+        <p id="scene" class="caption"></p>
+      </div>
+      <div class="screen">
+        <img id="picture" alt="NERO 双臂与装箱工作台的实时仿真画面" hidden>
+        <p id="loading">正在读取相机</p>
+      </div>
+      <div class="camera-list" role="group" aria-label="相机视角">
+        <button type="button" data-camera="0" aria-label="全景" aria-pressed="true" title="快捷键 1"><img alt=""><span class="name">全景<kbd>1</kbd></span></button>
+        <button type="button" data-camera="1" aria-label="头部" aria-pressed="false" title="快捷键 2"><img alt=""><span class="name">头部<kbd>2</kbd></span></button>
+        <button type="button" data-camera="2" aria-label="左腕" aria-pressed="false" title="快捷键 3"><img alt=""><span class="name">左腕<kbd>3</kbd></span></button>
+        <button type="button" data-camera="3" aria-label="右腕" aria-pressed="false" title="快捷键 4"><img alt=""><span class="name">右腕<kbd>4</kbd></span></button>
+      </div>
+    </section>
     <aside aria-label="慢层指令与反馈">
       <form id="command">
         <label for="task">给慢层的指令</label>
@@ -165,25 +127,6 @@
         </div>
         <p id="error" class="error" role="alert" hidden></p>
       </form>
-      <div class="robot-status" aria-labelledby="arms-title">
-        <h2 id="arms-title">双臂状态</h2>
-        <div class="arm-grid">
-          <div class="arm-card left" data-arm="left">
-            <p class="arm-name"><i class="marker"></i>左臂</p>
-            <p class="arm-hold" data-held>—</p>
-            <p class="grip-value"><span>夹爪开度</span><span data-opening>—</span></p>
-            <meter aria-label="左夹爪开度" min="0" value="0" max="92"></meter>
-            <p class="tcp" data-tcp>XYZ · mm</p>
-          </div>
-          <div class="arm-card right" data-arm="right">
-            <p class="arm-name"><i class="marker"></i>右臂</p>
-            <p class="arm-hold" data-held>—</p>
-            <p class="grip-value"><span>夹爪开度</span><span data-opening>—</span></p>
-            <meter aria-label="右夹爪开度" min="0" value="0" max="92"></meter>
-            <p class="tcp" data-tcp>XYZ · mm</p>
-          </div>
-        </div>
-      </div>
       <h2 class="log-heading">执行与反馈</h2>
       <p id="empty" class="empty">等待你的第一条指令</p>
       <ol id="events" aria-label="执行记录"></ol>
@@ -195,14 +138,8 @@
     const labels = { operator: "你的指令", planner: "慢层回复", fault: "执行反馈", preview: "预演与观测", motion: "动作结果", system: "场景" };
     const input = byId("task"), send = byId("send"), stop = byId("stop"), reset = byId("reset");
     const picture = byId("picture"), events = byId("events"), banner = byId("status");
-    const trace = byId("trace");
-    const arms = [...document.querySelectorAll("[data-arm]")].map(card => ({
-      name: card.dataset.arm,
-      held: card.querySelector("[data-held]"), opening: card.querySelector("[data-opening]"),
-      tcp: card.querySelector("[data-tcp]"), meter: card.querySelector("meter"),
-    }));
     let lastFrame = 0, lastPreview = 0, lastEvent = 0, sceneVersion = 0;
-    let ready = false, active = false, sending = false, resetPending = null, latestState;
+    let ready = false, active = false, sending = false, resetPending = null;
 
     function controls() {
       const available = ready && resetPending === null;
@@ -230,78 +167,6 @@
       if (!ready) return;
       try { await post("/api/camera", { index }); }
       catch (error) { showError(error.message); }
-    }
-
-    function drawTrajectory() {
-      const width = trace.clientWidth, height = trace.clientHeight;
-      if (!width || !height) return;
-      const ratio = window.devicePixelRatio || 1;
-      const pixelWidth = Math.round(width * ratio), pixelHeight = Math.round(height * ratio);
-      if (trace.width !== pixelWidth || trace.height !== pixelHeight) {
-        trace.width = pixelWidth;
-        trace.height = pixelHeight;
-      }
-      const ctx = trace.getContext("2d");
-      ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
-      ctx.clearRect(0, 0, width, height);
-      if (!latestState?.workspace?.table_center || !ready) return;
-
-      const {table_center: table, table_half_size: half, box_center: box, box_half_size: boxHalf} = latestState.workspace;
-      const points = Object.values(latestState.arms).flatMap(arm => [...arm.trail_mm, arm.tcp_mm.slice(0, 2)]);
-      const xMax = Math.max(half[0], ...points.map(point => Math.abs(point[0] - table[0]))) + 35;
-      const yMax = Math.max(half[1], ...points.map(point => Math.abs(point[1] - table[1]))) + 35;
-      const scale = Math.min((width - 22) / (2 * xMax), (height - 18) / (2 * yMax));
-      const at = ([x, y]) => [width / 2 + (x - table[0]) * scale, height / 2 - (y - table[1]) * scale];
-      const rectangle = ([x, y], [dx, dy], fill, stroke) => {
-        const [left, top] = at([x - dx, y + dy]);
-        ctx.fillStyle = fill;
-        ctx.fillRect(left, top, 2 * dx * scale, 2 * dy * scale);
-        ctx.strokeStyle = stroke;
-        ctx.strokeRect(left, top, 2 * dx * scale, 2 * dy * scale);
-      };
-      ctx.lineWidth = 1;
-      rectangle(table, half, "#202d35", "#60727c");
-      rectangle(box, boxHalf, "#244942", "#5c9889");
-      ctx.font = "11px Microsoft YaHei UI, system-ui, sans-serif";
-      ctx.textAlign = "center";
-      ctx.fillStyle = "#c8d5d8";
-      const [boxX, boxY] = at(box);
-      ctx.fillText("箱口", boxX, boxY + 4);
-      for (const [arm, color] of [["left", "#83e0c6"], ["right", "#b6b8ff"]]) {
-        const state = latestState.arms[arm];
-        if (!state) continue;
-        const [x, y] = at(state.tcp_mm);
-        ctx.beginPath();
-        state.trail_mm.forEach((point, index) => {
-          const [px, py] = at(point);
-          if (index === 0) ctx.moveTo(px, py);
-          else ctx.lineTo(px, py);
-        });
-        ctx.lineTo(x, y);
-        ctx.strokeStyle = color;
-        ctx.lineWidth = 2;
-        ctx.lineCap = "round";
-        ctx.lineJoin = "round";
-        ctx.stroke();
-        ctx.beginPath();
-        ctx.arc(x, y, 4.5, 0, 2 * Math.PI);
-        ctx.fillStyle = color;
-        ctx.fill();
-        ctx.strokeStyle = "#111a22";
-        ctx.lineWidth = 1;
-        ctx.stroke();
-      }
-    }
-
-    function showArms(state) {
-      for (const card of arms) {
-        const arm = ready ? state.arms[card.name] : null;
-        card.held.textContent = arm ? (arm.held ? "持有" + arm.held : "空爪") : "—";
-        card.opening.textContent = arm ? arm.opening_mm.toFixed(1) + " mm" : "—";
-        card.meter.max = state.gripper_max_mm;
-        card.meter.value = arm ? arm.opening_mm : 0;
-        card.tcp.textContent = arm ? arm.tcp_mm.map((value, index) => "XYZ"[index] + value.toFixed(1)).join("  ") + " mm" : "XYZ · mm";
-      }
     }
 
     function appendEvents(data) {
@@ -335,13 +200,11 @@
         const state = await response.json();
         const latestEvent = state.events.at(-1)?.id || 0;
         const sceneChanged = state.scene_version !== sceneVersion;
-        const moved = sceneChanged || state.step !== latestState?.step || state.resetting !== latestState?.resetting;
         if (sceneChanged || state.frame_version < lastFrame || latestEvent < lastEvent) {
           lastFrame = lastPreview = lastEvent = 0;
           events.replaceChildren();
         }
         sceneVersion = state.scene_version;
-        latestState = state;
         if (state.resetting || (resetPending !== null && resetPending !== sceneVersion)) resetPending = null;
         ready = !state.resetting && state.frame_version > 0;
         active = state.active;
@@ -374,8 +237,6 @@
             });
           }
         }
-        showArms(state);
-        if (moved) drawTrajectory();
         appendEvents(state.events);
       } catch {
         ready = active = false;
@@ -394,7 +255,6 @@
         byId("loading").hidden = true;
       }
     });
-    new ResizeObserver(drawTrajectory).observe(trace);
     input.addEventListener("input", controls);
     byId("command").addEventListener("submit", async event => {
       event.preventDefault();

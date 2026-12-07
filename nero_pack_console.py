@@ -14,11 +14,11 @@ from urllib.parse import urlsplit
 import cv2
 import mujoco
 
-from nero_pack_arm import CAMERA_VIEWS, CAMERAS, CONTROL_SUBSTEPS, GRIPPER_TRAVEL
+from nero_pack_arm import CAMERA_VIEWS, CAMERAS, CONTROL_SUBSTEPS
 from nero_fast_tools import NeroFastTools
 from panda_cup_tray_scene import IMAGE_SIZE, view_options
 from panda_pack_meshes import load_meshes
-from panda_random_pack import BOX_HALF, ITEMS, PackingJobState, execute_packing_job, make_pack
+from panda_random_pack import ITEMS, PackingJobState, execute_packing_job, make_pack
 from panda_rgbd import RGBD
 
 
@@ -57,8 +57,6 @@ class Console:
         self.preview_version = 0
         self.step = 0
         self.sim_time = 0.
-        self.arms = {}
-        self.workspace = {}
         self.events = deque(maxlen=100)
         self.next_event = 0
 
@@ -94,14 +92,12 @@ class Console:
             self.active = False
             self.frame = None
             self.previews = ()
-            self.arms = {}
             self.step = 0
             self.sim_time = 0.
             self.events.clear()
 
-    def scene_ready(self, workspace):
+    def scene_ready(self):
         with self.lock:
-            self.workspace = workspace
             self.scene_version += 1
             self.resetting = False
             self.phase = "等待指令"
@@ -120,8 +116,7 @@ class Console:
                     "tool_mode": self.tool_mode, "resetting": self.resetting, "scene_version": self.scene_version,
                     "camera": self.camera, "frame_camera": self.frame_camera,
                     "frame_version": self.frame_version, "preview_version": self.preview_version,
-                    "sim_time": self.sim_time, "arms": self.arms, "workspace": self.workspace,
-                    "gripper_max_mm": GRIPPER_TRAVEL * 2000, "events": list(self.events)}
+                    "sim_time": self.sim_time, "events": list(self.events)}
 
 
 def request_handler(console):
@@ -220,34 +215,14 @@ def run_round(console, items):
     env, _ = make_pack(console.seed, items=items, robot="nero", ready_pose=console.tool_mode)
     options = view_options()
     packing = PackingJobState()
-    fast_tools = None
     start_time = env.data.time
-    trails = {arm: deque(maxlen=180) for arm in env.home}
-    table = env.model.geom("table_top")
-    box_xy = env.data.body("box").xpos[:2]
-    workspace = {
-        "table_center": (table.pos[:2] * 1000).tolist(), "table_half_size": (table.size[:2] * 1000).tolist(),
-        "box_center": (box_xy * 1000).tolist(), "box_half_size": (BOX_HALF * 1000).tolist(),
-    }
     last_frame = None
     last_preview_step = -1
     next_frame = next_preview = next_tick = 0.0
 
-    def track(*, force=False):
-        held = packing.motion.held
-        contacts = fast_tools.grip_contacts if fast_tools is not None else ({held.arm: held.item.name} if held else {})
-        arms = {}
-        for arm, trail in trails.items():
-            position, _ = env.pose(arm)
-            tcp = (position * 1000).round(1).tolist()
-            xy = tcp[:2]
-            if not trail or sum((a - b) ** 2 for a, b in zip(xy, trail[-1])) >= 4:
-                trail.append(xy)
-            arms[arm] = {"tcp_mm": tcp, "opening_mm": round(1000 * env.width(arm), 1),
-                         "held": ITEM_NAMES.get(contacts.get(arm)), "trail_mm": list(trail)}
+    def update_progress(*, force=False):
         with console.lock:
             if not console.resetting or force:
-                console.arms = arms
                 console.step = env.timestep
                 console.sim_time = round(env.data.time - start_time, 2)
 
@@ -289,7 +264,7 @@ def run_round(console, items):
         nonlocal next_tick
         time.sleep(max(0., next_tick - time.monotonic()))
         next_tick = time.monotonic() + env.model.opt.timestep * CONTROL_SUBSTEPS
-        track()
+        update_progress()
         draw()
 
     def stage(phase):
@@ -300,7 +275,7 @@ def run_round(console, items):
         draw()
 
     def on_event(kind, data):
-        track()
+        update_progress()
         if kind == "failure":
             reason = data.get("failure") or data.get("evidence", "执行状态变化")
             held = data.get("held_item")
@@ -337,9 +312,9 @@ def run_round(console, items):
               mujoco.Renderer(env.model, height=IMAGE_SIZE, width=IMAGE_SIZE * 3 // 2) as sensing):
             views = (*[RGBD(env, sensing, name, robot_prefixes=("nero_",)) for name in CAMERAS], None)
             fast_tools = NeroFastTools(env, views, items, record, stage, on_event) if console.tool_mode else None
-            track(force=True)
+            update_progress(force=True)
             draw(force=True)
-            seen = console.scene_ready(workspace)
+            seen = console.scene_ready()
             while True:
                 draw()
                 with console.lock:
