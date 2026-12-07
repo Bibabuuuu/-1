@@ -1,0 +1,282 @@
+"""Local operator console for the NERO MuJoCo packing scene."""
+from __future__ import annotations
+
+import argparse
+from collections import deque
+from dataclasses import replace
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+import json
+from pathlib import Path
+import threading
+import time
+from urllib.parse import urlsplit
+
+import cv2
+import mujoco
+
+from nero_pack_arm import CAMERA_VIEWS, CAMERAS, CONTROL_SUBSTEPS
+from panda_cup_tray_scene import IMAGE_SIZE, view_options
+from panda_pack_meshes import load_meshes
+from panda_random_pack import ITEMS, PackingJobState, execute_packing_job, make_pack
+from panda_rgbd import RGBD
+
+
+ITEM_NAMES = {"toy_car": "玩具车", "hammer": "锤子", "toothbrush": "牙刷", "shoe": "鞋子"}
+STAGES = {
+    "GPT planning from the scene and full task": "慢层根据当前画面规划",
+    "Visually verify lift": "检查抓取",
+    "Verified slot and transfer corridor": "移向落点",
+    "Lower and recheck before release": "下降并复核",
+    "Verify the release": "检查放置结果",
+    "Clear the shared box approach": "腾出箱口附近的工作区",
+    "Shift the wrist to recheck the placement": "调整腕部视角，复核放置",
+}
+
+
+class OperatorChange(Exception):
+    """Leave the current job before the next move or while planning."""
+
+
+class Console:
+    def __init__(self, seed):
+        self.seed = seed
+        self.lock = threading.Lock()
+        self.camera = 0
+        self.revision = 0
+        self.task = None
+        self.phase = "正在加载场景"
+        self.active = False
+        self.frame = None
+        self.frame_version = 0
+        self.frame_camera = 0
+        self.step = 0
+        self.events = deque(maxlen=100)
+        self.next_event = 0
+
+    def _append_event(self, kind, message):
+        self.next_event += 1
+        self.events.append({"id": self.next_event, "kind": kind, "message": message, "time": time.time()})
+
+    def event(self, kind, message):
+        with self.lock:
+            self._append_event(kind, message)
+
+    def submit(self, task):
+        with self.lock:
+            self.revision += 1
+            self.task = task
+            self._append_event("operator", task if task is not None else "请求停止当前任务")
+            self.phase = "收到指令" if task is not None else "正在停止任务"
+            if task is not None:
+                self.active = True
+
+    def status(self, phase, active):
+        with self.lock:
+            self.phase, self.active = phase, active
+
+    def snapshot(self):
+        with self.lock:
+            return {"seed": self.seed, "phase": self.phase, "active": self.active, "step": self.step,
+                    "camera": self.camera, "frame_camera": self.frame_camera,
+                    "frame_version": self.frame_version, "events": list(self.events)}
+
+
+def request_handler(console):
+    page = Path(__file__).with_suffix(".html").read_bytes()
+
+    class Handler(BaseHTTPRequestHandler):
+        def send(self, data, content_type, status=200):
+            self.send_response(status)
+            self.send_header("Content-Type", content_type)
+            self.send_header("Cache-Control", "no-store")
+            self.send_header("Content-Length", str(len(data)))
+            self.end_headers()
+            try:
+                self.wfile.write(data)
+            except (BrokenPipeError, ConnectionResetError, ConnectionAbortedError):
+                pass
+
+        def json(self, value, status=200):
+            self.send(json.dumps(value, ensure_ascii=False).encode(), "application/json; charset=utf-8", status)
+
+        def do_GET(self):
+            path = urlsplit(self.path).path
+            if path == "/":
+                self.send(page, "text/html; charset=utf-8")
+            elif path == "/api/state":
+                self.json(console.snapshot())
+            elif path == "/frame.jpg":
+                with console.lock:
+                    frame = console.frame
+                if frame is None:
+                    self.json({"error": "正在准备画面"}, 503)
+                else:
+                    self.send(frame, "image/jpeg")
+            else:
+                self.json({"error": "页面不存在"}, 404)
+
+        def do_POST(self):
+            origin = self.headers.get("Origin")
+            if origin not in (None, f"http://127.0.0.1:{self.server.server_port}",
+                              f"http://localhost:{self.server.server_port}"):
+                self.json({"error": "指令来自其他页面"}, 403)
+                return
+            try:
+                size = int(self.headers.get("Content-Length", "0"))
+                if self.headers.get_content_type() != "application/json" or not 0 < size <= 16000:
+                    raise ValueError
+                body = json.loads(self.rfile.read(size))
+                if not isinstance(body, dict):
+                    raise ValueError
+            except (ValueError, UnicodeError):
+                self.json({"error": "指令格式无法读取"}, 400)
+                return
+            path = urlsplit(self.path).path
+            if path == "/api/task":
+                task = body.get("text")
+                if not isinstance(task, str) or not task.strip():
+                    self.json({"error": "请输入一条指令"}, 400)
+                    return
+                console.submit(task.strip())
+            elif path == "/api/stop":
+                console.submit(None)
+            elif path == "/api/camera":
+                index = body.get("index")
+                if type(index) is not int or not 0 <= index < len(CAMERA_VIEWS):
+                    self.json({"error": "相机视角不存在"}, 400)
+                    return
+                with console.lock:
+                    console.camera = index
+            else:
+                self.json({"error": "页面不存在"}, 404)
+                return
+            self.json({"ok": True})
+
+        def log_message(self, *_):
+            pass
+
+    return Handler
+
+
+def run_scene(console):
+    meshes = load_meshes()
+    items = tuple(replace(item, mesh=meshes[item.name], half_size=meshes[item.name].half_size) for item in ITEMS)
+    env, _ = make_pack(console.seed, items=items, robot="nero")
+    options = view_options()
+    packing = PackingJobState()
+    last_frame = None
+    next_frame = next_tick = 0.0
+
+    def draw():
+        nonlocal last_frame, next_frame
+        with console.lock:
+            index = console.camera
+        key = (index, env.timestep)
+        now = time.monotonic()
+        if key == last_frame or (last_frame is not None and index == last_frame[0] and now < next_frame):
+            return
+        renderer.update_scene(env.data, camera=CAMERA_VIEWS[index][1], scene_option=options)
+        bgr = cv2.cvtColor(renderer.render(), cv2.COLOR_RGB2BGR)
+        ok, jpeg = cv2.imencode(".jpg", bgr, [cv2.IMWRITE_JPEG_QUALITY, 85])
+        if ok:
+            with console.lock:
+                console.frame = jpeg.tobytes()
+                console.frame_camera = index
+                console.frame_version += 1
+                console.step = env.timestep
+            last_frame, next_frame = key, now + .075
+
+    def record():
+        nonlocal next_tick
+        time.sleep(max(0., next_tick - time.monotonic()))
+        next_tick = time.monotonic() + env.model.opt.timestep * CONTROL_SUBSTEPS
+        draw()
+
+    def stage(phase):
+        if phase.startswith("Approach "):
+            name = phase.removeprefix("Approach ")
+            phase = f"靠近{ITEM_NAMES.get(name, name)}"
+        console.status(STAGES.get(phase, phase), True)
+        draw()
+
+    def on_event(kind, data):
+        if kind == "failure":
+            reason = data.get("failure") or data.get("evidence", "执行状态变化")
+            held = data.get("held_item")
+            if held:
+                reason += f"。当前夹持{ITEM_NAMES.get(held, held)}"
+            console.event("fault", reason)
+        elif kind == "plan":
+            console.event("planner", data["reason"])
+        elif kind == "ik":
+            item = ITEM_NAMES.get(data["item"], data["item"])
+            message = "下降路径预演通过" if data["feasible"] else data["failure"]
+            console.event("preview", f"{item} · {message}")
+        elif kind == "success":
+            item = ITEM_NAMES.get(data["item"], data["item"])
+            destination = "箱内" if data["destination"] == "box" else "桌面"
+            console.event("motion", f"{item}已放到{destination}，通过视觉复核")
+
+    try:
+        with mujoco.Renderer(env.model, height=450, width=720) as renderer, \
+                mujoco.Renderer(env.model, height=IMAGE_SIZE, width=IMAGE_SIZE * 3 // 2) as sensing:
+            views = (*[RGBD(env, sensing, name, robot_prefixes=("nero_",)) for name in CAMERAS], None)
+            console.status("等待指令", False)
+            seen = 0
+            while True:
+                draw()
+                with console.lock:
+                    revision, task = console.revision, console.task
+                if revision == seen:
+                    time.sleep(.05)
+                    continue
+                seen = revision
+                if task is None:
+                    console.status("等待指令", False)
+                    continue
+
+                def check_operator():
+                    draw()
+                    with console.lock:
+                        if revision != console.revision:
+                            raise OperatorChange
+
+                try:
+                    _, requests, _, stopped = execute_packing_job(
+                        env, views, items, "codex", record, stage,
+                        lambda item: stage(f"准备移动{ITEM_NAMES.get(item, item)}"),
+                        state=packing, task=task, check_operator=check_operator, on_event=on_event,
+                    )
+                    if stopped and (not requests or requests[-1].get("reply", {}).get("reason") != stopped):
+                        console.event("fault", stopped)
+                except OperatorChange:
+                    console.event("motion", "已结束上一条指令")
+                except RuntimeError as error:
+                    console.event("fault", str(error))
+                finally:
+                    del packing.failures[:-10]
+                    console.status("等待指令", False)
+    finally:
+        env.close()
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--seed", type=int, default=17)
+    parser.add_argument("--port", type=int, default=8877)
+    args = parser.parse_args()
+    console = Console(args.seed)
+    with ThreadingHTTPServer(("127.0.0.1", args.port), request_handler(console)) as server:
+        thread = threading.Thread(target=server.serve_forever, daemon=True)
+        thread.start()
+        print(f"NERO console at http://127.0.0.1:{server.server_port}/", flush=True)
+        try:
+            run_scene(console)
+        except KeyboardInterrupt:
+            pass
+        finally:
+            server.shutdown()
+
+
+if __name__ == "__main__":
+    main()

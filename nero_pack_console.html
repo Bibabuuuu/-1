@@ -1,0 +1,250 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>NERO 交互操控台</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      font-family: Inter, "Microsoft YaHei UI", "PingFang SC", system-ui, sans-serif;
+      --background: #10171c;
+      --panel: #182228;
+      --border: #334249;
+      --text: #edf4f2;
+      --muted: #a8bcbf;
+      --accent: #83e0c6;
+      --warning: #ffc393;
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; background: var(--background); color: var(--text); }
+    header, main { max-width: 1440px; margin: 0 auto; padding-inline: 26px; }
+    header { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding-block: 23px; }
+    h1, h2, p { margin: 0; }
+    h1 { font-size: clamp(21px, 3vw, 28px); font-weight: 680; letter-spacing: -.025em; }
+    h2, label { font-size: 15px; font-weight: 650; }
+    main { display: grid; grid-template-columns: minmax(0, 1fr) minmax(300px, 360px); gap: 17px; padding-bottom: 24px; }
+    section, aside { background: var(--panel); border: 1px solid var(--border); border-radius: 14px; min-width: 0; }
+    .viewer { align-self: start; overflow: hidden; }
+    .bar, .caption { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 12px 15px; }
+    .bar { min-height: 58px; flex-wrap: wrap; }
+    .caption { min-height: 42px; font-size: 12px; color: var(--muted); }
+    .camera-list, .actions { display: flex; flex-wrap: wrap; gap: 6px; }
+    .screen { position: relative; aspect-ratio: 8 / 5; background: #070b0d; }
+    .screen img { display: block; width: 100%; height: 100%; object-fit: contain; }
+    .screen img[hidden] { display: none; }
+    .screen p { position: absolute; inset: 0; display: grid; place-content: center; color: var(--muted); }
+    .screen p[hidden] { display: none; }
+    button, textarea { font: inherit; }
+    button {
+      color: var(--text); background: #222f35; border: 1px solid var(--border); border-radius: 8px;
+      font-size: 13px; padding: 8px 12px; cursor: pointer;
+    }
+    button:not(:disabled):hover { border-color: var(--accent); }
+    button:disabled { opacity: .46; cursor: default; }
+    button[aria-pressed="true"] { color: var(--accent); border-color: #508478; background: #213e38; }
+    aside { display: flex; flex-direction: column; }
+    form { display: grid; gap: 10px; padding: 15px; border-bottom: 1px solid var(--border); }
+    textarea {
+      resize: vertical; min-height: 92px; color: var(--text); background: #111a1e; border: 1px solid var(--border);
+      border-radius: 9px; padding: 10px 11px; font-size: 14px; line-height: 1.6;
+    }
+    textarea::placeholder { color: #93a8ab; }
+    .primary { border-color: var(--accent); background: var(--accent); color: #0b211e; font-weight: 700; }
+    .actions { justify-content: space-between; }
+    .status, .error { font-size: 13px; line-height: 1.5; }
+    .status { color: var(--accent); white-space: nowrap; }
+    .status.busy { color: #f2d39a; }
+    .error { color: var(--warning); }
+    .log-heading { padding: 15px 15px 5px; }
+    #events { margin: 0; padding: 0 15px 15px; list-style: none; overflow: auto; max-height: 50vh; min-height: 180px; }
+    #events li { padding: 10px 0; border-bottom: 1px solid var(--border); }
+    #events li:last-child { border-bottom: 0; }
+    .event-head { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; }
+    .event-head b { color: var(--accent); font-size: 12px; }
+    [data-kind="fault"] .event-head b { color: var(--warning); }
+    .event-head time { color: var(--muted); font-size: 11px; font-variant-numeric: tabular-nums; }
+    .event-message { margin-top: 4px; font-size: 13px; line-height: 1.55; white-space: pre-wrap; overflow-wrap: anywhere; }
+    .empty { margin: 4px 15px 15px; font-size: 13px; color: var(--muted); }
+    :focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+    @media (max-width: 810px) {
+      header, main { padding-inline: 13px; }
+      header { padding-block: 15px; }
+      main { grid-template-columns: minmax(0, 1fr); gap: 12px; }
+      #events { max-height: 32vh; min-height: 80px; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>NERO 交互操控台</h1>
+    <p id="status" class="status" role="status">正在连接</p>
+  </header>
+  <main>
+    <section class="viewer" aria-labelledby="video-title">
+      <div class="bar">
+        <h2 id="video-title">实时画面</h2>
+        <div class="camera-list" role="group" aria-label="相机视角">
+          <button type="button" data-camera="0" aria-pressed="true" title="快捷键 1">全景</button>
+          <button type="button" data-camera="1" aria-pressed="false" title="快捷键 2">头部</button>
+          <button type="button" data-camera="2" aria-pressed="false" title="快捷键 3">左腕</button>
+          <button type="button" data-camera="3" aria-pressed="false" title="快捷键 4">右腕</button>
+        </div>
+      </div>
+      <div class="screen">
+        <img id="picture" alt="NERO 双臂与装箱工作台的实时仿真画面" hidden>
+        <p id="loading">正在读取相机</p>
+      </div>
+      <p class="caption">
+        <span id="camera-label">全景</span>
+        <span id="scene"></span>
+      </p>
+    </section>
+    <aside aria-label="慢层指令与反馈">
+      <form id="command">
+        <label for="task">给慢层的指令</label>
+        <textarea id="task" maxlength="2000" placeholder="例如：先把玩具车放进盒子，给锤子留出位置。"></textarea>
+        <div class="actions">
+          <button type="submit" id="send" class="primary" disabled title="Ctrl + Enter">发送指令</button>
+          <button type="button" id="stop" disabled title="规划时立即取消。若已经开始移动，当前动作收尾后停止。">停止任务</button>
+        </div>
+        <p id="error" class="error" role="alert" hidden></p>
+      </form>
+      <h2 class="log-heading">执行与反馈</h2>
+      <p id="empty" class="empty">等待你的第一条指令</p>
+      <ol id="events" aria-label="执行记录"></ol>
+    </aside>
+  </main>
+  <script>
+    const byId = id => document.getElementById(id);
+    const cameraButtons = [...document.querySelectorAll("[data-camera]")];
+    const labels = { operator: "你的指令", planner: "慢层回复", fault: "执行反馈", preview: "逆解预演", motion: "动作结果" };
+    const input = byId("task"), send = byId("send"), stop = byId("stop");
+    const picture = byId("picture"), events = byId("events"), banner = byId("status");
+    let lastFrame = 0, lastEvent = 0, ready = false, active = false, sending = false;
+
+    function controls() {
+      send.disabled = !ready || sending || !input.value.trim();
+      stop.disabled = !ready || !active;
+    }
+
+    function showError(message) {
+      const error = byId("error");
+      error.textContent = message;
+      error.hidden = !message;
+    }
+
+    async function post(path, body) {
+      const response = await fetch(path, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(body),
+      });
+      if (!response.ok) throw new Error((await response.json()).error || "指令发送失败");
+    }
+
+    async function selectCamera(index) {
+      try { await post("/api/camera", { index }); }
+      catch (error) { showError(error.message); }
+    }
+
+    function appendEvents(data) {
+      const follow = events.scrollHeight - events.scrollTop - events.clientHeight < 40;
+      for (const event of data) {
+        if (event.id <= lastEvent) continue;
+        const row = document.createElement("li");
+        row.dataset.kind = event.kind;
+        const head = document.createElement("div");
+        head.className = "event-head";
+        const type = document.createElement("b"), time = document.createElement("time");
+        type.textContent = labels[event.kind] || "状态";
+        time.textContent = new Date(event.time * 1000).toLocaleTimeString("zh-CN", { hour12: false });
+        const message = document.createElement("p");
+        message.className = "event-message";
+        message.textContent = event.message;
+        head.append(type, time);
+        row.append(head, message);
+        events.append(row);
+        lastEvent = event.id;
+      }
+      while (events.children.length > 100) events.firstElementChild.remove();
+      byId("empty").hidden = lastEvent > 0;
+      if (follow) events.scrollTop = events.scrollHeight;
+    }
+
+    async function refresh() {
+      try {
+        const response = await fetch("/api/state", { cache: "no-store" });
+        if (!response.ok) throw new Error("服务器不可用");
+        const state = await response.json();
+        const latestEvent = state.events.at(-1)?.id || 0;
+        if (state.frame_version < lastFrame || latestEvent < lastEvent) {
+          lastFrame = lastEvent = 0;
+          events.replaceChildren();
+        }
+        ready = state.frame_version > 0;
+        active = state.active;
+        if (banner.textContent !== state.phase) banner.textContent = state.phase;
+        banner.classList.toggle("busy", active);
+        for (const button of cameraButtons) {
+          button.setAttribute("aria-pressed", Number(button.dataset.camera) === state.camera);
+        }
+        byId("scene").textContent = `种子 ${state.seed}  ·  仿真步 ${state.step}`;
+        byId("camera-label").textContent = cameraButtons[state.frame_camera].textContent;
+        if (state.frame_version !== lastFrame) {
+          lastFrame = state.frame_version;
+          picture.src = "/frame.jpg?v=" + lastFrame;
+        }
+        appendEvents(state.events);
+      } catch {
+        ready = active = false;
+        if (banner.textContent !== "连接中断，正在重试") banner.textContent = "连接中断，正在重试";
+        banner.classList.remove("busy");
+      } finally {
+        controls();
+        setTimeout(refresh, ready ? 100 : 600);
+      }
+    }
+
+    picture.addEventListener("load", () => {
+      picture.hidden = false;
+      byId("loading").hidden = true;
+    });
+    input.addEventListener("input", controls);
+    byId("command").addEventListener("submit", async event => {
+      event.preventDefault();
+      if (send.disabled) return;
+      const text = input.value.trim();
+      sending = true;
+      controls();
+      showError("");
+      try {
+        await post("/api/task", { text });
+        if (input.value.trim() === text) input.value = "";
+      } catch (error) {
+        showError(error.message);
+      } finally {
+        sending = false;
+        controls();
+        input.focus();
+      }
+    });
+    stop.addEventListener("click", async () => {
+      showError("");
+      try { await post("/api/stop", {}); }
+      catch (error) { showError(error.message); }
+    });
+    for (const button of cameraButtons) {
+      button.addEventListener("click", () => selectCamera(Number(button.dataset.camera)));
+    }
+    document.addEventListener("keydown", event => {
+      if (event.isComposing) return;
+      if (event.target === input && event.ctrlKey && event.key === "Enter") byId("command").requestSubmit();
+      if (event.target !== input && /^[1-4]$/.test(event.key) && !event.ctrlKey && !event.altKey && !event.metaKey) {
+        selectCamera(Number(event.key) - 1);
+      }
+    });
+    refresh();
+  </script>
+</body>
+</html>
