@@ -14,11 +14,11 @@ from urllib.parse import urlsplit
 import cv2
 import mujoco
 
-from nero_pack_arm import CAMERA_VIEWS, CAMERAS, CONTROL_SUBSTEPS
+from nero_pack_arm import CAMERA_VIEWS, CAMERAS, CONTROL_SUBSTEPS, GRIPPER_TRAVEL
 from nero_fast_tools import NeroFastTools
 from panda_cup_tray_scene import IMAGE_SIZE, view_options
 from panda_pack_meshes import load_meshes
-from panda_random_pack import ITEMS, PackingJobState, execute_packing_job, make_pack
+from panda_random_pack import BOX_HALF, ITEMS, PackingJobState, execute_packing_job, make_pack
 from panda_rgbd import RGBD
 
 
@@ -48,10 +48,17 @@ class Console:
         self.task = None
         self.phase = "正在加载场景"
         self.active = False
+        self.resetting = True
+        self.scene_version = 0
         self.frame = None
         self.frame_version = 0
         self.frame_camera = 0
+        self.previews = ()
+        self.preview_version = 0
         self.step = 0
+        self.sim_time = 0.
+        self.arms = {}
+        self.workspace = {}
         self.events = deque(maxlen=100)
         self.next_event = 0
 
@@ -61,27 +68,60 @@ class Console:
 
     def event(self, kind, message):
         with self.lock:
-            self._append_event(kind, message)
+            if not self.resetting:
+                self._append_event(kind, message)
 
     def submit(self, task):
         with self.lock:
+            if self.resetting:
+                return False
             self.revision += 1
             self.task = task
             self._append_event("operator", task if task is not None else "请求停止当前任务")
             self.phase = "收到指令" if task is not None else "正在停止任务"
             if task is not None:
                 self.active = True
+            return True
+
+    def reset(self):
+        with self.lock:
+            if self.resetting:
+                return
+            self.revision += 1
+            self.task = None
+            self.resetting = True
+            self.phase = "正在重置场景"
+            self.active = False
+            self.frame = None
+            self.previews = ()
+            self.arms = {}
+            self.step = 0
+            self.sim_time = 0.
+            self.events.clear()
+
+    def scene_ready(self, workspace):
+        with self.lock:
+            self.workspace = workspace
+            self.scene_version += 1
+            self.resetting = False
+            self.phase = "等待指令"
+            if self.scene_version > 1:
+                self._append_event("system", f"已重置种子 {self.seed} 的场景")
+            return self.revision
 
     def status(self, phase, active):
         with self.lock:
-            self.phase, self.active = phase, active
+            if not self.resetting:
+                self.phase, self.active = phase, active
 
     def snapshot(self):
         with self.lock:
             return {"seed": self.seed, "phase": self.phase, "active": self.active, "step": self.step,
-                    "tool_mode": self.tool_mode,
+                    "tool_mode": self.tool_mode, "resetting": self.resetting, "scene_version": self.scene_version,
                     "camera": self.camera, "frame_camera": self.frame_camera,
-                    "frame_version": self.frame_version, "events": list(self.events)}
+                    "frame_version": self.frame_version, "preview_version": self.preview_version,
+                    "sim_time": self.sim_time, "arms": self.arms, "workspace": self.workspace,
+                    "gripper_max_mm": GRIPPER_TRAVEL * 2000, "events": list(self.events)}
 
 
 def request_handler(console):
@@ -108,9 +148,12 @@ def request_handler(console):
                 self.send(page, "text/html; charset=utf-8")
             elif path == "/api/state":
                 self.json(console.snapshot())
-            elif path == "/frame.jpg":
+            elif path == "/frame.jpg" or path in preview_paths:
                 with console.lock:
-                    frame = console.frame
+                    if path == "/frame.jpg":
+                        frame = console.frame
+                    else:
+                        frame = console.previews[preview_paths[path]] if console.previews else None
                 if frame is None:
                     self.json({"error": "正在准备画面"}, 503)
                 else:
@@ -140,9 +183,13 @@ def request_handler(console):
                 if not isinstance(task, str) or not task.strip():
                     self.json({"error": "请输入一条指令"}, 400)
                     return
-                console.submit(task.strip())
+                if not console.submit(task.strip()):
+                    self.json({"error": "场景正在重置，请等待画面更新"}, 409)
+                    return
             elif path == "/api/stop":
                 console.submit(None)
+            elif path == "/api/reset":
+                console.reset()
             elif path == "/api/camera":
                 index = body.get("index")
                 if type(index) is not int or not 0 <= index < len(CAMERA_VIEWS):
@@ -158,41 +205,91 @@ def request_handler(console):
         def log_message(self, *_):
             pass
 
+    preview_paths = {f"/camera/{index}.jpg": index for index in range(len(CAMERA_VIEWS))}
     return Handler
 
 
 def run_scene(console):
     meshes = load_meshes()
     items = tuple(replace(item, mesh=meshes[item.name], half_size=meshes[item.name].half_size) for item in ITEMS)
+    while True:
+        run_round(console, items)
+
+
+def run_round(console, items):
     env, _ = make_pack(console.seed, items=items, robot="nero", ready_pose=console.tool_mode)
     options = view_options()
     packing = PackingJobState()
+    fast_tools = None
+    start_time = env.data.time
+    trails = {arm: deque(maxlen=180) for arm in env.home}
+    table = env.model.geom("table_top")
+    box_xy = env.data.body("box").xpos[:2]
+    workspace = {
+        "table_center": (table.pos[:2] * 1000).tolist(), "table_half_size": (table.size[:2] * 1000).tolist(),
+        "box_center": (box_xy * 1000).tolist(), "box_half_size": (BOX_HALF * 1000).tolist(),
+    }
     last_frame = None
-    next_frame = next_tick = 0.0
+    last_preview_step = -1
+    next_frame = next_preview = next_tick = 0.0
 
-    def draw():
-        nonlocal last_frame, next_frame
+    def track(*, force=False):
+        held = packing.motion.held
+        contacts = fast_tools.grip_contacts if fast_tools is not None else ({held.arm: held.item.name} if held else {})
+        arms = {}
+        for arm, trail in trails.items():
+            position, _ = env.pose(arm)
+            tcp = (position * 1000).round(1).tolist()
+            xy = tcp[:2]
+            if not trail or sum((a - b) ** 2 for a, b in zip(xy, trail[-1])) >= 4:
+                trail.append(xy)
+            arms[arm] = {"tcp_mm": tcp, "opening_mm": round(1000 * env.width(arm), 1),
+                         "held": ITEM_NAMES.get(contacts.get(arm)), "trail_mm": list(trail)}
         with console.lock:
+            if not console.resetting or force:
+                console.arms = arms
+                console.step = env.timestep
+                console.sim_time = round(env.data.time - start_time, 2)
+
+    def render_jpeg(camera_index, target, quality):
+        target.update_scene(env.data, camera=CAMERA_VIEWS[camera_index][1], scene_option=options)
+        bgr = cv2.cvtColor(target.render(), cv2.COLOR_RGB2BGR)
+        _, jpeg = cv2.imencode(".jpg", bgr, [cv2.IMWRITE_JPEG_QUALITY, quality])
+        return jpeg.tobytes()
+
+    def draw(*, force=False):
+        nonlocal last_frame, last_preview_step, next_frame, next_preview
+        with console.lock:
+            if console.resetting and not force:
+                return
             index = console.camera
         key = (index, env.timestep)
         now = time.monotonic()
-        if key == last_frame or (last_frame is not None and index == last_frame[0] and now < next_frame):
-            return
-        renderer.update_scene(env.data, camera=CAMERA_VIEWS[index][1], scene_option=options)
-        bgr = cv2.cvtColor(renderer.render(), cv2.COLOR_RGB2BGR)
-        ok, jpeg = cv2.imencode(".jpg", bgr, [cv2.IMWRITE_JPEG_QUALITY, 85])
-        if ok:
-            with console.lock:
-                console.frame = jpeg.tobytes()
-                console.frame_camera = index
-                console.frame_version += 1
-                console.step = env.timestep
+        main_frame = None
+        preview_frames = None
+        if key != last_frame and (last_frame is None or index != last_frame[0] or now >= next_frame):
+            main_frame = render_jpeg(index, renderer, 85)
             last_frame, next_frame = key, now + .075
+        if last_preview_step != env.timestep and now >= next_preview:
+            preview_frames = tuple(render_jpeg(i, thumbnails, 75) for i in range(len(CAMERA_VIEWS)))
+            last_preview_step, next_preview = env.timestep, now + .24
+        if main_frame is not None or preview_frames is not None:
+            with console.lock:
+                if console.resetting and not force:
+                    return
+                if main_frame is not None:
+                    console.frame = main_frame
+                    console.frame_camera = index
+                    console.frame_version += 1
+                if preview_frames is not None:
+                    console.previews = preview_frames
+                    console.preview_version += 1
 
     def record():
         nonlocal next_tick
         time.sleep(max(0., next_tick - time.monotonic()))
         next_tick = time.monotonic() + env.model.opt.timestep * CONTROL_SUBSTEPS
+        track()
         draw()
 
     def stage(phase):
@@ -203,6 +300,7 @@ def run_scene(console):
         draw()
 
     def on_event(kind, data):
+        track()
         if kind == "failure":
             reason = data.get("failure") or data.get("evidence", "执行状态变化")
             held = data.get("held_item")
@@ -234,15 +332,19 @@ def run_scene(console):
                 console.event("preview", f"{label} · 慢层已收到结果")
 
     try:
-        with mujoco.Renderer(env.model, height=450, width=720) as renderer, \
-                mujoco.Renderer(env.model, height=IMAGE_SIZE, width=IMAGE_SIZE * 3 // 2) as sensing:
+        with (mujoco.Renderer(env.model, height=450, width=720) as renderer,
+              mujoco.Renderer(env.model, height=150, width=240) as thumbnails,
+              mujoco.Renderer(env.model, height=IMAGE_SIZE, width=IMAGE_SIZE * 3 // 2) as sensing):
             views = (*[RGBD(env, sensing, name, robot_prefixes=("nero_",)) for name in CAMERAS], None)
             fast_tools = NeroFastTools(env, views, items, record, stage, on_event) if console.tool_mode else None
-            console.status("等待指令", False)
-            seen = 0
+            track(force=True)
+            draw(force=True)
+            seen = console.scene_ready(workspace)
             while True:
                 draw()
                 with console.lock:
+                    if console.resetting:
+                        return
                     revision, task = console.revision, console.task
                 if revision == seen:
                     time.sleep(.05)
