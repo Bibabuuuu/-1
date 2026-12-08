@@ -66,6 +66,12 @@
     .status.busy { color: #f2d39a; }
     .status.loading { color: var(--muted); }
     .error { color: var(--warning); }
+    .stage-panel { padding: 13px 15px; border-bottom: 1px solid var(--line); }
+    .stage-panel .caption { margin-top: 4px; }
+    #stage-list { padding-left: 18px; margin: 8px 0 0; font-size: 12px; line-height: 1.6; }
+    #stage-list:empty { display: none; }
+    #stage-list [data-stage="done"] { color: var(--muted); }
+    #stage-list [data-stage="current"] { color: var(--accent); }
     .log-heading { padding: 15px 15px 5px; }
     #events { margin: 0; padding: 0 15px 12px; list-style: none; overflow: auto; max-height: 37vh; }
     #events li { padding: 9px 0; border-bottom: 1px solid var(--line); }
@@ -135,6 +141,12 @@
         </div>
         <p id="error" class="error" role="alert" hidden></p>
       </form>
+      <div class="stage-panel" id="stage-panel" hidden>
+        <h2>阶段计划</h2>
+        <p class="caption" id="stage-phase"></p>
+        <ol id="stage-list"></ol>
+        <p class="caption" id="benchmark"></p>
+      </div>
       <h2 class="log-heading">执行与反馈</h2>
       <p id="empty" class="empty">等待你的第一条指令</p>
       <ol id="events" aria-label="执行记录"></ol>
@@ -148,6 +160,7 @@
     const picture = byId("picture"), events = byId("events"), banner = byId("status");
     const planner = byId("planner-model"), switchModel = byId("switch-model");
     let lastFrame = 0, lastPreview = 0, lastEvent = 0, sceneVersion = 0;
+    let planKey = "";
     let ready = false, active = false, sending = false, switching = false, resetPending = null;
 
     function controls() {
@@ -203,6 +216,42 @@
       if (follow) events.scrollTop = events.scrollHeight;
     }
 
+    function updateStages(state) {
+      const panel = byId("stage-panel");
+      panel.hidden = !state.schedule;
+      if (panel.hidden) return;
+      const plan = state.stage_plan;
+      const schedule = state.schedule === "async" ? "异步" : "串行";
+      const key = JSON.stringify([schedule, plan]);
+      if (key !== planKey) {
+        planKey = key;
+        byId("stage-phase").textContent = schedule + " · " + (plan?.phase || "等待阶段计划");
+        const list = byId("stage-list");
+        list.replaceChildren();
+        const rows = [
+          ...(plan?.completed || []).map(goal => [goal, "已验收", "done"]),
+          ...(plan?.plan || []).map((goal, index) => {
+            if (index === 0 && goal === plan.current) return [goal, "执行或复验", "current"];
+            if (index === 1 && plan.prepared) return [goal, "预案待复验", "prepared"];
+            return [goal, "待执行", "pending"];
+          }),
+        ];
+        for (const [goal, status, kind] of rows) {
+          const row = document.createElement("li");
+          row.dataset.stage = kind;
+          row.textContent = status + " · " + goal;
+          list.append(row);
+        }
+      }
+      const score = state.benchmark;
+      const scoreText = score ?
+        "RoboDojo " + score.score + "/100 · " + (score.success ? "整题通过" : "整题未通过") +
+        " · " + score.steps + "/" + score.limit + " 评测步" :
+        "RoboDojo · 等待开局";
+      const benchmark = byId("benchmark");
+      if (benchmark.textContent !== scoreText) benchmark.textContent = scoreText;
+    }
+
     async function refresh() {
       try {
         const response = await fetch("/api/state", { cache: "no-store" });
@@ -256,6 +305,7 @@
             });
           }
         }
+        updateStages(state);
         appendEvents(state.events);
       } catch {
         ready = active = false;

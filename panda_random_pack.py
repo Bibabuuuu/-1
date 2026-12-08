@@ -1378,6 +1378,12 @@ def pack_arm_at_origin(actual, home):
                 and Rotation.from_matrix(rotation @ home_rotation.T).magnitude() <= math.radians(20))
 
 
+def nero_arms_for_score(env):
+    grippers_open = all(env.width(arm) >= .8 * 2 * GRIPPER_TRAVEL for arm in env.home)
+    at_origin = all(pack_arm_at_origin(env.pose(arm), home) for arm, home in env.home.items())
+    return grippers_open, at_origin
+
+
 class RoboDojoPackProgress:
     """Track RoboDojo transition scores separately from the task success check."""
 
@@ -1392,6 +1398,10 @@ class RoboDojoPackProgress:
     @property
     def score(self):
         return ROBODOJO_PACK_SCORES[self.stage]
+
+    def snapshot(self):
+        return {"score": self.score, "success": self.success, "steps": self.steps,
+                "limit": ROBODOJO_PACK_STEP_LIMIT, "marks": self.marks}
 
     def sample(self):
         tick = int((self.env.sim.data.time - self.started_at) * ROBODOJO_CONTROL_HZ + 1e-8)
@@ -1431,9 +1441,7 @@ def run(seed, output, capture, *, live=False, keep_open=False, geometry="robodoj
                 front = None
 
                 def read_arms():
-                    grippers_open = all(env.width(arm) >= .8 * 2 * GRIPPER_TRAVEL for arm in env.home)
-                    at_origin = all(pack_arm_at_origin(env.pose(arm), home) for arm, home in env.home.items())
-                    return grippers_open, at_origin
+                    return nero_arms_for_score(env)
             else:
                 camera = RGBD(env, renderer, MEASURE_CAMERA)
                 side = RGBD(env, renderer, SIDE_CAMERA, mask_robot=meshes is not None)

@@ -10,6 +10,7 @@ from pathlib import Path
 import threading
 import time
 from urllib.parse import urlsplit
+from uuid import uuid4
 
 import cv2
 import mujoco
@@ -18,9 +19,13 @@ from codex_recovery_decision import configured_codex_model
 from nero_api_planner import OpenAIPlanner, load_api_key
 from nero_pack_arm import CAMERA_VIEWS, CAMERAS, CONTROL_SUBSTEPS
 from nero_fast_tools import NeroFastTools
+from nero_staged_workflow import NeroStagedJob
+from packing_ik_mcp import write_json
 from panda_cup_tray_scene import IMAGE_SIZE, view_options
 from panda_pack_meshes import load_meshes
-from panda_random_pack import ITEMS, PackingJobState, execute_packing_job, make_pack
+from panda_random_pack import (
+    ITEMS, PackingJobState, RoboDojoPackProgress, execute_packing_job, make_pack, nero_arms_for_score,
+)
 from panda_rgbd import RGBD
 
 
@@ -42,13 +47,16 @@ class OperatorChange(Exception):
 
 
 class Console:
-    def __init__(self, seed, *, tool_mode=False, model=None, api=None):
+    def __init__(self, seed, *, tool_mode=False, model=None, api=None, schedule=None, trace_dir=None):
         self.seed = seed
         self.tool_mode = tool_mode
         self.model = model
         self.task_model = None
         self.response_model = None
         self.api = api
+        self.schedule, self.trace_dir = schedule, trace_dir
+        self.task_instructions = ()
+        self.stage_state = self.benchmark = None
         self.lock = threading.Lock()
         self.camera = 0
         self.revision = 0
@@ -81,6 +89,13 @@ class Console:
             if self.resetting:
                 return False
             self.revision += 1
+            if self.schedule:
+                if task is None:
+                    self.task_instructions = ()
+                else:
+                    previous = self.task_instructions if self.active and self.task is not None else ()
+                    self.task_instructions = (*previous, task)
+                    self.stage_state = None
             self.task = task
             if task is not None:
                 self.task_model = self.model
@@ -98,6 +113,8 @@ class Console:
             self.revision += 1
             self.task = None
             self.task_model = self.response_model = None
+            self.task_instructions = ()
+            self.stage_state = self.benchmark = None
             self.resetting = True
             self.phase = "正在重置场景"
             self.active = False
@@ -132,6 +149,7 @@ class Console:
                     "frame_version": self.frame_version, "preview_version": self.preview_version,
                     "model": display_model, "model_provider": "OpenAI API" if self.api else "ChatGPT 登录",
                     "selected_model": self.model, "next_model_pending": self.active and self.task_model != self.model,
+                    "schedule": self.schedule, "stage_plan": self.stage_state, "benchmark": self.benchmark,
                     "sim_time": self.sim_time, "events": list(self.events)}
 
 
@@ -242,12 +260,18 @@ def run_round(console, items):
     last_frame = None
     last_preview_step = -1
     next_frame = next_preview = next_tick = 0.0
+    staged_job = progress = None
+    completed = []
+    revision = None
 
     def update_progress(*, force=False):
+        if progress is not None:
+            progress.sample()
         with console.lock:
             if not console.resetting or force:
                 console.step = env.timestep
                 console.sim_time = round(env.data.time - start_time, 2)
+                console.benchmark = progress.snapshot() if progress is not None else None
 
     def render_jpeg(camera_index, target, quality):
         target.update_scene(env.data, camera=CAMERA_VIEWS[camera_index][1], scene_option=options)
@@ -289,13 +313,21 @@ def run_round(console, items):
         next_tick = time.monotonic() + env.model.opt.timestep * CONTROL_SUBSTEPS
         update_progress()
         draw()
+        if staged_job is not None:
+            staged_job.control_step()
 
     def stage(phase):
         if phase.startswith("Approach "):
             name = phase.removeprefix("Approach ")
             phase = f"靠近{ITEM_NAMES.get(name, name)}"
-        console.status(STAGES.get(phase, phase), True)
+        console.status(STAGES.get(phase, phase), True, revision=revision)
         draw()
+
+    def publish_plan(value):
+        with console.lock:
+            if not console.resetting and revision == console.revision:
+                console.stage_state = value
+                console.phase = value["phase"]
 
     def on_event(kind, data):
         update_progress()
@@ -348,6 +380,8 @@ def run_round(console, items):
                     if console.resetting:
                         return
                     revision, task, task_model = console.revision, console.task, console.task_model
+                    instructions = console.task_instructions
+                    scene = console.scene_version
                 if revision == seen:
                     time.sleep(.05)
                     continue
@@ -362,8 +396,38 @@ def run_round(console, items):
                         if revision != console.revision:
                             raise OperatorChange
 
+                events = []
+                result = None
+
+                def trace(name, **details):
+                    row = {"event": name, "wall_s": time.perf_counter(), "step": env.timestep, **details}
+                    events.append(row)
+                    if name == "stage_verified":
+                        console.event("motion", f"阶段已验收 · {details['goal']}")
+                    elif name == "stage_rejected":
+                        console.event("fault", f"阶段未通过 · {details['reason']}")
+                    elif name == "plan_returned":
+                        usage = details.get("usage", {})
+                        if usage.get("model"):
+                            on_event("model", {"name": usage["model"]})
+                        overlap = details["overlap_motion_steps"]
+                        if overlap:
+                            console.event("preview", f"后台预案与 {overlap} 个运动步重叠")
+
                 try:
-                    if fast_tools is not None:
+                    if console.schedule:
+                        if progress is None:
+                            progress = RoboDojoPackProgress(env, items, lambda: nero_arms_for_score(env))
+                        if len(instructions) <= 1:
+                            completed = []
+                        staged_job = NeroStagedJob(
+                            fast_tools, console.api.plan_stage, task=instructions, model=task_model, scene=scene,
+                            revision=revision, asynchronous=console.schedule == "async", record=record,
+                            check_operator=check_operator, publish=publish_plan, trace=trace, completed=completed,
+                        )
+                        result = staged_job.run()
+                        on_event("plan", result)
+                    elif fast_tools is not None:
                         fast_tools.run(task, check_operator, model=task_model, api=console.api)
                     else:
                         _, requests, _, stopped = execute_packing_job(
@@ -374,10 +438,29 @@ def run_round(console, items):
                         if stopped and (not requests or requests[-1].get("reply", {}).get("reason") != stopped):
                             console.event("fault", stopped)
                 except OperatorChange:
+                    if staged_job is not None:
+                        env.stop_arm()
+                        trace("task_interrupted", reason="operator revision changed")
                     console.event("motion", "已结束上一条指令")
                 except RuntimeError as error:
+                    trace("execution_error", reason=str(error))
                     console.event("fault", str(error))
                 finally:
+                    if staged_job is not None:
+                        completed = list(staged_job.completed)
+                        staged_job = None
+                        update_progress()
+                        if console.trace_dir is not None:
+                            filename = f"seed{console.seed}-{console.schedule}-{uuid4().hex[:8]}.json"
+                            try:
+                                write_json(console.trace_dir / filename, {
+                                    "seed": console.seed, "model": task_model, "schedule": console.schedule,
+                                    "instructions": instructions, "scene": scene, "revision": revision,
+                                    "result": result, "benchmark": progress.snapshot(),
+                                    "completed": completed, "events": events,
+                                })
+                            except OSError as error:
+                                console.event("fault", f"阶段记录未保存 · {error}")
                     del packing.failures[:-10]
                     console.status("等待指令", False, revision=revision)
     finally:
@@ -392,7 +475,15 @@ def main():
     parser.add_argument("--model", help="select the slow model for --tools")
     parser.add_argument("--api", type=Path, nargs="?", const=Path(".env.local"), metavar="ENV_FILE",
                         help="use OpenAI Responses API with OPENAI_API_KEY from the environment or ENV_FILE")
+    parser.add_argument("--staged", choices=("serial", "async"), help="prepare and verify one stage at a time")
+    parser.add_argument("--trace-dir", type=Path, help="save staged run evidence as JSON")
     args = parser.parse_args()
+    if args.staged and not (args.tools and args.api):
+        parser.error("--staged requires --tools and --api")
+    if args.trace_dir and not args.staged:
+        parser.error("--trace-dir requires --staged")
+    if args.trace_dir:
+        args.trace_dir.mkdir(parents=True, exist_ok=True)
     if not args.tools and (args.model or args.api):
         parser.error("--model and --api require --tools")
     model = args.model or configured_codex_model()
@@ -403,7 +494,8 @@ def main():
             parser.error("OPENAI_API_KEY is required for --api")
         model = model or PLANNER_MODELS[0]
         api = OpenAIPlanner(key)
-    console = Console(args.seed, tool_mode=args.tools, model=model, api=api)
+    console = Console(args.seed, tool_mode=args.tools, model=model, api=api,
+                      schedule=args.staged, trace_dir=args.trace_dir)
     with ThreadingHTTPServer(("127.0.0.1", args.port), request_handler(console)) as server:
         thread = threading.Thread(target=server.serve_forever, daemon=True)
         thread.start()

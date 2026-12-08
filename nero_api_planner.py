@@ -78,48 +78,77 @@ class OpenAIPlanner:
         check_operator()
         return pending.result()
 
-    def run(self, task, frame, choices, instructions, tools, check_operator, on_event, *, model):
-        image = BytesIO()
-        Image.fromarray(frame).save(image, "JPEG")
-        input_items = [{"role": "user", "content": [
-            {"type": "input_text", "text": task},
-            {"type": "input_image", "image_url": "data:image/jpeg;base64," + b64encode(image.getvalue()).decode("ascii")},
-        ]}]
-        body = {
-            "model": model, "instructions": instructions, "input": input_items, "store": False,
-            "reasoning": {"effort": "low"}, "parallel_tool_calls": False,
+    @staticmethod
+    def _body(task, frames, model, instructions, tools, schema, name):
+        content = [{"type": "input_text", "text": task}]
+        for frame in frames:
+            image = BytesIO()
+            Image.fromarray(frame).save(image, "JPEG")
+            content.append({"type": "input_image",
+                            "image_url": "data:image/jpeg;base64," + b64encode(image.getvalue()).decode("ascii")})
+        return {
+            "model": model, "instructions": instructions, "input": [{"role": "user", "content": content}],
+            "store": False, "reasoning": {"effort": "low"}, "parallel_tool_calls": False,
             "tools": [{"type": "function", "name": spec["name"], "description": spec["description"],
                        "parameters": spec["inputSchema"], "strict": False} for spec, _ in tools.tools.values()],
-            "text": {"format": {"type": "json_schema", "name": "nero_decision", "strict": True,
-                                "schema": decision_schema(choices)}},
+            "text": {"format": {"type": "json_schema", "name": name, "strict": True, "schema": schema}},
         }
+
+    def _tool_loop(self, body, tools, receive, check, on_response):
         while True:
-            response = self._response(body, check_operator)
+            check()
+            response = receive(body)
+            check()
             output = response.get("output") if isinstance(response, dict) else None
             if not isinstance(output, list) or response.get("status") != "completed":
                 raise RuntimeError("OpenAI API 未完成本次响应")
-            response_model = response.get("model")
-            if isinstance(response_model, str) and response_model:
-                on_event("model", {"name": response_model})
+            on_response(response)
             calls = [item for item in output if item["type"] == "function_call"]
             if not calls:
                 reply_text = "".join(part["text"] for item in output if item["type"] == "message"
                                      for part in item["content"] if part["type"] == "output_text")
                 try:
-                    reply = json.loads(reply_text)
+                    return json.loads(reply_text)
                 except ValueError:
-                    raise RuntimeError("OpenAI API 未返回有效的任务结束决定") from None
-                if not isinstance(reply, dict) or reply.get("decision") not in choices or not reply.get("reason"):
-                    raise RuntimeError("OpenAI API 未返回有效的任务结束决定")
-                return reply
+                    raise RuntimeError("OpenAI API 未返回有效的规划结果") from None
 
-            input_items.extend(output)
+            body["input"].extend(output)
             for call in calls:
-                check_operator()
+                check()
                 try:
                     arguments = json.loads(call["arguments"])
                 except (TypeError, ValueError):
                     arguments = None
                 result = tools.invoke(call["name"], arguments)
-                input_items.append({"type": "function_call_output", "call_id": call["call_id"],
-                                    "output": json.dumps(result, ensure_ascii=False, allow_nan=False)})
+                body["input"].append({"type": "function_call_output", "call_id": call["call_id"],
+                                      "output": json.dumps(result, ensure_ascii=False, allow_nan=False)})
+
+    def run(self, task, frame, choices, instructions, tools, check_operator, on_event, *, model):
+        body = self._body(task, (frame,), model, instructions, tools, decision_schema(choices), "nero_decision")
+
+        def on_response(response):
+            model_name = response.get("model")
+            if isinstance(model_name, str) and model_name:
+                on_event("model", {"name": model_name})
+
+        reply = self._tool_loop(body, tools, lambda payload: self._response(payload, check_operator),
+                                check_operator, on_response)
+        if not isinstance(reply, dict) or reply.get("decision") not in choices or not reply.get("reason"):
+            raise RuntimeError("OpenAI API 未返回有效的任务结束决定")
+        return reply
+
+    def plan_stage(self, context, images, tools, check_cancelled, *, model, instructions, schema):
+        body = self._body(json.dumps(context, ensure_ascii=False, allow_nan=False), images, model,
+                          instructions, tools, schema, "nero_stage")
+        stats = {"model": model, "requests": 0, "input_tokens": 0, "output_tokens": 0, "cached_input_tokens": 0}
+
+        def on_response(response):
+            stats["model"] = response.get("model") or stats["model"]
+            stats["requests"] += 1
+            usage = response.get("usage") or {}
+            for key in ("input_tokens", "output_tokens"):
+                stats[key] += usage.get(key) or 0
+            stats["cached_input_tokens"] += (usage.get("input_tokens_details") or {}).get("cached_tokens") or 0
+
+        proposal = self._tool_loop(body, tools, self._post, check_cancelled, on_response)
+        return proposal, stats

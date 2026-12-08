@@ -15,6 +15,7 @@ from panda_cup_tray_scene import TABLE_Z, add_aimed_camera, vec
 
 ASSETS = Path(__file__).with_name("pack-assets") / "open-nero"
 SIDES = ("left", "right")
+OPPOSING_FINGERS = {frozenset(f"nero_{side}_gripper_link{i}" for i in (1, 2)) for side in SIDES}
 CAMERAS = ("nero_head", "nero_left_wrist", "nero_right_wrist")
 OVERVIEW = "nero_overview"
 CAMERA_VIEWS = tuple(zip(("Overview", "Head RGB-D", "Left wrist RGB-D", "Right wrist RGB-D"),
@@ -315,13 +316,14 @@ class NeroPackArm:
                 return False
         return True
 
-    def both_fingers_touch(self, parts):
+    def both_fingers_touch(self, parts, *, side=None):
+        side = self.side if side is None else side
         hits = set()
         for contact in self.data.contact:
             pair = {self.geoms[contact.geom1], self.geoms[contact.geom2]}
             if pair.intersection(parts):
                 hits.update(pair - set(parts))
-        return all(f"nero_{self.side}_gripper_link{i}" in hits for i in (1, 2))
+        return all(f"nero_{side}_gripper_link{i}" in hits for i in (1, 2))
 
     def tabletop_penetration(self, item):
         """Read simulated contact depth between the payload and the tabletop."""
@@ -332,6 +334,17 @@ class NeroPackArm:
             if table in ids and any(self.geoms[g].startswith(item + "_") for g in ids):
                 depths.append(-contact.dist)
         return max(depths)
+
+    def payload_box_contact(self, item):
+        depth, pair = 0., None
+        for touch in self.data.contact:
+            first, second = self.geoms[touch.geom1], self.geoms[touch.geom2]
+            if not first.startswith(item + "_mesh_contact_"):
+                first, second = second, first
+            if (first.startswith(item + "_mesh_contact_") and second.startswith(("box_wall_", "box_flap_"))
+                    and -touch.dist > depth):
+                depth, pair = -touch.dist, (first, second)
+        return depth, pair
 
     def stop_arm(self):
         self.data.ctrl[self.actuators[self.side]] = self.data.qpos[self.q_indices[self.side]]
@@ -344,6 +357,9 @@ class NeroPackArm:
             if not first.startswith("nero_"):
                 first, second = second, first
             if not first.startswith("nero_"):
+                continue
+            # Closing an empty jaw can bring its two pads into physical contact.
+            if frozenset((first, second)) in OPPOSING_FINGERS:
                 continue
             static_or_robot = second.startswith(("nero_", "table_", "floor", "pedestal"))
             static_or_robot |= (not preview or self.observed_box is not None) and second.startswith("box_")
@@ -418,6 +434,9 @@ class NeroPackArm:
             raise RuntimeError(f"contact guard stopped at {collision}")
         if after_step is not None:
             after_step()
+
+    def step_hold(self, after_step=None):
+        self._step(after_step)
 
     def hold(self, gripper, steps, *, after_step=None):
         self.data.ctrl[self.grippers[self.side]] = self._gripper_position(gripper)

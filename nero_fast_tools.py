@@ -1,6 +1,7 @@
 """Simulated NERO primitives called directly by the operator's planner."""
 from __future__ import annotations
 
+from copy import copy
 from functools import partial
 import math
 import time
@@ -74,15 +75,25 @@ class NeroFastTools:
             "annotations": {"readOnlyHint": read_only},
         }, partial(self._invoke, name, callback))
 
-    def tool_set(self):
-        return LocalPlanningTools([
+    def tool_set(self, *, frozen=None):
+        observe = self.observe
+        preview = partial(self.tcp, execute=False)
+        if frozen is not None:
+            reading, frame, box = frozen
+            observe = lambda: reading
+            preview = partial(self.tcp, execute=False, observation=(frame, box))
+        tools = [
             self._tool("observe_nero", "Read the latest RGB-D item poses, box dimensions, optional top-grasp poses "
                        "with an orientation that picks the lower-travel jaw direction, "
                        "measured arm poses and home poses. RGB-D score checks are observations, not ground truth.",
-                       {}, [], self.observe, read_only=True),
+                       {}, [], observe, read_only=True),
             self._tool("preview_nero_move", "Check a path to a world TCP pose in millimeters without moving. "
                        "Reports joint travel or the reason the path failed. Moving rechecks the scene independently.",
-                       MOTION_FIELDS, ["arm", "tcp_mm"], partial(self.tcp, execute=False), read_only=True),
+                       MOTION_FIELDS, ["arm", "tcp_mm"], preview, read_only=True),
+        ]
+        if frozen is not None:
+            return LocalPlanningTools(tools)
+        return LocalPlanningTools(tools + [
             self._tool("move_nero", "Move one arm to a world TCP pose in millimeters while keeping its current "
                        "gripper command. Checks joint limits and the path, then reports measured motion.",
                        MOTION_FIELDS, ["arm", "tcp_mm"], partial(self.tcp, execute=True), read_only=False),
@@ -108,9 +119,11 @@ class NeroFastTools:
         self.on_event("tool", {"tool": name, "result": result})
         return result
 
-    def _frame(self):
-        head, left, right, _ = self.views
-        frame = head.read().combine(left.read()).combine(right.read())
+    def _frame(self, frames=None):
+        if frames is None:
+            frames = tuple(view.read() for view in self.views[:3])
+        head, left, right = frames
+        frame = head.combine(left).combine(right)
         try:
             box = locate_box(frame)
         except RuntimeError:
@@ -122,13 +135,47 @@ class NeroFastTools:
     def _arm(self, arm):
         tcp, rotation = self.env.pose(arm)
         home_tcp, home_rotation = self.env.home[arm]
+        held = self.held.get(arm)
         return {"tcp_mm": mm(tcp), "quaternion_xyzw": attitude(rotation),
+                "held_center_mm": None if held is None else mm(tcp + rotation @ held.relative),
                 "home_tcp_mm": mm(home_tcp), "home_quaternion_xyzw": attitude(home_rotation),
                 "opening_mm": round(1000 * self.env.width(arm), 2),
                 "held_item": self.grip_contacts.get(arm), "held_pose_estimated": arm in self.held}
 
     def observe(self):
-        frame, box = self._frame()
+        return self._describe(*self._frame())
+
+    def has_grip(self, arm, name):
+        return self._pads_touch(self.items[name], arm)
+
+    def check_grips(self):
+        lost = []
+        for arm, name in tuple(self.grip_contacts.items()):
+            if not self.has_grip(arm, name):
+                self.grip_contacts.pop(arm)
+                self.held.pop(arm, None)
+                lost.append((arm, name))
+        return lost
+
+    def stage_snapshot(self):
+        self.check_grips()
+        frames = tuple(view.read() for view in self.views[:3])
+        frame, box = self._frame(frames)
+        reading = self._describe(frame, box)
+        preview = copy(self)
+        preview.env = self.env.preview_state()
+        preview.views = ()
+        preview.record = preview.stage = None
+        preview.on_event = lambda *_: None
+        preview.held = self.held.copy()
+        preview.grip_contacts = self.grip_contacts.copy()
+        preview.last_seen = self.last_seen.copy()
+        # These arrays come from this control step. Workers can only read them.
+        for value in (frame.rgb, frame.xyz, frame.robot, *(view.rgb for view in frames)):
+            value.setflags(write=False)
+        return reading, tuple(view.rgb for view in frames), preview.tool_set(frozen=(reading, frame, box))
+
+    def _describe(self, frame, box):
         score_box = None if box is None else pack_score_box(np.r_[box, TABLE_Z], np.eye(3))
         items = {}
         for name, item in self.items.items():
@@ -226,7 +273,7 @@ class NeroFastTools:
             raise RuntimeError(" | ".join(failures))
         return min(feasible, key=lambda option: option[1].sum())
 
-    def tcp(self, arm, tcp_mm, orientation=None, *, execute):
+    def tcp(self, arm, tcp_mm, orientation=None, *, execute, observation=None):
         if not isinstance(arm, str) or arm not in self.env.home:
             raise ValueError("unknown arm")
         target = np.asarray(tcp_mm, dtype=float) / 1000
@@ -246,7 +293,7 @@ class NeroFastTools:
             rotations = (Rotation.from_quat(orientation).as_matrix(),)
         if any(r.shape != (3, 3) or not np.all(np.isfinite(r)) for r in rotations):
             raise ValueError("orientation needs a finite yaw or quaternion")
-        frame, _ = self._frame()
+        frame, _ = self._frame() if observation is None else observation
         held = self.held.get(arm)
         clear = self._obstacles(frame, arm)[1] if held is not None else None
         prior_side, prior_item = self.env.side, self.env.item
@@ -274,9 +321,9 @@ class NeroFastTools:
             if not execute:
                 self.env.side, self.env.item = prior_side, prior_item
 
-    def _pads_touch(self, item):
+    def _pads_touch(self, item, arm=None):
         parts = tuple(f"{item.name}_mesh_contact_{i:02}" for i in range(len(item.mesh.collision)))
-        return self.env.both_fingers_touch(parts)
+        return self.env.both_fingers_touch(parts, side=arm)
 
     def grip(self, arm, opening_mm, contact_item=None):
         if not isinstance(arm, str) or arm not in self.env.home:
