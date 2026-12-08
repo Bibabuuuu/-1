@@ -1387,9 +1387,10 @@ def nero_arms_for_score(env):
 class RoboDojoPackProgress:
     """Track RoboDojo transition scores separately from the task success check."""
 
-    def __init__(self, env, items, read_arms):
+    def __init__(self, env, items, read_arms, *, clock=None):
         self.env, self.items, self.read_arms = env, items, read_arms
-        self.started_at = env.sim.data.time
+        self.clock = clock if clock is not None else lambda: env.sim.data.time
+        self.started_at = self.clock()
         self.steps = self.stage = 0
         self.marks = grade_pack(env, items)
         self.arms_at_origin = read_arms()[1]
@@ -1404,7 +1405,7 @@ class RoboDojoPackProgress:
                 "limit": ROBODOJO_PACK_STEP_LIMIT, "marks": self.marks}
 
     def sample(self):
-        tick = int((self.env.sim.data.time - self.started_at) * ROBODOJO_CONTROL_HZ + 1e-8)
+        tick = int((self.clock() - self.started_at) * ROBODOJO_CONTROL_HZ + 1e-8)
         if not self.steps < tick <= ROBODOJO_PACK_STEP_LIMIT:
             return
         self.steps = tick
@@ -1454,7 +1455,8 @@ def run(seed, output, capture, *, live=False, keep_open=False, geometry="robodoj
                 def read_arms():
                     return bool(camera.width() >= .8 * open_width), pack_arm_at_origin(ee_pose(env), (home, home_orientation))
 
-            progress = RoboDojoPackProgress(env, items, read_arms)
+            action_clock = (lambda: env.action_time) if nero else None
+            progress = RoboDojoPackProgress(env, items, read_arms, clock=action_clock)
             def stage(name):
                 if video is not None:
                     video.stage = name

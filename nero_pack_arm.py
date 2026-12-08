@@ -199,6 +199,7 @@ class NeroPackArm:
         self.model, self.data = self.sim.model._model, self.sim.data._data
         self.probe = mujoco.MjData(self.model)
         self.timestep = 0
+        self.action_steps = 0
         self.side = "right"
         self.item = ""
         self.path_checks = 0
@@ -423,9 +424,15 @@ class NeroPackArm:
                     return aligned
         raise RuntimeError("neither NERO arm can reach both the observed grasp and box")
 
-    def _step(self, after_step):
+    @property
+    def action_time(self):
+        return self.action_steps * (CONTROL_SUBSTEPS * self.model.opt.timestep)
+
+    def _step(self, after_step, *, action=True):
         mujoco.mj_step(self.model, self.data, nstep=CONTROL_SUBSTEPS)
         self.timestep += 1
+        if action:
+            self.action_steps += 1
         collision = self.collision(self.data, preview=False)
         if collision:
             self.guard_hits += 1
@@ -436,7 +443,7 @@ class NeroPackArm:
             after_step()
 
     def step_hold(self, after_step=None):
-        self._step(after_step)
+        self._step(after_step, action=False)
 
     def hold(self, gripper, steps, *, after_step=None):
         self.data.ctrl[self.grippers[self.side]] = self._gripper_position(gripper)

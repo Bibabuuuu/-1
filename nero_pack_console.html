@@ -144,6 +144,7 @@
       <div class="stage-panel" id="stage-panel" hidden>
         <h2>阶段计划</h2>
         <p class="caption" id="stage-phase"></p>
+        <p class="caption" id="shoe-tracking" hidden></p>
         <ol id="stage-list"></ol>
         <p class="caption" id="benchmark"></p>
       </div>
@@ -246,10 +247,22 @@
       const score = state.benchmark;
       const scoreText = score ?
         "RoboDojo " + score.score + "/100 · " + (score.success ? "整题通过" : "整题未通过") +
-        " · " + score.steps + "/" + score.limit + " 评测步" :
+        " · " + score.steps + "/" + score.limit + " 动作评测步" :
         "RoboDojo · 等待开局";
       const benchmark = byId("benchmark");
       if (benchmark.textContent !== scoreText) benchmark.textContent = scoreText;
+      const shoe = byId("shoe-tracking");
+      const readings = Object.values(state.shoe_tracking || {}).filter(Boolean);
+      const shoeText = readings.map(reading => {
+        const label = "鞋相对" + (reading.arm === "left" ? "左腕" : "右腕");
+        if (reading.status === "reference") return label + " · 已建立测量基准";
+        if (reading.status === "unobserved") return label + " · 暂无可靠测量";
+        const slide = reading.status === "slipping" ? "滑移 " : "位移 ";
+        return label + " · " + slide + reading.distance_mm.toFixed(1) + " mm · 转动 " +
+          reading.rotation_deg.toFixed(1) + "°";
+      }).join("　");
+      shoe.hidden = !shoeText;
+      if (shoe.textContent !== shoeText) shoe.textContent = shoeText;
     }
 
     async function refresh() {

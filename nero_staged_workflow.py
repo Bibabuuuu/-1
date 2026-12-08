@@ -238,6 +238,17 @@ class NeroStagedJob:
         return np.r_[*(env.data.qpos[env.q_indices[arm]] for arm in ("left", "right")),
                      *(env.width(arm) for arm in ("left", "right"))]
 
+    def check_shoe_motion(self):
+        evidence = self.fast.poll_shoe_motion()
+        if evidence is None:
+            return
+        if self.running_tools:
+            self.fast.env.stop_arm()
+        wrist = "左腕" if evidence["arm"] == "left" else "右腕"
+        raise StageRejected(f"鞋相对{wrist}移动 {evidence['distance_mm']:.1f} mm，"
+                            f"转动 {evidence['rotation_deg']:.1f}°",
+                            feedback={"shoe_motion": evidence})
+
     def control_step(self):
         """Called by the simulator owner only after a real actuator step."""
         if not self.running_tools:
@@ -258,6 +269,7 @@ class NeroStagedJob:
             if pair and depth > self.payload_initial_depth + .001:
                 self.fast.env.stop_arm()
                 raise StageRejected(f"持物碰到箱壁或翻盖。{pair[0]} / {pair[1]}")
+        self.check_shoe_motion()
         if not moved or not self.asynchronous or len(self.plan) < 2:
             return
         if self.next_plan is None:
@@ -275,7 +287,7 @@ class NeroStagedJob:
         try:
             self.fast.env.step_hold(self.record)
         except RuntimeError as error:
-            # The contact guard latched the arm, but this physical step still counts for scoring.
+            # Publish the physical update even when the contact guard interrupts the hold.
             self.record()
             raise StageRejected(f"保持时触发接触保护。{error}",
                                 feedback={"hold_contact": str(error)}) from error
@@ -300,6 +312,7 @@ class NeroStagedJob:
                            observation_step=ticket.observation.stamp["control_step"],
                            overlap_motion_steps=ticket.overlap_steps, hold_steps=env.timestep - before)
                 raise StageRejected("等待后续方案时夹持已改变", feedback={"lost": lost})
+            self.check_shoe_motion()
         self.check_operator()
         proposal, usage, returned = ticket.future.result()
         plan = proposal.get("plan") if isinstance(proposal, dict) else None

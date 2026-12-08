@@ -69,13 +69,13 @@ def wrist_plan(context):
 
 
 def run_case(asynchronous, *, disturb=False, interrupt=False, planner=wrist_plan,
-             wait_contact=None, real_recovery=None, task=("Fixture task",)):
+             wait_contact=None, real_recovery=None, task=("Fixture task",), reply_at_step=None):
     meshes = load_meshes()
     items = tuple(replace(item, mesh=meshes[item.name], half_size=meshes[item.name].half_size) for item in ITEMS)
     env, _ = make_pack(17, items=items, robot="nero", ready_pose=True)
     events, snapshots, calls = [], [], []
     shifted = interrupted = False
-    stats = RoboDojoPackProgress(env, items, lambda: nero_arms_for_score(env))
+    stats = RoboDojoPackProgress(env, items, lambda: nero_arms_for_score(env), clock=lambda: env.action_time)
 
     def trace(event, **fields):
         events.append({"event": event, "step": env.timestep, **fields})
@@ -85,8 +85,14 @@ def run_case(asynchronous, *, disturb=False, interrupt=False, planner=wrist_plan
             raise OperatorChange
 
     def prepare(context, images, tools, cancelled, **_):
-        # A delay here makes the serial/async comparison repeatable without a network call.
-        sleep(.22)
+        if reply_at_step is None:
+            # A delay here makes the serial/async comparison repeatable without a network call.
+            sleep(.22)
+        else:
+            reply_step = reply_at_step(context)
+            while env.timestep < reply_step:
+                cancelled()
+                sleep(.001)
         cancelled()
         assert set(tools.tools) == {"observe_nero", "preview_nero_move"}
         assert len(images) == 3 and all(not view.flags.writeable for view in images)
@@ -110,7 +116,8 @@ def run_case(asynchronous, *, disturb=False, interrupt=False, planner=wrist_plan
             shifted = True
         if job.next_plan and interrupt:
             interrupted = True
-        sleep(.016)
+        if reply_at_step is None:
+            sleep(.016)
 
     if wait_contact is not None:
         def hold_with_contact(callback):
@@ -189,6 +196,9 @@ class NeroStageTests(unittest.TestCase):
         for trial in (serial, parallel):
             self.assertEqual(trial["result"]["decision"], "done", trial["events"])
             self.assertEqual(len(trial["completed"]), 2)
+            action_steps = sum(row["result"]["advanced_steps"] for row in trial["events"]
+                               if row["event"] == "action_result")
+            self.assertEqual(trial["scoring"]["steps"], action_steps // 2)
         def returns(trial):
             return [row for row in trial["events"] if row["event"] == "plan_returned"]
 
@@ -220,6 +230,46 @@ class NeroStageTests(unittest.TestCase):
         self.assertEqual(trial["scoring"]["score"], 10, trial["scoring"])
         self.assertTrue(trial["scoring"]["marks"]["toy_car"]["passed"])
         self.assertFalse(trial["scoring"]["success"])
+
+    def test_seed_17_reports_shoe_slip_before_losing_contact(self):
+        # Reproduce the actual grasp and lift before the slow reply in seed17-async-ba69bc83.
+        def approach(pose, orientation=None):
+            return {**move(pose, orientation), "arm": "right"}
+
+        def stage(context):
+            return len(context["completed"]) + bool(context["running_stage"])
+
+        def plan(context):
+            if context["last_failure"]:
+                return {**response(), "decision": "hold", "reason": "received shoe measurement"}
+            if stage(context) == 0:
+                return response(("Grip the shoe", "Lift the shoe", "Transfer"),
+                                (approach([31.136, -260.34, 832.797], {"grasp_axis_deg": -166.98}),
+                                 {**grip(0, "shoe"), "arm": "right"}),
+                                checks=(condition("holding", "right", "shoe"),))
+            if stage(context) == 1:
+                return response(("Lift the shoe", "Transfer"), (approach([31.136, -260.34, 960]),),
+                                requires=(condition("holding", "right", "shoe"),),
+                                checks=(condition("lifted", "right", "shoe"),))
+            return response()
+
+        def ready_at(context):
+            return 0 if context["last_failure"] else (952, 1517, 2300)[stage(context)]
+
+        trial = run_case(True, planner=plan, reply_at_step=ready_at)
+        self.assertEqual([entry["goal"] for entry in trial["completed"]], ["Grip the shoe", "Lift the shoe"])
+        self.assertEqual(trial["result"]["reason"], "received shoe measurement", trial["events"])
+        incoming = next(call["context"] for call in trial["calls"] if call["context"]["last_failure"])
+        alert = incoming["last_failure"]["evidence"]["shoe_motion"]
+        measured = incoming["scene"]["arms"]["right"]
+        self.assertEqual(measured["held_item"], "shoe")
+        self.assertEqual(measured["shoe_tracking"], alert)
+        self.assertEqual(alert["camera"], "nero_right_wrist")
+        self.assertGreater(alert["distance_mm"], 9)
+        lift_end = trial["completed"][1]["observed"]["control_step"]
+        self.assertGreater(alert["control_step"], lift_end)
+        self.assertLess(alert["control_step"] - lift_end, 300)
+        self.assertLess(trial["scoring"]["steps"], 40, trial["scoring"])
 
 
 if __name__ == "__main__":

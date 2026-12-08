@@ -11,6 +11,7 @@ from scipy.spatial.transform import Rotation
 
 from codex_recovery_decision import CodexRequest
 from nero_pack_arm import GRIPPER_TRAVEL
+from nero_shoe_tracking import ShoeTracking
 from packing_ik_mcp import LocalPlanningTools
 from panda_random_pack import (
     BOX_FLOOR, BOX_HALF, BOX_WALL, TABLE_Z, HeldPackingItem, item_clear, item_collision_parts,
@@ -66,6 +67,9 @@ class NeroFastTools:
         self.held = {}
         self.grip_contacts = {}
         self.last_seen = {}
+        self.shoe_tracks = {}
+        self.shoe_readings = {}
+        self.adjusting_gripper = None
 
     def _tool(self, name, description, fields, required, callback, *, read_only):
         return ({
@@ -85,7 +89,8 @@ class NeroFastTools:
         tools = [
             self._tool("observe_nero", "Read the latest RGB-D item poses, box dimensions, optional top-grasp poses "
                        "with an orientation that picks the lower-travel jaw direction, "
-                       "measured arm poses and home poses. RGB-D score checks are observations, not ground truth.",
+                       "measured arm poses and home poses. Shoe tracking reports measured wrist-relative motion "
+                       "when the held shoe is visible. RGB-D score checks are observations, not ground truth.",
                        {}, [], observe, read_only=True),
             self._tool("preview_nero_move", "Check a path to a world TCP pose in millimeters without moving. "
                        "Reports joint travel or the reason the path failed. Moving rechecks the scene independently.",
@@ -112,6 +117,8 @@ class NeroFastTools:
             result = {"ok": True, **callback(**arguments)}
         except (RuntimeError, ValueError, OverflowError, TypeError) as error:
             result = {"ok": False, "failure": str(error)}
+            if getattr(error, "feedback", None) is not None:
+                result["evidence"] = error.feedback
             arm = arguments.get("arm") if isinstance(arguments, dict) else None
             if isinstance(arm, str) and arm in self.env.home:
                 result["arm_state"] = self._arm(arm)
@@ -140,7 +147,8 @@ class NeroFastTools:
                 "held_center_mm": None if held is None else mm(tcp + rotation @ held.relative),
                 "home_tcp_mm": mm(home_tcp), "home_quaternion_xyzw": attitude(home_rotation),
                 "opening_mm": round(1000 * self.env.width(arm), 2),
-                "held_item": self.grip_contacts.get(arm), "held_pose_estimated": arm in self.held}
+                "held_item": self.grip_contacts.get(arm), "held_pose_estimated": arm in self.held,
+                "shoe_tracking": self.shoe_readings.get(arm)}
 
     def observe(self):
         return self._describe(*self._frame())
@@ -148,12 +156,36 @@ class NeroFastTools:
     def has_grip(self, arm, name):
         return self._pads_touch(self.items[name], arm)
 
+    def _clear_shoe_tracking(self, arm):
+        self.shoe_tracks.pop(arm, None)
+        self.shoe_readings.pop(arm, None)
+
+    def _sample_shoe_motion(self, arm):
+        tracker = self.shoe_tracks.get(arm)
+        if tracker is None:
+            tracker = self.shoe_tracks[arm] = ShoeTracking(arm)
+        view = self.views[1 if arm == "left" else 2]
+        tcp, wrist = self.env.pose(arm)
+        evidence = tracker.update((view, self.views[0]), self.items["shoe"], tcp, wrist,
+                                  step=self.env.timestep, time=self.env.data.time)
+        self.shoe_readings[arm] = tracker.reading
+        return evidence
+
+    def poll_shoe_motion(self):
+        for arm, name in self.grip_contacts.items():
+            if name == "shoe" and arm != self.adjusting_gripper and self.has_grip(arm, name):
+                evidence = self._sample_shoe_motion(arm)
+                if evidence is not None:
+                    return evidence
+        return None
+
     def check_grips(self):
         lost = []
         for arm, name in tuple(self.grip_contacts.items()):
             if not self.has_grip(arm, name):
                 self.grip_contacts.pop(arm)
                 self.held.pop(arm, None)
+                self._clear_shoe_tracking(arm)
                 lost.append((arm, name))
         return lost
 
@@ -170,6 +202,8 @@ class NeroFastTools:
         preview.held = self.held.copy()
         preview.grip_contacts = self.grip_contacts.copy()
         preview.last_seen = self.last_seen.copy()
+        preview.shoe_tracks = {}
+        preview.shoe_readings = self.shoe_readings.copy()
         # These arrays come from this control step. Workers can only read them.
         for value in (frame.rgb, frame.xyz, frame.robot, *(view.rgb for view in frames)):
             value.setflags(write=False)
@@ -316,6 +350,7 @@ class NeroFastTools:
             if contact is not None and not self._pads_touch(self.items[contact]):
                 self.grip_contacts.pop(arm, None)
                 self.held.pop(arm, None)
+                self._clear_shoe_tracking(arm)
             return {**planned, "servo_error_mm": error, "arm_state": self._arm(arm)}
         finally:
             if not execute:
@@ -351,7 +386,12 @@ class NeroFastTools:
             if not self.env.opening_clear(command, cloud):
                 raise RuntimeError("the gripper opening would collide")
         self.stage("快层调整夹爪")
-        self.env.hold(command, 24, after_step=self.record)
+        self.adjusting_gripper = arm
+        self._clear_shoe_tracking(arm)
+        try:
+            self.env.hold(command, 24, after_step=self.record)
+        finally:
+            self.adjusting_gripper = None
         touching = item is not None and self._pads_touch(item)
         if touching:
             self.grip_contacts[arm] = item.name
@@ -360,6 +400,8 @@ class NeroFastTools:
                 tcp, rotation = self.env.pose(arm)
                 self.held[arm] = HeldPackingItem(item, arm, rotation.T @ (center - tcp),
                                                  rotation.T @ Rotation.from_euler("z", yaw).as_matrix())
+            if item.name == "shoe":
+                self._sample_shoe_motion(arm)
         else:
             self.grip_contacts.pop(arm, None)
             self.held.pop(arm, None)

@@ -57,6 +57,7 @@ class Console:
         self.schedule, self.trace_dir = schedule, trace_dir
         self.task_instructions = ()
         self.stage_state = self.benchmark = None
+        self.shoe_tracking = {}
         self.lock = threading.Lock()
         self.camera = 0
         self.revision = 0
@@ -115,6 +116,7 @@ class Console:
             self.task_model = self.response_model = None
             self.task_instructions = ()
             self.stage_state = self.benchmark = None
+            self.shoe_tracking = {}
             self.resetting = True
             self.phase = "正在重置场景"
             self.active = False
@@ -150,6 +152,7 @@ class Console:
                     "model": display_model, "model_provider": "OpenAI API" if self.api else "ChatGPT 登录",
                     "selected_model": self.model, "next_model_pending": self.active and self.task_model != self.model,
                     "schedule": self.schedule, "stage_plan": self.stage_state, "benchmark": self.benchmark,
+                    "shoe_tracking": self.shoe_tracking,
                     "sim_time": self.sim_time, "events": list(self.events)}
 
 
@@ -272,6 +275,7 @@ def run_round(console, items):
                 console.step = env.timestep
                 console.sim_time = round(env.data.time - start_time, 2)
                 console.benchmark = progress.snapshot() if progress is not None else None
+                console.shoe_tracking = fast_tools.shoe_readings.copy() if fast_tools is not None else {}
 
     def render_jpeg(camera_index, target, quality):
         target.update_scene(env.data, camera=CAMERA_VIEWS[camera_index][1], scene_option=options)
@@ -417,7 +421,8 @@ def run_round(console, items):
                 try:
                     if console.schedule:
                         if progress is None:
-                            progress = RoboDojoPackProgress(env, items, lambda: nero_arms_for_score(env))
+                            progress = RoboDojoPackProgress(env, items, lambda: nero_arms_for_score(env),
+                                                           clock=lambda: env.action_time)
                         if len(instructions) <= 1:
                             completed = []
                         staged_job = NeroStagedJob(
