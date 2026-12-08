@@ -18,27 +18,34 @@
       --warning: #ffc393;
     }
     * { box-sizing: border-box; }
-    body { margin: 0; background: var(--background); color: var(--text); }
-    header, main { max-width: 1440px; margin: 0 auto; padding-inline: 26px; }
-    header { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding-block: 19px; }
+    body {
+      height: 100vh; height: 100dvh; margin: 0; background: var(--background); color: var(--text);
+      display: grid; grid-template-rows: auto minmax(0, 1fr); overflow: hidden;
+    }
+    header, main { width: 100%; max-width: 1520px; margin-inline: auto; padding-inline: 16px; }
+    header { display: flex; align-items: center; justify-content: space-between; gap: 14px; padding-block: 11px; }
     .header-actions { display: flex; flex-wrap: wrap; justify-content: flex-end; align-items: center; gap: 12px; }
     h1, h2, p { margin: 0; }
     h1 { font-size: clamp(21px, 3vw, 28px); font-weight: 680; letter-spacing: -.025em; }
     h2, label { font-size: 15px; font-weight: 650; }
-    main { display: grid; grid-template-columns: minmax(0, 1fr) minmax(310px, 375px); gap: 16px; padding-bottom: 24px; }
-    section, aside { background: var(--panel); border: 1px solid var(--line); border-radius: 14px; min-width: 0; }
-    .viewer { align-self: start; overflow: hidden; }
-    .bar { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px 14px; padding: 12px 14px; }
+    main {
+      display: grid; grid-template-columns: minmax(0, 1.65fr) minmax(320px, 1fr);
+      gap: 12px; padding-bottom: 12px; min-height: 0;
+    }
+    .workbench { display: grid; grid-template-rows: minmax(0, 1fr) auto; gap: 10px; min-height: 0; min-width: 0; }
+    section, form { background: var(--panel); border: 1px solid var(--line); border-radius: 12px; min-width: 0; }
+    .viewer { display: grid; grid-template-rows: auto minmax(0, 1fr) auto; overflow: hidden; }
+    .bar { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 4px 12px; padding: 9px 12px; }
     .caption { font-size: 12px; color: var(--muted); font-variant-numeric: tabular-nums; }
-    .screen { position: relative; aspect-ratio: 8 / 5; max-height: 49vh; background: #0b1016; }
+    .screen { position: relative; min-height: 0; overflow: hidden; background: #0b1016; }
     .screen img { display: block; width: 100%; height: 100%; object-fit: contain; }
     .screen img[hidden] { display: none; }
     .screen p { position: absolute; inset: 0; display: grid; place-content: center; color: var(--muted); }
     .screen p[hidden] { display: none; }
-    .camera-list { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; padding: 10px 12px 12px; }
+    .camera-list { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; padding: 8px; }
     .camera-list button { min-width: 0; border-radius: 9px; padding: 0; overflow: hidden; text-align: left; background: #141d25; }
-    .camera-list img { display: block; width: 100%; aspect-ratio: 8 / 5; max-height: 79px; background: #0e141c; object-fit: contain; }
-    .camera-list .name { display: flex; align-items: center; justify-content: space-between; gap: 5px; padding: 6px 8px; }
+    .camera-list img { display: block; width: 100%; height: clamp(26px, 8dvh, 67px); background: #0e141c; object-fit: contain; }
+    .camera-list .name { display: flex; align-items: center; justify-content: space-between; gap: 3px; padding: 4px 7px; }
     kbd { font-family: inherit; font-size: 10px; min-width: 15px; text-align: center; color: var(--muted); }
     button, textarea { font: inherit; }
     button {
@@ -49,31 +56,38 @@
     button:disabled { opacity: .46; cursor: default; }
     button[aria-pressed="true"] { color: var(--accent); border-color: #70b4a5; background: #1b3433; }
     #reset { border-color: var(--border); }
-    aside { display: flex; align-self: start; flex-direction: column; }
-    form { display: grid; gap: 10px; padding: 15px; border-bottom: 1px solid var(--line); }
-    .planner-row { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px 10px; margin-top: 5px; }
+    aside { display: grid; grid-template-rows: minmax(0, 1fr) minmax(0, 1.15fr); gap: 10px; min-width: 0; min-height: 0; }
+    aside.single-panel { grid-template-rows: minmax(0, 1fr); }
+    form { display: grid; gap: 7px; padding: 8px 10px; }
+    .command-head, .planner-row { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; }
+    .command-head { justify-content: space-between; }
+    .command-input { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 7px; }
     #switch-model { padding: 4px 8px; font-size: 12px; }
     textarea {
-      resize: vertical; min-height: 84px; color: var(--text); background: #111a1e; border: 1px solid var(--line);
-      border-radius: 9px; padding: 10px 11px; font-size: 14px; line-height: 1.6;
+      resize: none; width: 100%; min-height: 0; height: 61px; color: var(--text); background: #111a1e;
+      border: 1px solid var(--line); border-radius: 8px; padding: 7px 9px; font-size: 13px; line-height: 1.5;
     }
     textarea::placeholder { color: #93a8ab; }
     .primary { border-color: var(--accent); background: var(--accent); color: #0b211e; font-weight: 700; }
-    .actions { display: flex; flex-wrap: wrap; gap: 6px; justify-content: space-between; }
+    .actions { display: flex; flex-direction: column; gap: 4px; }
+    .actions button { padding: 5px 9px; white-space: nowrap; }
     .status, .error { font-size: 13px; line-height: 1.5; }
     .status { color: var(--accent); text-align: right; }
     .status::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: currentColor; display: inline-block; margin: 0 6px 2px 0; }
     .status.busy { color: #f2d39a; }
     .status.loading { color: var(--muted); }
     .error { color: var(--warning); }
-    .stage-panel { padding: 13px 15px; border-bottom: 1px solid var(--line); }
+    .stage-panel, .feedback {
+      display: flex; flex-direction: column; min-height: 0; padding: 10px 12px; overflow: hidden;
+    }
+    .stage-panel[hidden] { display: none; }
     .stage-panel .caption { margin-top: 4px; }
-    #stage-list { padding-left: 18px; margin: 8px 0 0; font-size: 12px; line-height: 1.6; }
-    #stage-list:empty { display: none; }
+    #stage-list, #events { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; scrollbar-gutter: stable; }
+    #stage-list { padding-left: 20px; padding-right: 4px; margin: 6px 0; font-size: 12px; line-height: 1.55; }
+    #stage-list li { padding-bottom: 3px; overflow-wrap: anywhere; }
     #stage-list [data-stage="done"] { color: var(--muted); }
     #stage-list [data-stage="current"] { color: var(--accent); }
-    .log-heading { padding: 15px 15px 5px; }
-    #events { margin: 0; padding: 0 15px 12px; list-style: none; overflow: auto; max-height: 37vh; }
+    #events { margin: 3px 0 0; padding: 0 5px 0 0; list-style: none; }
     #events li { padding: 9px 0; border-bottom: 1px solid var(--line); }
     #events li:last-child { border-bottom: 0; }
     .event-head { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; }
@@ -81,15 +95,17 @@
     [data-kind="fault"] .event-head b { color: var(--warning); }
     .event-head time { color: var(--muted); font-size: 11px; font-variant-numeric: tabular-nums; }
     .event-message { margin-top: 4px; font-size: 13px; line-height: 1.55; white-space: pre-wrap; overflow-wrap: anywhere; }
-    .empty { margin: 4px 15px 15px; font-size: 13px; color: var(--muted); }
+    .empty { margin-top: 6px; font-size: 12px; color: var(--muted); }
     :focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
     @media (max-width: 810px) {
-      header, main { padding-inline: 13px; }
-      header { padding-block: 15px; }
-      main { grid-template-columns: minmax(0, 1fr); gap: 12px; }
-      #events { max-height: 32vh; }
-      .screen { max-height: 43vh; }
-      .camera-list { gap: 5px; padding: 8px; }
+      header, main { padding-inline: 9px; }
+      header { padding-block: 8px; }
+      main { grid-template-columns: minmax(0, 1fr); grid-template-rows: minmax(0, 1.22fr) minmax(0, 1fr); gap: 9px; }
+      aside { grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr); grid-template-rows: minmax(0, 1fr); gap: 8px; }
+      aside.single-panel { grid-template-columns: minmax(0, 1fr); }
+      .workbench { gap: 7px; }
+      .bar { padding-block: 6px; }
+      .camera-list img { height: clamp(18px, 5dvh, 42px); }
     }
     @media (max-width: 430px) {
       header { align-items: flex-start; gap: 8px; }
@@ -97,6 +113,9 @@
       .status { font-size: 11px; }
       #reset { font-size: 12px; padding: 7px 9px; }
       h1 { font-size: 19px; }
+      .stage-panel, .feedback { padding: 8px; }
+      .event-message { font-size: 12px; }
+      .planner-row { font-size: 11px; }
     }
   </style>
 </head>
@@ -109,48 +128,54 @@
     </div>
   </header>
   <main>
-    <section class="viewer" aria-labelledby="video-title">
-      <div class="bar">
-        <h2 id="video-title">实时画面 <span id="camera-label" class="caption">· 全景</span></h2>
-        <p id="scene" class="caption"></p>
-      </div>
-      <div class="screen">
-        <img id="picture" alt="NERO 双臂与装箱工作台的实时仿真画面" hidden>
-        <p id="loading">正在读取相机</p>
-      </div>
-      <div class="camera-list" role="group" aria-label="相机视角">
-        <button type="button" data-camera="0" aria-label="全景" aria-pressed="true" title="快捷键 1"><img alt=""><span class="name">全景<kbd>1</kbd></span></button>
-        <button type="button" data-camera="1" aria-label="头部" aria-pressed="false" title="快捷键 2"><img alt=""><span class="name">头部<kbd>2</kbd></span></button>
-        <button type="button" data-camera="2" aria-label="左腕" aria-pressed="false" title="快捷键 3"><img alt=""><span class="name">左腕<kbd>3</kbd></span></button>
-        <button type="button" data-camera="3" aria-label="右腕" aria-pressed="false" title="快捷键 4"><img alt=""><span class="name">右腕<kbd>4</kbd></span></button>
-      </div>
-    </section>
-    <aside aria-label="慢层指令与反馈">
+    <div class="workbench">
+      <section class="viewer" aria-labelledby="video-title">
+        <div class="bar">
+          <h2 id="video-title">实时画面 <span id="camera-label" class="caption">· 全景</span></h2>
+          <p id="scene" class="caption"></p>
+        </div>
+        <div class="screen">
+          <img id="picture" alt="NERO 双臂与装箱工作台的实时仿真画面" hidden>
+          <p id="loading">正在读取相机</p>
+        </div>
+        <div class="camera-list" role="group" aria-label="相机视角">
+          <button type="button" data-camera="0" aria-label="全景" aria-pressed="true" title="快捷键 1"><img alt=""><span class="name">全景<kbd>1</kbd></span></button>
+          <button type="button" data-camera="1" aria-label="头部" aria-pressed="false" title="快捷键 2"><img alt=""><span class="name">头部<kbd>2</kbd></span></button>
+          <button type="button" data-camera="2" aria-label="左腕" aria-pressed="false" title="快捷键 3"><img alt=""><span class="name">左腕<kbd>3</kbd></span></button>
+          <button type="button" data-camera="3" aria-label="右腕" aria-pressed="false" title="快捷键 4"><img alt=""><span class="name">右腕<kbd>4</kbd></span></button>
+        </div>
+      </section>
       <form id="command">
-        <div>
+        <div class="command-head">
           <label for="task">给慢层的指令</label>
           <div class="planner-row">
             <p id="planner-model" class="caption" aria-live="polite" hidden></p>
             <button type="button" id="switch-model" title="切换后的模型用于下一条指令" hidden></button>
           </div>
         </div>
-        <textarea id="task" maxlength="2000" placeholder="先把玩具车放进盒子，给锤子留出位置。"></textarea>
-        <div class="actions">
-          <button type="submit" id="send" class="primary" disabled title="Ctrl + Enter">发送指令</button>
-          <button type="button" id="stop" disabled title="规划时立即取消。若已经开始移动，当前动作收尾后停止。">停止任务</button>
+        <div class="command-input">
+          <textarea id="task" maxlength="2000" placeholder="先把玩具车放进盒子，给锤子留出位置。"></textarea>
+          <div class="actions">
+            <button type="submit" id="send" class="primary" disabled title="Ctrl + Enter">发送指令</button>
+            <button type="button" id="stop" disabled title="规划时立即取消。若已经开始移动，当前动作收尾后停止。">停止任务</button>
+          </div>
         </div>
         <p id="error" class="error" role="alert" hidden></p>
       </form>
-      <div class="stage-panel" id="stage-panel" hidden>
-        <h2>阶段计划</h2>
+    </div>
+    <aside class="single-panel" aria-label="阶段计划与执行反馈">
+      <section class="stage-panel" id="stage-panel" aria-labelledby="stage-heading" hidden>
+        <h2 id="stage-heading">阶段计划</h2>
         <p class="caption" id="stage-phase"></p>
         <p class="caption" id="shoe-tracking" hidden></p>
-        <ol id="stage-list"></ol>
+        <ol id="stage-list" aria-label="阶段列表" tabindex="0"></ol>
         <p class="caption" id="benchmark"></p>
-      </div>
-      <h2 class="log-heading">执行与反馈</h2>
-      <p id="empty" class="empty">等待你的第一条指令</p>
-      <ol id="events" aria-label="执行记录"></ol>
+      </section>
+      <section class="feedback" aria-labelledby="feedback-heading">
+        <h2 id="feedback-heading">执行与反馈</h2>
+        <p id="empty" class="empty">等待你的第一条指令</p>
+        <ol id="events" aria-label="执行记录" tabindex="0"></ol>
+      </section>
     </aside>
   </main>
   <script>
@@ -220,18 +245,22 @@
     function updateStages(state) {
       const panel = byId("stage-panel");
       panel.hidden = !state.schedule;
+      panel.parentElement.classList.toggle("single-panel", panel.hidden);
       if (panel.hidden) return;
       const plan = state.stage_plan;
       const schedule = state.schedule === "async" ? "异步" : "串行";
-      const key = JSON.stringify([schedule, plan]);
+      const key = JSON.stringify([schedule, state.active, plan]);
       if (key !== planKey) {
         planKey = key;
-        byId("stage-phase").textContent = schedule + " · " + (plan?.phase || "等待阶段计划");
+        let phase = plan?.phase || "等待阶段计划";
+        if (plan && !state.active && phase !== "完成" && phase !== "慢层保持") phase = "上一轮记录";
+        byId("stage-phase").textContent = schedule + " · " + phase;
         const list = byId("stage-list");
         list.replaceChildren();
         const rows = [
           ...(plan?.completed || []).map(goal => [goal, "已验收", "done"]),
           ...(plan?.plan || []).map((goal, index) => {
+            if (!state.active) return [goal, "未验收", "pending"];
             if (index === 0 && goal === plan.current) return [goal, "执行或复验", "current"];
             if (index === 1 && plan.prepared) return [goal, "预案待复验", "prepared"];
             return [goal, "待执行", "pending"];
@@ -243,6 +272,8 @@
           row.textContent = status + " · " + goal;
           list.append(row);
         }
+        const current = list.querySelector('[data-stage="current"], [data-stage="pending"]') || list.lastElementChild;
+        if (current) list.scrollTop += current.getBoundingClientRect().top - list.getBoundingClientRect().top;
       }
       const score = state.benchmark;
       const scoreText = score ?
@@ -296,7 +327,7 @@
         switchModel.dataset.model = astraSelected ? "gpt-6.2-sol" : "gpt-6.2-astra";
         const switchLabel = astraSelected ? "切换到 Sol" : "切换到 Astra";
         if (switchModel.textContent !== switchLabel) switchModel.textContent = switchLabel;
-        byId("scene").textContent = "种子 " + state.seed + " · 仿真 " + state.sim_time.toFixed(1) + " s · " + state.step + " 步";
+        byId("scene").textContent = "种子 " + state.seed + " · 仿真 " + state.sim_time.toFixed(1) + " s · " + state.step + " 仿真步";
         byId("camera-label").textContent = "· " + cameraButtons[state.frame_camera].getAttribute("aria-label");
         if (!ready) {
           picture.hidden = true;

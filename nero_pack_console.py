@@ -157,7 +157,7 @@ class Console:
 
 
 def request_handler(console):
-    page = Path(__file__).with_suffix(".html").read_bytes()
+    page = Path(__file__).with_suffix(".html")
 
     class Handler(BaseHTTPRequestHandler):
         def send(self, data, content_type, status=200):
@@ -177,7 +177,7 @@ def request_handler(console):
         def do_GET(self):
             path = urlsplit(self.path).path
             if path == "/":
-                self.send(page, "text/html; charset=utf-8")
+                self.send(page.read_bytes(), "text/html; charset=utf-8")
             elif path == "/api/state":
                 self.json(console.snapshot())
             elif path == "/frame.jpg" or path in preview_paths:
