@@ -1,0 +1,7 @@
+policy_name: rua_arx_x5_console
+protocol: ws
+host: 127.0.0.1
+port: null
+env_cfg_type: arx_x5
+action_type: ee
+eval_batch: false

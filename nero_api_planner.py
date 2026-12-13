@@ -3,6 +3,7 @@ from __future__ import annotations
 
 from base64 import b64encode
 from concurrent.futures import Future
+from dataclasses import dataclass
 from io import BytesIO
 import json
 import os
@@ -13,11 +14,22 @@ from urllib.request import Request, urlopen
 
 from PIL import Image
 
-from codex_recovery_decision import decision_schema
-
-
 RESPONSES_URL = "https://api.openai.com/v1/responses"
 NETWORK_TIMEOUT_S = 120
+
+
+@dataclass(frozen=True)
+class VisualToolResult:
+    state: dict
+    jpeg_frames: tuple[bytes, ...]
+
+
+def image_input(frame):
+    if not isinstance(frame, bytes):
+        image = BytesIO()
+        Image.fromarray(frame).save(image, "JPEG")
+        frame = image.getvalue()
+    return {"type": "input_image", "image_url": "data:image/jpeg;base64," + b64encode(frame).decode("ascii")}
 
 
 def load_api_key(path):
@@ -40,13 +52,24 @@ class OpenAIPlanner:
     def __init__(self, api_key):
         self._api_key = api_key
 
+    def list_model_ids(self):
+        request = Request("https://api.openai.com/v1/models",
+                          headers={"Authorization": "Bearer " + self._api_key})
+        try:
+            with urlopen(request, timeout=8) as response:
+                return {entry["id"] for entry in json.load(response)["data"]}
+        except (OSError, ValueError, TypeError, KeyError) as error:
+            raise RuntimeError("模型目录暂时不可用") from error
+
     def _post(self, body):
         request = Request(RESPONSES_URL, data=json.dumps(body, allow_nan=False).encode("utf-8"), headers={
             "Authorization": "Bearer " + self._api_key,
             "Content-Type": "application/json",
         })
         try:
-            with urlopen(request, timeout=NETWORK_TIMEOUT_S) as response:
+            long_request = (body.get("reasoning", {}).get("effort") in ("xhigh", "max")
+                            or body["model"].endswith("-pro"))
+            with urlopen(request, timeout=600 if long_request else NETWORK_TIMEOUT_S) as response:
                 return json.load(response)
         except HTTPError as error:
             try:
@@ -79,18 +102,15 @@ class OpenAIPlanner:
         return pending.result()
 
     @staticmethod
-    def _body(task, frames, model, instructions, tools, schema, name):
-        content = [{"type": "input_text", "text": task}]
-        for frame in frames:
-            image = BytesIO()
-            Image.fromarray(frame).save(image, "JPEG")
-            content.append({"type": "input_image",
-                            "image_url": "data:image/jpeg;base64," + b64encode(image.getvalue()).decode("ascii")})
+    def _body(task, frames, model, instructions, tools, schema, name, *, effort="low"):
+        content = [{"type": "input_text", "text": task}, *(image_input(frame) for frame in frames)]
         return {
             "model": model, "instructions": instructions, "input": [{"role": "user", "content": content}],
-            "store": False, "reasoning": {"effort": "low"}, "parallel_tool_calls": False,
+            "store": False, "parallel_tool_calls": False,
+            **({"reasoning": {"effort": effort}} if effort is not None else {}),
             "tools": [{"type": "function", "name": spec["name"], "description": spec["description"],
-                       "parameters": spec["inputSchema"], "strict": False} for spec, _ in tools.tools.values()],
+                       "parameters": spec["inputSchema"], "strict": False}
+                      for spec, _ in tools.tools.values()] if tools is not None else [],
             "text": {"format": {"type": "json_schema", "name": name, "strict": True, "schema": schema}},
         }
 
@@ -112,6 +132,9 @@ class OpenAIPlanner:
                 except ValueError:
                     raise RuntimeError("OpenAI API 未返回有效的规划结果") from None
 
+            if tools is None:
+                raise RuntimeError("复盘响应包含工具调用")
+
             body["input"].extend(output)
             for call in calls:
                 check()
@@ -120,26 +143,39 @@ class OpenAIPlanner:
                 except (TypeError, ValueError):
                     arguments = None
                 result = tools.invoke(call["name"], arguments)
+                if isinstance(result, VisualToolResult):
+                    result = [{"type": "input_text",
+                               "text": json.dumps(result.state, ensure_ascii=False, allow_nan=False)},
+                              *(image_input(frame) for frame in result.jpeg_frames)]
+                else:
+                    result = json.dumps(result, ensure_ascii=False, allow_nan=False)
                 body["input"].append({"type": "function_call_output", "call_id": call["call_id"],
-                                      "output": json.dumps(result, ensure_ascii=False, allow_nan=False)})
+                                      "output": result})
 
     def run(self, task, frame, choices, instructions, tools, check_operator, on_event, *, model):
-        body = self._body(task, (frame,), model, instructions, tools, decision_schema(choices), "nero_decision")
+        from codex_recovery_decision import decision_schema
+
+        reply = self.run_tools(task, (frame,), instructions, tools, check_operator, on_event,
+                               model=model, schema=decision_schema(choices), schema_name="nero_decision")
+        if not isinstance(reply, dict) or reply.get("decision") not in choices or not reply.get("reason"):
+            raise RuntimeError("OpenAI API 未返回有效的任务结束决定")
+        return reply
+
+    def run_tools(self, task, frames, instructions, tools, check_operator, on_event, *,
+                  model, schema, schema_name="operator_decision", effort="low"):
+        body = self._body(task, frames, model, instructions, tools, schema, schema_name, effort=effort)
 
         def on_response(response):
             model_name = response.get("model")
             if isinstance(model_name, str) and model_name:
                 on_event("model", {"name": model_name})
 
-        reply = self._tool_loop(body, tools, lambda payload: self._response(payload, check_operator),
-                                check_operator, on_response)
-        if not isinstance(reply, dict) or reply.get("decision") not in choices or not reply.get("reason"):
-            raise RuntimeError("OpenAI API 未返回有效的任务结束决定")
-        return reply
+        return self._tool_loop(body, tools, lambda payload: self._response(payload, check_operator),
+                               check_operator, on_response)
 
-    def plan_stage(self, context, images, tools, check_cancelled, *, model, instructions, schema):
+    def plan_stage(self, context, images, tools, check_cancelled, *, model, instructions, schema, effort="low"):
         body = self._body(json.dumps(context, ensure_ascii=False, allow_nan=False), images, model,
-                          instructions, tools, schema, "nero_stage")
+                          instructions, tools, schema, "nero_stage", effort=effort)
         stats = {"model": model, "requests": 0, "input_tokens": 0, "output_tokens": 0, "cached_input_tokens": 0}
 
         def on_response(response):
@@ -152,3 +188,8 @@ class OpenAIPlanner:
 
         proposal = self._tool_loop(body, tools, self._post, check_cancelled, on_response)
         return proposal, stats
+
+    def review_run(self, context, images, *, model, instructions, schema, effort="low"):
+        body = self._body(json.dumps(context, ensure_ascii=False, allow_nan=False), images, model,
+                          instructions, None, schema, "robodojo_review", effort=effort)
+        return self._tool_loop(body, None, self._post, lambda: None, lambda _: None)

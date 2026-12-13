@@ -1,0 +1,772 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>边缘与滑移 · RoboDojo 持鞋对照</title>
+<style>
+  :root { color-scheme: dark; --bg:#0c151c; --card:#16242c; --line:#304450; --ink:#edf4f6;
+    --dim:#a7bfcb; --mint:#82e3c7; --warn:#ffc07f; --sky:#68d5ff; }
+  * { box-sizing:border-box }
+  body { margin:0; font:14px/1.55 "Microsoft YaHei UI","PingFang SC",system-ui,sans-serif;
+    background:var(--bg); color:var(--ink); font-variant-numeric:tabular-nums }
+  main { max-width:1300px; padding:14px 18px; margin:auto }
+  [hidden] { display:none!important }
+  h1,h2,p,figure { margin:0 }
+  h1 { font-size:22px; margin-bottom:12px }
+  .embedded h1 { display:none }
+  .flex,figcaption,header,.controls,.keys,.seek,.readings h2,.chips { display:flex; gap:7px; align-items:center; flex-wrap:wrap }
+  header,figcaption,.readings h2 { justify-content:space-between }
+  .badge { font-size:12px; padding:4px 8px; background:#153934; color:var(--mint);
+    border:1px solid #316359; border-radius:6px; font-weight:600 }
+  .dim,.keys,figcaption span,.tip { color:var(--dim); font-size:12px }
+  button,select { background:#192931; border:1px solid #37515a; color:var(--ink); border-radius:7px;
+    padding:6px 10px; font:inherit; font-size:13px; cursor:pointer; max-width:100% }
+  button:not(:disabled):hover,select:hover { border-color:var(--mint) }
+  button:disabled { opacity:.43; cursor:default }
+  button[aria-pressed="true"] { background:#17403a; border-color:var(--mint); color:var(--mint) }
+  :focus-visible { outline:2px solid var(--sky); outline-offset:2px }
+  #empty { margin:18px 0; text-align:center; border:1px dashed #385560; border-radius:14px;
+    padding:clamp(32px,14vh,138px) 12px; background:#111e26; line-height:2 }
+  #empty h2 { color:var(--mint);font-size:18px }
+  #error { color:var(--warn);margin-top:10px }
+  .grid { display:grid;gap:10px;grid-template-columns:repeat(3,minmax(0,1fr));margin-top:13px }
+  figure,.reading,.metric,#truth { border-radius:11px; background:var(--card); border:1px solid var(--line);
+    overflow:hidden; min-width:0 }
+  figure img { display:block; width:100%; aspect-ratio:4/3; object-fit:contain; background:#090e16; min-height:0 }
+  figure img:not([src]) { visibility:hidden }
+  figcaption { padding:7px 10px; font-size:13px; font-weight:600 }
+  figcaption span { font-weight:400 }
+  #edge-card { cursor:zoom-in }
+  #photos.zoom figure:not(#edge-card) { display:none }
+  #photos.zoom #edge-card { grid-column:1/-1; cursor:zoom-out }
+  #photos.zoom img { max-height:54vh }
+  #photos.waiting { opacity:.45 }
+  .keys { margin:8px 0; gap:6px 15px }
+  .keys i { display:inline-block; width:10px; height:10px; margin-right:4px; border-radius:3px }
+  .keys .dim { margin-left:auto }
+  .readings { display:grid; gap:10px; grid-template-columns:repeat(2,minmax(0,1fr)) }
+  .reading { padding:10px 12px }
+  .reading h2 { font-weight:500; font-size:13px; color:var(--dim) }
+  .reading strong { font-weight:650; font-size:16px; color:var(--ink) }
+  #new-status { color:var(--mint) }
+  #new-status[data-warn],.warn { color:var(--warn) }
+  #new-status[data-none] { color:var(--dim) }
+  .reading p { margin-top:5px; font-size:13px; color:#d0dfe6; overflow-wrap:anywhere }
+  .metrics { display:grid; gap:8px; grid-template-columns:repeat(4,minmax(0,1fr)); margin:10px 0 }
+  .metric { padding:9px 12px }
+  .metric b { font-size:19px; display:block; color:var(--ink); line-height:1.5 }
+  .metric[data-hit] b { color:var(--warn) }
+  .metric span,.metric small { font-size:12px;color:var(--dim) }
+  #trend,#ref-line { font-size:13px; line-height:1.7; color:var(--dim) }
+  #trend b,#ref-line b { color:var(--ink) }
+  .seek { flex-wrap:nowrap; margin-top:12px }
+  .seek button { font-size:18px; padding:1px 11px }
+  .rail { flex:1; min-width:55px; display:grid; grid-template-columns:minmax(0,1fr); position:relative }
+  #colors { display:flex; justify-content:space-between; gap:2px; height:8px; margin:0 5px }
+  #colors span { flex:1;min-width:0;border-radius:2px;opacity:.7 }
+  #colors.dense { gap:0 }
+  #colors .here { opacity:1; outline:1px solid #fff }
+  input[type=range] { accent-color:var(--mint); cursor:pointer; min-width:20px;width:100%;margin:4px 0 0 }
+  .chips { gap:6px; margin-top:7px }
+  .chips button { font-size:12px; padding:3px 8px }
+  .tip { margin:10px 0 2px }
+  #truth { padding:10px 12px; margin-top:10px; border-color:#305e71;color:#a7dcf9 }
+  details { margin-top:12px; border-top:1px solid var(--line); padding-top:10px; color:var(--dim); font-size:13px }
+  summary { cursor:pointer; color:var(--mint) }
+  details p { margin:6px 0 }
+  #events { color:#d2e0eb; font-size:13px; margin-top:7px }
+  @media(max-width:760px) {
+    main { padding:10px }
+    .grid,.readings { gap:6px }
+    .metrics {grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+    .metric { padding:7px 9px }
+    .metric b {font-size:16px}
+    .reading { padding:8px }
+    .keys .dim {margin:0}
+    .controls button,.controls select {font-size:12px;padding:5px 7px}
+    figcaption {padding:5px 7px;font-size:12px}
+    .reading strong {font-size:14px}
+  }
+  @media(max-width:510px) {
+    .grid { grid-template-columns:repeat(2,minmax(0,1fr)) }
+    #edge-card { grid-column:1/-1 }
+    #edge-card img { max-height:34vh }
+    .readings { grid-template-columns:1fr }
+    .keys {gap:5px 9px}
+  }
+  /* One recommendation per measured step, always separate from the motion controls. */
+  [data-risk] { --risk:#afd0e4 }
+  [data-risk="normal"] { --risk:#7ee7be }
+  [data-risk="mild"] { --risk:#b7dd93 }
+  [data-risk="verify"] { --risk:#8cd3ff }
+  [data-risk="slow"] { --risk:#ffc474 }
+  [data-risk="hold"] { --risk:#ff927b }
+  [data-risk="loss"],[data-risk="dropped"] { --risk:#ff82a2 }
+  [data-risk="missing"] { --risk:#c8c4e0 }
+  #risk-card { margin-top:10px; background:#14232d; border:1px solid #324854;
+    border-left:4px solid var(--risk); border-radius:10px; padding:11px 14px }
+  #risk-top { display:grid; grid-template-columns:minmax(118px,.85fr) minmax(182px,1.2fr) minmax(190px,1.5fr);gap:15px }
+  #risk-top>div { min-width:0; display:flex; flex-direction:column; gap:1px }
+  #risk-top>div+div { border-left:1px solid #37505f; padding-left:18px }
+  #risk-top small,#risk-foot,#key-risks { font-size:12px; color:#acc5d1 }
+  #risk-top strong {font-size:18px;letter-spacing:.2px}
+  #risk-top #risk-level {color:var(--risk)}
+  #risk-level::before {content:"";display:inline-block;width:9px;height:9px;background:currentColor;border-radius:50%;margin-right:7px;vertical-align:2px}
+  #risk-why { color:#d7e7ee; font-size:13px; margin-top:6px; border-top:1px solid #293e4b; padding-top:6px }
+  #risk-why b {font-size:12px;color:var(--risk);margin-right:8px}
+  #risk-speed,#risk-evidence,#risk-sequence {color:#bed4df;font-size:12px}
+  #risk-sequence {font-variant-numeric:tabular-nums}
+  #risk-foot {display:flex;flex-wrap:wrap;gap:4px 16px; margin:6px 0 0}
+  #release-note {margin:9px 0; padding:8px 12px; border-left:3px solid #83dace; background:#14232d;
+                 font-size:13px; line-height:1.6; overflow-wrap:anywhere}
+  #release-note[data-warn] {border-color:#f3b266}
+  #risk-card[data-offline] {opacity:.6}
+  #risk-colors {display:flex;margin:4px 5px 0;gap:2px;height:8px}
+  #risk-colors span {flex:1;min-width:0;border-radius:2px;opacity:.8;background:var(--risk)}
+  #risk-colors.dense {gap:0}
+  #risk-colors .here {opacity:1;outline:1px solid #fff}
+  #key-risks {display:flex;flex-wrap:wrap;gap:4px 12px; align-items:center; margin:3px 0}
+  #key-risks [data-risk]::before {content:"";display:inline-block;background:var(--risk);width:8px;height:8px;border-radius:2px;margin-right:4px}
+  @media(max-width:760px) {
+    #risk-card {padding:7px 9px;margin-top:7px}
+    #risk-top {gap:8px;grid-template-columns:minmax(0,.86fr) minmax(0,1.04fr) minmax(0,1.14fr)}
+    #risk-top>div+div {padding-left:9px}
+    #risk-top strong {font-size:15px;letter-spacing:0}
+    #risk-why {margin-top:4px;padding-top:4px;font-size:12px}
+    #risk-foot {margin-top:3px}
+    #risk-top small,#risk-foot,#risk-speed,#risk-evidence,#risk-sequence,#key-risks {font-size:11px}
+    #risk-level::before {width:7px;height:7px;margin-right:5px}
+  }
+  @media(max-width:525px) {
+    #risk-top {grid-template-columns:1fr 1.2fr;gap:5px}
+    #risk-top>div:last-child {grid-column:1/-1;border-left:none; border-top:1px solid #293e4b;
+      flex-direction:row;gap:5px 8px; flex-wrap:wrap;align-items:baseline;padding:4px 0 0}
+    #risk-top>div:last-child strong {font-size:14px}
+  }
+  #feedback {background:#143534;color:#a6f5e0;padding:6px 9px;margin-top:7px;border-radius:5px;font-size:13px}
+  #feedback b {color:#70e4ca;margin-right:6px}
+  #colors span,#risk-colors span { cursor:pointer }
+  #risk-alerts {display:flex;align-items:center;gap:5px;flex-wrap:wrap;margin-inline-start:auto}
+  #risk-alerts:empty {display:none}
+  #risk-alerts button {font-size:11px;line-height:1.5;color:var(--risk);padding:0 5px;border-radius:4px;border-color:#415565}
+  #risk-alerts button[data-risk]::before {display:none}
+  @media(max-width:525px){#risk-alerts{margin-inline-start:0}}
+</style>
+</head>
+<body>
+<main>
+  <h1>边缘与滑移 · 持鞋对照</h1>
+  <header>
+    <div class="flex"><span class="badge" id="mode">只读旁路</span><strong id="step">等待合爪</strong>
+      <span class="dim" id="timing"></span></div>
+    <div class="controls">
+      <select id="arm" aria-label="持鞋手臂" hidden></select>
+      <select id="gap" aria-label="比较间隔">
+        <option value="0">自动 · 优先 5 步</option><option value="1">1 步 · 40 ms</option>
+        <option value="5">5 步 · 200 ms</option><option value="10">10 步 · 400 ms</option>
+      </select>
+      <button type="button" id="play" hidden aria-pressed="false" title="按每秒四帧慢放已经采集的腕图，仿真继续独立运行">播放回放</button>
+      <button type="button" id="follow" aria-pressed="true">跟随实时</button>
+    </div>
+  </header>
+  <p id="error" role="alert" hidden></p>
+  <div id="empty"><h2>等待持鞋臂合爪</h2><p>合爪后自动显示腕图变化和风险建议。绿色一栏显示快层实际的调速和复核决定。此页面不发送动作。</p></div>
+  <section id="content" hidden>
+    <article id="risk-card" aria-label="当前滑移风险与建议" data-risk="base">
+      <div id="risk-top">
+        <div><small>滑移风险</small><strong id="risk-level">待确认</strong><span id="risk-evidence"></span></div>
+        <div><small>滑移趋势 · 每段 5 步</small><strong id="risk-trend"></strong><span id="risk-sequence"></span></div>
+        <div><small>旁路建议 · 只读</small><strong id="risk-action"></strong><span id="risk-speed"></span></div>
+      </div>
+      <div id="feedback" hidden><b>快层执行</b> <span id="control-result"></span></div>
+      <div id="risk-why"><b>判断依据</b><span id="risk-reason"></span></div>
+      <div id="risk-foot"><span id="risk-delta"></span><span id="risk-cue"></span></div>
+    </article>
+    <p id="release-note" hidden></p>
+    <div id="photos" class="grid">
+      <figure><figcaption>参考腕图 <span id="a"></span></figcaption><img id="before" alt="参考腕图"></figure>
+      <figure><figcaption>当前腕图 <span id="b"></span></figcaption><img id="after" alt="当前腕图"></figure>
+      <figure id="edge-card" role="button" tabindex="0" aria-label="放大或还原边缘叠图">
+        <figcaption>鞋面边缘 <span id="zoom-text">点击放大 ↗</span></figcaption>
+        <img id="overlay" alt="鞋面明暗边缘前后叠加">
+      </figure>
+    </div>
+    <div class="keys"><span><i style="background:#ffa23b"></i>前帧</span>
+      <span><i style="background:#35d4ff"></i>后帧</span><span><i style="background:white"></i>重合</span>
+      <span><i style="background:#62e29e"></i>夹指拟合</span><span class="dim" id="hint"></span></div>
+    <div class="readings">
+      <article class="reading"><h2>原判据 · 控制动作 <strong id="old-status"></strong></h2><p id="old-note"></p></article>
+      <article class="reading"><h2>新判据 · 只观察 <strong id="new-status"></strong></h2><p id="new-note"></p></article>
+    </div>
+    <div class="seek">
+      <button id="prev" type="button" aria-label="上一帧">‹</button>
+      <div class="rail"><div id="colors"></div><div id="risk-colors"></div><input type="range" id="slider" aria-label="动作回看"></div>
+      <button id="next" type="button" aria-label="下一帧">›</button>
+      <span id="count" class="dim"></span>
+    </div>
+    <div id="key-risks" aria-label="时间条说明">
+      <span>上行画面 · 下行风险</span><span data-risk="normal">低</span><span data-risk="mild">轻微</span>
+      <span data-risk="slow">减速复核</span><span data-risk="hold">暂停</span>
+      <span data-risk="loss">脱夹警报</span><span data-risk="verify">待确认</span><span data-risk="missing">其他</span>
+      <span id="risk-alerts" aria-label="最近风险提示，点击回看"></span>
+    </div>
+    <div id="chips" class="chips"></div>
+    <p id="events"></p>
+    <div id="truth" hidden></div>
+    <div id="metrics" class="metrics"></div>
+    <p id="ref-line"></p><p id="trend"></p>
+    <p class="tip">切换间隔只改变图片和读数。综合判断联看最近 1 步、5 步和 15 步的方向趋势。时间条上行按画面变化着色，下行按每步的风险分级着色。切换图片间隔不会改变建议。橙色提示变化，浅蓝提示持续同向位移，绿色表示近期平稳，灰色表示证据不足。拖动仅回看，仿真不受影响。</p>
+  </section>
+  <details><summary>怎样分级，什么时候暂停</summary>
+    <p>风险只按当前和以前的观测计算。页面不向控制器发指令。风险卡显示旁路建议，绿色栏显示快层实际决定。100% 表示按原预演步长走，70% 和 40% 表示缩短每一步的目标距离。保姿和短移复核单独显示。“暂不转运”允许另行复核。活跃时页面每次取回数据后约 120 ms 再查询。短时提醒可能成批到达，可点击时间条旁的“最近提示”回看。</p>
+    <p>先查随腕迹象。原流程确认、原跟踪器观察到随腕，或近五步内至少两步腕图变化很小且手腕又抬升至少 15 mm，都能提供证据。后者只是图像线索。原程序已在等待复核时，画面恢复静止不能解除等待。</p>
+    <p>趋势看三个不重叠的五步段。相邻两段位移都达到 1 px，且方向夹角约 37° 以内，才比较幅度。减少至少四分之一记为减弱，增加至少 35% 记为加快。小幅同向移动先观察。三段持续同向未减弱，或两段明显加快，且有整体变化、开度或跟踪证据支持时，建议暂停。相邻画面连续三步均有明显变化，或多个信号同时突变时，可以更早提示暂停。</p>
+    <p>五步内实测开度增加至少 0.10 mm，且至少四步分别增加 0.01 mm 时先留意。鞋面也在移动时建议减速。明显突变、持续滑移得到其他证据支持或接近箱口时发生偏移，建议暂停。开度接近空爪或明显张开且伴随画面突变，提示疑似脱夹。已收到计划释放事件时单独显示。缺少释放事件时仍可能误报。</p>
+    <p>数值仅在同一仿真布局的历史片段上核对过。像素方向和幅度无法直接给出实际下滑毫米数，也不能确定距离脱落还有多久。</p>
+  </details>
+  <details><summary>怎样看这些读数</summary>
+    <p>上方原判据来自当步实际跟踪、保姿和试抬复核。未调用原复核时不沿用上一帧的判断。新判据独立读取腕图，用相邻帧和五步窗判断，连续位移另看三个五步窗。回放每秒显示四帧，动作步长按仿真时钟计算。</p>
+    <p>低分辨率梯度看鞋舌、鞋带和缝线等明暗变化。原图边缘统计两帧中未与对方重合的比例，横纵允许 2 像素偏差。双指参照按夹指边缘的中心对齐，夹指不清时不给读数。</p>
+    <p>同一窗口的梯度和中央边缘都过线，显示明显相对变化。只有一个过线则提示复核。三个互不重叠的五步窗中，局部边缘位移都至少 1 像素、合计至少 5 像素，且方向接近时，提示持续同向位移。图像方向不能直接换算成重力方向。</p>
+    <p>这些门槛来自同布局的对照实验。画面变化可能来自旋转、滑移、遮挡或光照。静止也可能发生在鞋留在桌上时。必须结合实际试抬和其他证据判断是否抓起。旁路建议不直接控制动作。快层使用每步观测独立计算，绿色栏记录它的决定。每只手保留当前抓取最近 600 步。</p>
+  </details>
+</main>
+<script id="grip-risk">
+// Causal, read-only. The offline runner uses this exact function. No action API or simulated object pose.
+function gripRisk(rows, closed, options={}) {
+  const levels={
+    normal:["低","按原计划继续",100],
+    mild:["轻微","缩短动作段并观察",70],
+    slow:["升高","减速并复核",40],
+    hold:["高","暂停搬运，保持夹持",0],
+    loss:["疑似脱夹","中止搬运，核对落点",0],
+    dropped:["已确认掉落","中止搬运，重新观测",0],
+    verify:["待确认","保持闭爪，复核随腕",0],
+    base:["基准","先验证试抬",0],
+    missing:["证据不足","保姿，重新取图",0],
+    release:["计划释放","核对松爪与落点",null]
+  };
+  const jawGate=options.jawGate??0.10;
+  // A long-window cross-check avoids calling three small template shifts a drop.
+  const longLimit=options.longLimit || [30.11973546,41.23982667];
+  const fraction=options.confirmationFraction??.5;
+  const vecNorm=v=>Array.isArray(v) && v.length===2 && v.every(Number.isFinite) ? Math.hypot(...v) : null;
+  const same=(u,v)=>vecNorm(u)>=1 && vecNorm(v)>=1 &&
+    u[0]*v[0]+u[1]*v[1] >= .8*vecNorm(u)*vecNorm(v);
+  const valid=w=>!!w && Number.isFinite(w.edge) && Number.isFinite(w.coarse) && w.status!=="unknown";
+  let follow="", planned=false, nearBox=false, lost="", waiting=false, quiet=0, burst=0, uncertain=0;
+  let lastHold=-Infinity, lastCaution=-Infinity, runStart=0, stillStart=0;
+  let previous, locked=false;
+  return rows.map((r,i)=>{
+    const flags=new Set((r.events||[]).map(e=>e.code));
+    const old=r.old||{};
+    const explicit=flags.has("lift_verified") || flags.has("grip_probe_verified") ||
+      flags.has("lift_probe_verified") || flags.has("transfer_probe_verified") ||
+      (r.events||[]).some(e=>e.grip_verified===true);
+    const gap=i===0 ? r.step!==closed : r.step!==previous.step+1;
+    if (gap) {
+      follow=""; waiting=true; locked=true;
+      quiet=burst=uncertain=0; runStart=stillStart=i;
+    }
+    if (flags.has("held_observation_required") && !explicit) {follow=""; waiting=true;}
+    if (flags.has("narrow_release_started") || flags.has("released_in_box") ||
+        flags.has("released_on_table") || flags.has("shoe_release_observed")) planned=true;
+    if (flags.has("transfer_verified") || flags.has("measured_landing_previewed")) nearBox=true;
+    if (flags.has("transfer_started")) nearBox=false;
+    if (flags.has("shoe_dropped_confirmed")) lost="dropped";
+    const before=previous;
+    previous=r;
+    const [one,five,ten]=[1,5,10].map(n=>{
+      const pair=r.windows?.[n];
+      return i-runStart>=n && pair?.start===r.step-n ? pair : undefined;
+    });
+    const vectors=[10,5,0].map((lag,j)=>i-runStart>=lag+5 ? r.trend?.[j] : null);
+    const [a,b,c]=vectors, lengths=vectors.map(vecNorm), [early,mid,now]=lengths;
+    const aligned=same(b,c);
+    const fading=aligned && now<=mid*.75;
+    const growing=aligned && now>=mid*1.35;
+    const continuing=aligned && !fading && same(a,b) && same(a,c) &&
+      mid>=early*.75 && early+mid+now>=5;
+    const delta=i-runStart>=5 && rows.slice(i-5,i+1).every(z=>Number.isFinite(z.width)) ?
+      r.width-rows[i-5].width : null;
+    const widening=delta!==null && delta>=jawGate &&
+      rows.slice(i-4,i+1).filter((z,j)=>z.width-rows[i-5+j].width>=.01).length>=4;
+    const pulse=one?.status==="change", strong5=five?.status==="change";
+    const risingEdge=now>=1 || pulse || strong5;
+    const loose=widening && risingEdge;
+    const spike=pulse && strong5 && (now>=5 || loose || old.downward_evidence);
+    const broad=valid(ten) && (ten.edge>=fraction*longLimit[1] || ten.coarse>=fraction*longLimit[0]);
+    const protection=strong5 || broad || loose || old.downward_evidence;
+    const trendText=aligned ?
+      (fading ? "同向减弱" : growing ? "同向加快" : "持续同向") :
+      pulse ? "短时突变" : strong5 ? "近期有变化" :
+      now>=1 ? "局部移动" : r.status==="watch" ? "单项变化" :
+      !valid(one) ? "等待连续画面" : "近期平稳";
+    const result=(level,trend,reason,action)=>{
+      const [label,advice,speed]=levels[level];
+      const blocked=level==="slow" && (!follow || waiting || locked);
+      return {level,label,trend,action:blocked ? "不转运，先复核" : (action||advice),
+        speed:blocked ? 0 : speed,reason,follow,waiting,nearBox,lengths,delta,quiet,loose,broad};
+    };
+    if (lost==="dropped") {follow="";return result(lost,"物体已离爪","原控制器已核对空爪。");}
+    if (planned) return result("release","按计划松爪","已收到释放事件，开度增加不单独作为意外滑移。");
+    if (lost) return result(lost,"疑似失去夹持","先前出现脱夹迹象，后续静止不能证明重新夹住。");
+    if (r.step===closed && !i && !r.reason && r.status==="anchor") {
+      return result("base","合爪首帧","等待腕部移动和后续图像。");
+    }
+    if ((Number.isFinite(r.width) && r.width<=2 && rows[runStart].width>10) ||
+        (delta>=5 && (pulse || strong5))) {
+      lost="loss"; follow=""; locked=true;
+      return result(lost,"夹持关系突变",r.width<=2 ? "开度已接近空爪，需要看图核实。" :
+        "五步内开度大幅增加且鞋面突变，无法确认仍在指间。");
+    }
+    if (gap || r.reason || !valid(one) || !Number.isFinite(r.width) || !Number.isFinite(r.rise) ||
+        !Number.isFinite(before?.width) || !Number.isFinite(before?.rise)) {
+      follow=""; locked=true; quiet=burst=uncertain=0;
+      stillStart=i;
+      runStart=i;
+      return result("missing","观测不连续",r.reason || "缺少连续腕图或状态读数，不跨空档判断稳定。");
+    }
+    const held=old.follows_wrist===true && old.status!=="slipping" && !old.stays_at_support;
+    burst=pulse ? burst+1 : 0;
+    uncertain=old.status==="unobserved" ? uncertain+1 : 0;
+    const still=one.status==="quiet" && one.edge<18 && one.coarse<18 &&
+      Math.abs(r.width-before.width)<.5;
+    if (!still) stillStart=i;
+    const local=rows[Math.max(stillStart,i-5)];
+    // Motion cue only, not confirmation of lift. A stationary image alone cannot restore this cue.
+    const liftCue=i-stillStart>=2 && r.rise-local.rise>=15 && r.rise>=15 &&
+      r.width>10 && !loose && !continuing && !strong5 && !old.stays_at_support;
+    if (uncertain>=2) {follow=""; waiting=true;}
+    if (explicit) {
+      follow="verified"; waiting=locked=false;
+    } else if (held && !waiting && !locked) {
+      follow="observed";
+    } else if (!follow && liftCue && !waiting && !uncertain) {
+      follow="motion"; locked=false;
+    }
+    const former=quiet;
+    const clean=still && valid(five) && five.status==="quiet" && !widening && !aligned && !(now>=2.5);
+    quiet=clean ? quiet+1 : 0;
+    const stop=(reason,trend=trendText)=>{
+      locked=true; follow=""; lastHold=i; quiet=0; stillStart=i;
+      return result("hold",trend,reason);
+    };
+    if (old.stays_at_support) return stop("运动回读更符合鞋仍留在支撑面，需要重新观测。","未见跟随");
+    if (old.downward_evidence && (pulse || strong5 && !fading || growing))
+      return stop("原跟踪器有向下证据，同时出现明显变化。","疑似下滑");
+    if (spike && (former>=3 || loose || follow || nearBox))
+      return stop("相邻腕图和五步窗均突变，局部位移或开度同时异常。","突然加剧");
+    if (burst>=3) return stop("相邻画面连续三次同时越过梯度和边缘门槛。","连续突变");
+    if ((continuing || (growing && now>=3 && mid>=1.5)) && protection)
+      return stop(continuing ? "三段同向移动未明显减弱，其他观测也提示风险。" : "同向位移加快，其他观测也提示风险。");
+    if (nearBox && (pulse || strong5 || aligned || loose || old.status==="slipping"))
+      return stop("接近下探位置，先核对新的鞋姿和剩余间隙。");
+    if (waiting && (strong5 || pulse) && !fading)
+      return stop("原跟踪证据不足，鞋面仍有明显变化。");
+    if (locked && i-lastHold<3 && !explicit)
+      return result("hold",trendText,"刚出现高风险，先观察后续帧。");
+    if (loose) {
+      lastCaution=i;
+      return result("slow","开度与边缘同变","开度连续增大，局部边缘也在移动。只凭开度不能判掉落。");
+    }
+    if (waiting) {
+      return result("verify",trendText,quiet>=3 ?
+        "近期相对平稳，仍缺随腕证据。重新匹配鞋面后再验证。" :
+        "原跟踪缺少随腕证据。等待变化减弱后重新匹配。");
+    }
+    if (locked)
+      return result("verify",trendText,aligned && !fading ? "仍在同向移动，暂不恢复搬运。" :
+        "先前出现异常，需要重新验证鞋与手腕同步运动。");
+    if (!follow && r.rise>=15 && (strong5 || burst>=2 || old.status==="slipping")) {
+      return result("verify",trendText,"腕部已升高，鞋面也发生变化。需要确认是否带起。");
+    }
+    if (!follow) {
+      return result("verify",trendText,"还没有足够的随腕证据，暂不建议转运。",
+        pulse || one.status==="watch" ? "降低试抬速度并观察" : "仅复核试抬");
+    }
+    const persistent=aligned && !fading && (protection || now>=2.5 || continuing);
+    if (pulse || strong5 && !fading || persistent || old.status==="slipping" ||
+        old.downward_evidence || old.rotation_evidence || nearBox && r.status==="watch") {
+      lastCaution=i;
+      return result("slow",trendText,aligned ? "局部同向移动，缩短动作段并复核整体变化。" :
+        "已有随腕迹象，画面仍在变化，先降低速度。");
+    }
+    if (i-lastCaution<=2)
+      return result("slow",trendText,"刚出现明显变化，保持减速再观察两步。");
+    if (nearBox && r.reference_edge>=35)
+      return result("verify","近期平稳","已经到达箱口，但相对合爪图的累计变化较大。","下探前复核鞋姿");
+    if (widening)
+      return result("mild","开度逐渐增加","开度连续增大，鞋面没有同步突变。留意下一步的相对运动。");
+    if (aligned || r.status==="watch" || now>=2.5 || quiet<3) {
+      return result("mild",trendText,fading ? "方向相近但幅度已减小，继续看是否收敛。" :
+        "暂未发现持续加快，等待连续稳定读数。");
+    }
+    return result("normal","近期平稳","有随腕迹象，近期未见明显位移。过箱沿前仍需核对鞋姿。");
+  });
+}
+</script>
+<script>
+  "use strict";
+  if (window.top !== window) document.body.classList.add("embedded");
+  const el = id => document.getElementById(id);
+  const archive = window.gripArchive;
+  const query = new URLSearchParams(location.search);
+  const num = (v, precision=2) => Number.isFinite(v) ? v.toFixed(precision).replace(/^-0(?=\.0+$|$)/,"0") : "—";
+  const tone = {quiet:"#79daba", change:"#ffa252", watch:"#ffcd92", drift:"#68d5ff"};
+  let chosen = query.has("step") ? Number(query.get("step")) : null;
+  let version = "", token = "", state, grip, frameKey = "", pending = 0, follow = chosen === null;
+  let lastError = false;
+  if (["1","5","10"].includes(query.get("gap"))) el("gap").value = query.get("gap");
+
+  function message(text) {
+    el("error").hidden = !text;
+    el("error").textContent = text;
+  }
+  let playback;
+  function stopPlayback() {
+    clearInterval(playback); playback=null;
+    el("play").textContent="播放回放";
+    el("play").setAttribute("aria-pressed","false");
+  }
+  function play() {
+    if (playback) {stopPlayback();return;}
+    if (!grip?.rows.length) return;
+    const rows=grip.rows;
+    let at=rows.findIndex(row=>row.step===chosen);
+    if (at<0 || at===rows.length-1) at=0;
+    setFollow(false);
+    chosen=rows[at].step;
+    const end=rows.at(-1).step;
+    el("play").textContent="暂停回放";
+    el("play").setAttribute("aria-pressed","true");
+    display();
+    playback=setInterval(()=>{
+      const next=grip?.rows.find(row=>row.step>chosen && row.step<=end);
+      if (!next || document.hidden) {stopPlayback();return;}
+      chosen=next.step;
+      display();
+      if (chosen===end) stopPlayback();
+    },250);
+  }
+  function setFollow(value) {
+    stopPlayback();
+    follow = value;
+    el("follow").setAttribute("aria-pressed", String(value));
+    el("follow").textContent = archive ? "最后一帧" : value ? "跟随实时" : "返回实时";
+  }
+  function jump(index) {
+    if (!grip?.rows.length) return;
+    setFollow(false);
+    chosen = grip.rows[Math.min(grip.rows.length-1, Math.max(0,index))].step;
+    display();
+  }
+  function armName(arm) { return arm === "right" ? "右腕" : "左腕"; }
+  function oldDescription(r) {
+    const o = r.old;
+    const rejected = r.events.find(e=>e.code==="lift_probe_rejected");
+    if (r.events.some(e=>e.grip_verified) && o.mode!=="probe") return "夹持已经确认，机械臂保持闭爪等待后续动作。";
+    if (rejected && o.mode!=="probe") return rejected.message+"，没有继续上抬。";
+    if (o.mode === "probe") {
+      const follows = o.follows_wrist ? "已有随腕证据" : "未确认随腕";
+      return "局部探测漂移 " + num(o.probe_drift_px) + " px · 限值 2.50 px · " + follows;
+    }
+    if (r.events.some(e => e.code === "lift_patch_reacquired")) return "已重新找到鞋面，仍需核对鞋是否随腕离桌。";
+    if (!o.mode) return r.status === "anchor" ? "合爪完成，记录腕图与开度。" : "此步没有执行持鞋复核。";
+    if (o.status === "unobserved") return (o.features===0 ? "连续跟踪有效点为 0" : "缺少连续匹配") + "，无法确认鞋随腕运动。";
+    const values = [o.camera === "cam_head" ? "头部" : "腕部"];
+    if (o.features != null) values.push(o.features+" 个跟踪点");
+    if (o.translation_px != null) values.push("位移 " + num(o.translation_px) + " px");
+    if (o.rotation_deg != null) values.push("转角 " + num(o.rotation_deg) + "°");
+    values.push(o.follows_wrist ? "有随腕证据" : "随腕待确认");
+    return values.join(" · ");
+  }
+  function diagnostic(r) {
+    const notes = {anchor:"从这步开始比较，不计入合爪时夹指收缩。",
+      watch:"单项超过门槛，建议对照后续画面。",
+      change:"梯度与边缘均有变化，可能滑移或转动。",
+      drift:"过去 15 步的三段位移同向，可能包含较早的偏转。",
+      quiet:"当前没有明显变化，单靠静稳无法确认离桌。",
+      unknown:"图像或特征不足，不能据此判稳。"};
+    const intervals = ["1","5"].filter(h=>r.windows[h]).map(h=>
+      h+" 步"+({change:"双项变化",watch:"单项变化",quiet:"平稳",unknown:"不足"}[r.windows[h].status]));
+    return r.reason || (notes[r.status] + (intervals.length ? " "+intervals.join(" / ") : ""));
+  }
+  function metric(label, value, hint, warn=false) {
+    const card = document.createElement("div");
+    card.className = "metric";
+    card.toggleAttribute("data-hit",warn);
+    for (const [tag,text] of [["span",label],["b",value],["small",hint]]) {
+      const node=document.createElement(tag);node.textContent=text;card.append(node);
+    }
+    return card;
+  }
+  // The host console needs the latest step even if this view is playing an older frame.
+  const inConsole=window.top!==window && !archive && location.protocol!=="file:";
+  const panelHidden=()=>inConsole && window.frameElement?.closest("dialog")?.open===false;
+  function sendBrief(arms) {
+    if (!inConsole) return;
+    const items=arms.map(a=>{
+      const {level,label,trend,action}=a.risks.at(-1);
+      return {token:a.token,step:a.rows.at(-1).step,level,label,trend,action};
+    });
+    parent.postMessage({type:"wrist-risk",items},location.origin);
+  }
+  if (inConsole) window.addEventListener("message",event=>{
+    if (event.source!==parent || event.origin!==location.origin) return;
+    if (event.data==="hide-grip") stopPlayback();
+    if (event.data==="activate-grip") {
+      stopPlayback(); setFollow(true);
+      if (state) show(state);
+    }
+  });
+  function showRisk(o) {
+    const card=el("risk-card");
+    card.dataset.risk=o.level;
+    el("risk-level").textContent=o.label;
+    const source={verified:"原流程已核实",observed:"原跟踪有随腕迹象",motion:"试抬有随腕迹象"};
+    el("risk-evidence").textContent=o.level==="release" ? "收到释放事件" :
+      o.level==="base" ? "刚合爪" : source[o.follow] || "随腕未核实";
+    el("risk-trend").textContent=o.trend;
+    el("risk-sequence").textContent=o.lengths.map(n=>num(n,2)).join(" → ")+" px";
+    el("risk-action").textContent=o.action;
+    el("risk-speed").textContent=o.speed===null ? "核实放置结果" :
+      o.speed===0 ? "暂不转运" : "参考转运速度 "+o.speed+"%";
+    el("risk-reason").textContent=o.reason;
+    el("risk-delta").textContent="5 步开度变化 "+(o.delta>0?"+":"")+num(o.delta,3)+" mm";
+    el("risk-cue").textContent=(o.nearBox ? "箱口附近 · " : "")+
+      (o.waiting && !["release","dropped","loss"].includes(o.level) ? "原流程待复核 · " : "")+
+      "旁路只提示，不控制动作";
+  }
+  function updateTimeline(r,i) {
+    el("slider").max = grip.rows.length-1;
+    el("colors").classList.toggle("dense",grip.rows.length>60);
+    el("slider").value = i;
+    el("prev").disabled = i === 0;
+    el("next").disabled = i === grip.rows.length-1;
+    el("count").textContent = r.step+" / "+grip.rows.at(-1).step+" 步";
+    el("risk-colors").classList.toggle("dense",grip.rows.length>60);
+    const colors=[], risks=[], chips=[];
+    const marks={lift_patch_reacquired:"找回鞋面",lift_probe_rejected:"复核未过",lift_verified:"试抬通过",
+      transfer_verified:"转运完成",grip_probe_verified:"短移确认",lift_settle_started:"开始保姿"};
+    for (const [j,s] of grip.rows.entries()) {
+      const slot=document.createElement("span");
+      slot.style.background=tone[s.status] || "#637583";
+      if (i===j) slot.className="here";
+      slot.title=s.step+" 步 · "+state.labels[s.status];colors.push(slot);
+      const advice=grip.risks[j];
+      const point=document.createElement("span");
+      point.dataset.risk=advice.level;
+      point.classList.toggle("here",i===j);
+      point.title=s.step+" 步 · "+advice.label+" · "+advice.trend+" · "+advice.action;
+      point.onclick=slot.onclick=()=>jump(j);
+      risks.push(point);
+      const event=s.events.find(e=>marks[e.code]);
+      const onset=["change","drift"].includes(s.status) && s.status!==grip.rows[j-1]?.status;
+      const calm=s.status==="quiet" && grip.rows[j-1]?.status!=="quiet" &&
+        [1,2].every(offset=>grip.rows[j+offset]?.status==="quiet" && grip.rows[j+offset].step===s.step+offset);
+      const skipped=event?.code==="lift_probe_rejected" && s.old.mode!=="probe";
+      const label=skipped ? "未继续试抬" : event ? marks[event.code] : s.step===grip.closed ? "合爪" :
+        onset ? (s.status==="drift" ? "持续位移" : "明显变化") : calm ? "转为平稳" : "";
+      if (!label) continue;
+      const b=document.createElement("button"); b.textContent=s.step+" "+label;
+      b.onclick=()=>jump(j); b.setAttribute("aria-pressed",String(j===i));chips.push(b);
+    }
+    el("colors").replaceChildren(...colors);
+    el("risk-colors").replaceChildren(...risks);
+    // A single poll can receive several steps. Keep even a brief warning reachable.
+    const alertNames={slow:"减速",hold:"暂停",loss:"疑似脱夹",dropped:"已掉落"};
+    const alerts=[];
+    for (let j=i;j>=0 && alerts.length<3;j--) {
+      const o=grip.risks[j];
+      if (!alertNames[o.level] || o.level===grip.risks[j-1]?.level) continue;
+      const b=document.createElement("button");
+      b.type="button"; b.dataset.risk=o.level;
+      b.textContent=grip.rows[j].step+" "+(o.level==="slow" && o.speed===0 ? "复核" : alertNames[o.level]);
+      b.title=o.action+" · "+o.reason;
+      b.onclick=()=>jump(j);alerts.unshift(b);
+    }
+    el("risk-alerts").replaceChildren(...(alerts.length ? ["最近提示",...alerts] : []));
+    const choice=grip.risks[i];
+    el("slider").setAttribute("aria-valuetext",r.step+" 步，"+choice.label+"，"+choice.trend+"，"+choice.action);
+    el("chips").replaceChildren(...chips.slice(-8));
+  }
+  function clearPhotos() {
+    for (const key of ["before","after","overlay"]) el(key).removeAttribute("src");
+  }
+  async function images(r,gap) {
+    const key=grip.token+"/"+r.step+"/"+gap;
+    if (frameKey===key) return;
+    const id=++pending;
+    frameKey=key;
+    clearPhotos();
+    if (r.reason) return;
+    const expected=gap ? r.step-gap : r.step;
+    const identity=grip.token;
+    try {
+      const pics = archive ? archive.pictures[key] : await (async()=>{
+        const response=await fetch("/api/slip/"+identity+"/"+r.step+".json?gap="+gap,{cache:"no-store"});
+        if (!response.ok) throw Error("对照帧已过期");
+        return response.json();
+      })();
+      if (id !== pending) return;
+      if (!pics || pics.token!==identity || pics.step!==r.step || pics.start!==expected) throw Error("帧号不匹配");
+      for (const k of ["before","after","overlay"]) {
+        const mime = k==="overlay" ? "png" : "jpeg";
+        el(k).src = "data:image/"+mime+";base64,"+(archive ? archive.blobs[pics[k]] : pics[k]);
+      }
+      if (!lastError) message("");
+    } catch {
+      if (id===pending) {frameKey=""; message("对照图暂时不可用，请切换帧或返回实时。");}
+    }
+  }
+  function display() {
+    if (!grip?.rows.length) return;
+    const rows=grip.rows;
+    let idx=follow ? rows.length-1 : rows.findIndex(t=>t.step===chosen);
+    if (idx<0) idx=chosen<rows[0].step ? 0 : rows.length-1;
+    const r=rows[idx]; chosen=r.step;
+    showRisk(grip.risks[idx]);
+    const release=grip.release, note=el("release-note");
+    note.hidden=!release || r.step<release.step;
+    if (!note.hidden) {
+      const verdict={pending:"分析中",separated:"支持分离",attached:"疑似随腕",hold:"证据不足"}[release.verdict];
+      const legacy=release.legacy==null ? "中断" : release.legacy ? "通过" : "未通过";
+      const count=release.halves ? " · 一致点 "+release.consistent+"/"+release.possible+
+        "（上 "+release.halves[0]+"，下 "+release.halves[1]+"） · 随腕反证 "+release.counter+" 点" : "";
+      note.toggleAttribute("data-warn",release.verdict!=="separated" || !release.legacy);
+      note.textContent="松爪复核 "+release.start+"–"+release.step+" 步 · 原判据"+legacy+
+        " · 旁路"+verdict+(release.reason ? " · "+release.reason : "")+count+"。只记录，不决定撤腕。";
+    }
+    const c=r.control;
+    el("feedback").hidden=!c?.phase;
+    if(c?.phase){
+      const phase={lift:"试抬",carry:"转运",lower:"下探",hold:"闭爪保姿",probe:"短移复核"}[c.phase]||c.phase;
+      const text=c.phase==="hold" ? "连续平稳 "+c.quiet+" 步" : c.phase==="probe" ? "核对随腕" :
+        c.rate===0 ? "暂停搬运" : "后续步长上限 "+c.rate+"%";
+      el("control-result").textContent=phase+" · "+text+" · "+c.trend+" · "+c.reason;
+    }
+    const gap=Number(el("gap").value);
+    const atRelease=release?.step===r.step;
+    const showProbe=!gap && atRelease && release.start===r.step-4 && !r.reason &&
+      rows.some(s=>s.step===release.start && !s.reason);
+    const h=showProbe ? 4 : r.windows[gap] ? gap : r.windows[5] ? 5 : r.windows[1] ? 1 : 0;
+    const win=r.windows[h], bounds=state.limits[h];
+    el("mode").textContent=lastError ? "离线 · 最后读数" : archive ? "实跑回放" : !grip.active ? "已结束 · 回看" :
+      follow ? "实时 · 只读旁路" : "回看 · 不控制仿真";
+    el("step").textContent=armName(grip.arm)+" · 第 "+r.step+" 步";
+    el("timing").textContent="分析 "+num(r.ms,1)+" ms"+(grip.dropped ? " · 跳过 "+grip.dropped+" 帧" : "");
+    el("a").textContent="第 "+(showProbe ? release.start : win?.start??r.step)+" 步";
+    el("b").textContent="第 "+r.step+" 步";
+    el("hint").textContent=showProbe ? "松爪提腕 4 步 · 160 ms · 容许 2 px" : win ? (gap && gap!==h ? "指定间隔不足，改看 " : "对比 ")+h+" 步 · "+h*40+" ms · 容许 2 px" :
+      r.status==="anchor" ? "合爪首帧，显示基准边缘" : "缺少连续帧，仅显示当前边缘";
+    const didConfirm=r.events.some(e=>e.grip_verified || ["grip_probe_verified","shoe_recheck_settle_verified"].includes(e.code));
+    el("old-status").textContent=didConfirm ? "已核实夹持" :
+      r.old.mode!=="probe" && r.events.some(e=>e.code==="lift_probe_rejected") ? "未继续试抬" : r.old_label;
+    el("old-note").textContent=oldDescription(r);
+    el("new-status").textContent=state.labels[r.status];
+    el("new-status").toggleAttribute("data-warn",["change","watch","drift"].includes(r.status));
+    el("new-status").toggleAttribute("data-none",r.status==="unknown");
+    el("new-note").textContent=diagnostic(r);
+    if (atRelease) {
+      el("old-status").textContent=release.legacy==null ? "提腕中断" : release.legacy ? "确认已分离" : "分离未确认";
+      el("old-note").textContent=release.legacy ? "原判据允许继续复核撤腕路径。" : "原流程保留当前开度并暂停。";
+      el("new-status").textContent={pending:"分析中",separated:"支持分离",attached:"疑似随腕",hold:"证据不足"}[release.verdict];
+      el("new-status").toggleAttribute("data-warn",release.verdict==="attached");
+      el("new-status").toggleAttribute("data-none",release.verdict==="hold");
+      el("new-note").textContent=release.reason || "正在核对提腕期间的鞋面变化。";
+    }
+    const refText=r.reference_edge==null ? "无读数" : num(r.reference_edge,1)+"%";
+    if (showProbe) el("metrics").replaceChildren(
+      metric("实测提腕",release.rise_mm==null?"—":release.rise_mm+" mm","本段 4 步"),
+      metric("静止支持点",release.consistent==null?"—":release.consistent+"/"+release.possible,"含多帧核验"),
+      metric("随腕反证点",String(release.counter??"—"),"越多越可疑"),
+      metric("末步与累计视差",release.terminal?.map(ok=>ok?"通过":"不足").join(" / ")||"—","图像上区 / 下区"));
+    else el("metrics").replaceChildren(
+      metric("灰度梯度变化",num(win?.coarse),win ? "门槛 "+num(bounds[0]) : "等待下一帧",win?.coarse>=bounds?.[0]),
+      metric("原图边缘未重合",win?.edge==null ? "—" : num(win.edge,1)+"%",win ? "门槛 "+num(bounds[1],1)+"%" : "等待下一帧",win?.edge>=bounds?.[1]),
+      metric("双指对齐后变化",win?.jaw==null ? "—" : num(win.jaw,1)+"%",win?.jaw==null ? "暂无可靠读数" : "水平校正 · 辅助"),
+      metric("相对合爪的腕高",num(r.rise,2)+" mm",r.width==null?"开度未知":"开度 "+num(r.width)+" mm"));
+    let start=idx;
+    if (r.status==="quiet") {
+      while (start>0 && rows[start-1].status==="quiet" && rows[start-1].step+1===rows[start].step) start--;
+    }
+    const recent=idx>start ? "从第 "+rows[start].step+" 步起连续 "+(idx-start+1)+" 步相对平稳。" : "";
+    el("ref-line").textContent=recent+"相对第 "+grip.closed+" 步合爪图，边缘未重合 "+refText+"。"+
+      (r.last_alert!=null ? "最近明显变化或持续位移在第 "+r.last_alert+" 步。" : "");
+    const vecs=(r.trend||[]).map(v=>v ? "("+num(v[0],1)+", "+num(v[1],1)+")" : "—");
+    el("trend").textContent="局部边缘位移　"+vecs.join(" → ")+" px　每 5 步一组，向右、向下为正";
+    el("events").textContent=r.events.filter(e=>e.code!=="lift_probe_rejected" || r.old.mode==="probe")
+      .map(e=>e.message).join(" · ");
+    const actual=archive?.truth?.[r.step]?.[h];
+    el("truth").hidden=!actual;
+    if (actual) el("truth").textContent="事后真值 · "+h+" 步　鞋相对夹爪平移 "+num(actual.d_mm,3)+
+        " mm　转动 "+num(actual.angle_deg,3)+"°　鞋升降 "+num(actual.shoe_dz_mm)+" mm　腕升降 "+num(actual.wrist_dz_mm)+" mm";
+    updateTimeline(r,idx);
+    images(r,h);
+  }
+  function show(data) {
+    if (!data.arms) return;
+    state=data; version=state.version;
+    const ready=state.arms.filter(a=>a.rows.length);
+    for (const a of ready) a.risks=gripRisk(a.rows,a.closed,{longLimit:state.limits[10]});
+    sendBrief(ready);
+    const current=ready.find(a=>a.token===token);
+    const live=ready.find(a=>a.active);
+    grip=follow && current && !current.active && live ? live :
+      current || ready.find(a=>a.arm===query.get("arm")) || live || ready.at(-1);
+    el("play").hidden=!grip || grip.rows.length<2;
+    el("empty").hidden=!!grip;
+    el("content").hidden=!grip;
+    if (!grip) {
+      el("mode").textContent="只读旁路";
+      el("step").textContent="等待合爪";el("timing").textContent="";
+      ++pending; frameKey="";clearPhotos();
+      el("arm").hidden=true;
+      if (token) {chosen=null;setFollow(true);}
+      token="";return;
+    }
+    if (token && grip.token!==token) setFollow(true);
+    token=grip.token;
+    const picker=el("arm");
+    picker.hidden=ready.length<2;
+    if (Array.from(picker.options).map(o=>o.value).join()!==ready.map(a=>a.token).join()) {
+      picker.replaceChildren(...ready.map(a=>new Option(armName(a.arm),a.token)));
+    }
+    picker.value=token;
+    if (!panelHidden()) display();
+  }
+  async function poll() {
+    try {
+      const res=await fetch("/api/slip?since="+encodeURIComponent(version),{cache:"no-store"});
+      if (!res.ok) throw Error();
+      const next=await res.json();
+      if (lastError) {lastError=false; message(""); el("risk-card").removeAttribute("data-offline");}
+      show(next);
+      if (!frameKey && grip && !panelHidden()) display();
+    } catch {
+      sendBrief([]);
+      el("risk-card").setAttribute("data-offline","");
+      lastError=true;version="";el("mode").textContent="离线 · 最后读数";
+      message("与操控台的连接已中断，正在重试。");
+    } finally {setTimeout(poll,lastError?1000:grip?.active?120:450);}
+  }
+  function zoom() {
+    const active=el("photos").classList.toggle("zoom");
+    el("zoom-text").textContent=active ? "还原三图 ↙" : "点击放大 ↗";
+  }
+  el("edge-card").onclick=zoom;
+  el("edge-card").onkeydown=e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();zoom();}};
+  el("slider").oninput=e=>jump(e.target.valueAsNumber);
+  el("prev").onclick=()=>jump(+el("slider").value-1);
+  el("next").onclick=()=>jump(+el("slider").value+1);
+  el("play").onclick=play;
+  el("follow").onclick=()=>{setFollow(true);display();};
+  el("gap").onchange=display;
+  el("arm").onchange=e=>{token=e.target.value;setFollow(true);show(state);};
+  setFollow(follow);
+  if (archive) show(archive.state);else poll();
+</script>
+</body>
+</html>

@@ -37,14 +37,75 @@
     .viewer { display: grid; grid-template-rows: auto minmax(0, 1fr) auto; overflow: hidden; }
     .bar { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 4px 12px; padding: 9px 12px; }
     .caption { font-size: 12px; color: var(--muted); font-variant-numeric: tabular-nums; }
+    .coordinate-reference { color: var(--accent); white-space: nowrap; }
     .screen { position: relative; min-height: 0; overflow: hidden; background: #0b1016; }
     .screen img { display: block; width: 100%; height: 100%; object-fit: contain; }
     .screen img[hidden] { display: none; }
     .screen p { position: absolute; inset: 0; display: grid; place-content: center; color: var(--muted); }
     .screen p[hidden] { display: none; }
-    .camera-list { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; padding: 8px; }
+    #path-controls:not([hidden]), .path-line { display: flex; align-items: center; flex-wrap: wrap; gap: 6px; }
+    #path-controls button, #path-dialog button { font-size: 12px; padding: 4px 8px; }
+    #path-controls button[data-blocked="true"], #path-result[data-blocked="true"] { color: #ffab9e; }
+    .path-plot { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+    #path-dialog {
+      width: min(1060px, 96vw); max-width: 96vw; max-height: 94dvh; padding: 0;
+      color: var(--text); background: var(--panel); border: 1px solid var(--border); border-radius: 14px;
+    }
+    #path-dialog::backdrop { background: #040a11cc; }
+    #path-dialog .bar { position: sticky; top: 0; z-index: 1; background: var(--panel); border-bottom: 1px solid var(--line); }
+    #path-picker { min-width: 0; max-width: 100%; flex: 1; color: var(--text); background: #101a21;
+      border: 1px solid var(--line); padding: 6px; border-radius: 6px; }
+    .path-grid { display: grid; grid-template-columns: minmax(0, 1fr) 326px; align-items: center; }
+    .path-image { height: min(70dvh, 544px); }
+    #path-detail { pointer-events: auto; cursor: crosshair; }
+    .path-inspector { display: grid; gap: 11px; min-width: 0; padding: 14px; font-size: 13px; line-height: 1.5; }
+    #path-result { color: var(--accent); font-size: 14px; }
+    #path-limits[data-truncated="true"] { color: var(--warning); }
+    #path-views button { flex: 1; white-space: nowrap; }
+    #path-reason { overflow-wrap: anywhere; max-height: 8em; overflow-y: auto; }
+    #path-stages button { border-left: 4px solid var(--stage-color); }
+    #path-range { width: 100%; margin: 0; accent-color: var(--accent); }
+    #path-pose { background: #101a21; border-radius: 8px; padding: 10px; font-variant-numeric: tabular-nums; }
+    #path-position, #path-quaternion { margin-top: 5px; overflow-wrap: anywhere; }
+    @media (max-width: 760px) {
+      .path-grid { grid-template-columns: minmax(0, 1fr); }
+      .path-image { height: min(40dvh, 72vw); }
+      .path-inspector { gap: 8px; padding: 10px; }
+    }
+    .camera-list { display: grid; grid-template-columns: repeat(var(--camera-count, 4), minmax(0, 1fr)); gap: 6px; padding: 8px; }
     .camera-list button { min-width: 0; border-radius: 9px; padding: 0; overflow: hidden; text-align: left; background: #141d25; }
     .camera-list img { display: block; width: 100%; height: clamp(26px, 8dvh, 67px); background: #0e141c; object-fit: contain; }
+    #slip-open { position: relative; border-color: var(--border); color: var(--accent); }
+    #slip-open[data-warn] { border-color: #d99555; color: var(--warning); }
+    #slip-open img:not([src]) { visibility: hidden; }
+    #slip-open span.name { white-space: nowrap; font-size: 12px; gap: 0; }
+    #slip-open .name span { overflow: hidden; text-overflow: ellipsis; }
+    #slip-mini { position: absolute; top: 2px; left: 3px; border-radius: 4px; padding: 1px 4px;
+      font: 11px/1.45 system-ui; background: #0d191de0; }
+    #slip-brief { line-height: 1.55; color: var(--accent); font-size: 12px; }
+    #slip-brief[data-warn] { color: var(--warning); }
+    #pack-grippers[data-warn] { color: var(--warning); }
+    #risk-brief { line-height:1.45; font-weight:550; color:#a8c2d8 }
+    #slip-mini { max-width:calc(100% - 6px); white-space:nowrap; overflow:hidden; text-overflow:ellipsis }
+    @media(max-width:460px) {
+      #slip-open .name kbd { display:none }
+      #slip-open .name span, #slip-mini { font-size:11px }
+    }
+    :is(#risk-brief,#slip-mini)[data-risk="normal"] { color:#7ee7be }
+    :is(#risk-brief,#slip-mini)[data-risk="mild"] { color:#b7dd93 }
+    :is(#risk-brief,#slip-mini)[data-risk="verify"] { color:#8cd3ff }
+    :is(#risk-brief,#slip-mini)[data-risk="slow"] { color:#ffc474 }
+    :is(#risk-brief,#slip-mini)[data-risk="hold"] { color:#ff927b }
+    :is(#risk-brief,#slip-mini):is([data-risk="loss"],[data-risk="dropped"]) { color:#ff82a2 }
+    #slip-dialog { width: min(1150px, 97vw); max-width: 97vw; height: min(890px, 95dvh);
+      max-height: 95dvh; padding: 0; border-radius: 12px; border: 1px solid var(--border);
+      color: var(--text); background: var(--panel); }
+    #slip-dialog[open] { display: grid; grid-template-rows: auto minmax(0,1fr); }
+    #slip-dialog::backdrop { background: #040a11c9; }
+    #slip-dialog iframe { width: 100%; height: 100%; border: 0; }
+    #slip-dialog button { font-size: 12px; padding: 5px 8px; }
+    #slip-dialog a { color: var(--accent); font-size: 12px; }
+    #slip-dialog .bar { border-bottom: 1px solid var(--line); }
     .camera-list .name { display: flex; align-items: center; justify-content: space-between; gap: 3px; padding: 4px 7px; }
     kbd { font-family: inherit; font-size: 10px; min-width: 15px; text-align: center; color: var(--muted); }
     button, textarea { font: inherit; }
@@ -63,6 +124,15 @@
     .command-head { justify-content: space-between; }
     .command-input { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 7px; }
     #switch-model { padding: 4px 8px; font-size: 12px; }
+    .planner-row { max-width: 100%; }
+    #planner-settings:not([hidden]) { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; }
+    #planner-settings label { color: var(--muted); font-size: 12px; font-weight: 500; }
+    #planner-settings select {
+      color-scheme: dark; color: var(--text); background: #111a1e; font: inherit;
+      padding: 4px 2px 4px 6px; border: 1px solid var(--border); border-radius: 7px;
+    }
+    #planner-settings select:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+    #planner-settings select:disabled { color: var(--muted); border-color: var(--line); }
     textarea {
       resize: none; width: 100%; min-height: 0; height: 61px; color: var(--text); background: #111a1e;
       border: 1px solid var(--line); border-radius: 8px; padding: 7px 9px; font-size: 13px; line-height: 1.5;
@@ -82,6 +152,7 @@
     }
     .stage-panel[hidden] { display: none; }
     .stage-panel .caption { margin-top: 4px; }
+    #review-status { margin-top: 5px; color: var(--accent); }
     #stage-list, #events { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; scrollbar-gutter: stable; }
     #stage-list { padding-left: 20px; padding-right: 4px; margin: 6px 0; font-size: 12px; line-height: 1.55; }
     #stage-list li { padding-bottom: 3px; overflow-wrap: anywhere; }
@@ -132,10 +203,17 @@
       <section class="viewer" aria-labelledby="video-title">
         <div class="bar">
           <h2 id="video-title">实时画面 <span id="camera-label" class="caption">· 全景</span></h2>
+          <span id="coordinate-reference" class="caption coordinate-reference" hidden
+            title="官方评测的左指向世界 +X。鞋的评分轴由鞋尖指向鞋跟。腕部画面会随手腕转动。">评测左 +X →</span>
           <p id="scene" class="caption"></p>
+          <div id="path-controls" hidden>
+            <button type="button" id="path-toggle" aria-pressed="true" title="在头部画面叠加最新预演">叠加路径</button>
+            <button type="button" id="path-open" aria-haspopup="dialog">预演详情 ↗</button>
+          </div>
         </div>
         <div class="screen">
           <img id="picture" alt="NERO 双臂与装箱工作台的实时仿真画面" hidden>
+          <svg id="path-live" class="path-plot" aria-hidden="true"></svg>
           <p id="loading">正在读取相机</p>
         </div>
         <div class="camera-list" role="group" aria-label="相机视角">
@@ -143,6 +221,11 @@
           <button type="button" data-camera="1" aria-label="头部" aria-pressed="false" title="快捷键 2"><img alt=""><span class="name">头部<kbd>2</kbd></span></button>
           <button type="button" data-camera="2" aria-label="左腕" aria-pressed="false" title="快捷键 3"><img alt=""><span class="name">左腕<kbd>3</kbd></span></button>
           <button type="button" data-camera="3" aria-label="右腕" aria-pressed="false" title="快捷键 4"><img alt=""><span class="name">右腕<kbd>4</kbd></span></button>
+          <button type="button" id="slip-open" hidden aria-label="边缘与滑移" aria-haspopup="dialog"
+            title="查看持鞋前后的腕图、边缘和滑移对照。快捷键 4">
+            <img id="slip-thumb" alt=""><span id="slip-mini">旁路</span>
+            <span class="name"><span>边缘与滑移</span><kbd>↗</kbd></span>
+          </button>
         </div>
       </section>
       <form id="command">
@@ -150,6 +233,10 @@
           <label for="task">给慢层的指令</label>
           <div class="planner-row">
             <p id="planner-model" class="caption" aria-live="polite" hidden></p>
+            <div id="planner-settings" hidden>
+              <label>模型 <select id="model-select" aria-label="模型"></select></label>
+              <label>思考深度 <select id="effort-select" aria-label="思考深度"></select></label>
+            </div>
             <button type="button" id="switch-model" title="切换后的模型用于下一条指令" hidden></button>
           </div>
         </div>
@@ -168,33 +255,101 @@
         <h2 id="stage-heading">阶段计划</h2>
         <p class="caption" id="stage-phase"></p>
         <p class="caption" id="shoe-tracking" hidden></p>
+        <p class="caption" id="slip-brief" hidden></p>
+        <p class="caption" id="risk-brief" title="滑移建议仅供观察，不影响控制或评分" hidden></p>
         <ol id="stage-list" aria-label="阶段列表" tabindex="0"></ol>
+        <p class="caption" id="pack-grippers" hidden></p>
         <p class="caption" id="benchmark"></p>
       </section>
       <section class="feedback" aria-labelledby="feedback-heading">
         <h2 id="feedback-heading">执行与反馈</h2>
+        <p id="review-status" class="caption" role="status" hidden></p>
         <p id="empty" class="empty">等待你的第一条指令</p>
         <ol id="events" aria-label="执行记录" tabindex="0"></ol>
       </section>
     </aside>
   </main>
+  <dialog id="slip-dialog" aria-labelledby="slip-heading">
+    <div class="bar">
+      <h2 id="slip-heading">边缘与滑移</h2>
+      <div class="path-line">
+        <a href="/slip" target="_blank" rel="noopener">独立窗口 ↗</a>
+        <button type="button" id="slip-stop" disabled>停止任务</button>
+        <button type="button" id="slip-close" autofocus>关闭</button>
+      </div>
+    </div>
+    <iframe id="slip-panel" title="持鞋旁路实时对照"></iframe>
+  </dialog>
+  <dialog id="path-dialog" aria-labelledby="path-heading">
+    <div class="bar">
+      <h2 id="path-heading">预演路径</h2>
+      <select id="path-picker" aria-label="切换预演记录"></select>
+      <button type="button" id="path-close">关闭</button>
+    </div>
+    <div class="path-grid">
+      <div class="screen path-image">
+        <img id="path-head" alt="预演时的头部画面">
+        <p id="path-unavailable" hidden>预演画面不可用</p>
+        <svg id="path-detail" class="path-plot" aria-label="预演的腕部路径，点击路径可选点"></svg>
+      </div>
+      <div class="path-inspector">
+        <div class="path-line" id="path-views" role="group" aria-label="预演视图">
+          <button type="button" data-view="head" aria-pressed="true">头部画面</button>
+          <button type="button" data-view="xy" aria-pressed="false">XY 俯视</button>
+          <button type="button" data-view="z" aria-pressed="false">Z 高度</button>
+        </div>
+        <div>
+          <strong id="path-result"></strong>
+          <p class="caption" id="path-info"></p>
+          <p class="caption" id="path-rejections"></p>
+          <p class="caption" id="path-limits"></p>
+        </div>
+        <p id="path-reason" class="caption"></p>
+        <div id="path-stages" class="path-line"></div>
+        <div class="path-line">
+          <button type="button" id="path-valid">最后可达点</button>
+          <button type="button" id="path-failed">失败点</button>
+          <button type="button" id="path-end">终点</button>
+        </div>
+        <input id="path-range" type="range" min="0" value="0" aria-label="选择预演路点">
+        <div id="path-pose">
+          <b id="path-index"></b>
+          <p id="path-position"></p>
+          <p id="path-quaternion" class="caption"></p>
+        </div>
+        <p class="caption" id="path-help">彩线表示腕部 link6 预演路径，红叉标出失败点，虚线为后续路段。点号从 0 开始，点击路线或拖动滑块选点，点击阶段查看该段终点。</p>
+        <p class="caption" id="path-empty" hidden>本次预演没有生成路点，无法显示路径或目标位姿。</p>
+      </div>
+    </div>
+  </dialog>
   <script>
     const byId = id => document.getElementById(id);
     const cameraButtons = [...document.querySelectorAll("[data-camera]")];
-    const labels = { operator: "你的指令", planner: "慢层回复", fault: "执行反馈", preview: "预演与观测", motion: "动作结果", system: "场景" };
+    const labels = { operator: "你的指令", planner: "慢层回复", fault: "执行反馈", preview: "预演与观测", motion: "动作结果", system: "场景", review: "本轮复盘" };
     const input = byId("task"), send = byId("send"), stop = byId("stop"), reset = byId("reset");
     const picture = byId("picture"), events = byId("events"), banner = byId("status");
     const planner = byId("planner-model"), switchModel = byId("switch-model");
+    const settings = byId("planner-settings"), modelSelect = byId("model-select"), effortSelect = byId("effort-select");
+    const depths = { none: "关闭", low: "低", medium: "中", high: "高", xhigh: "超高", max: "最高" };
+    let catalog = {}, catalogKey = "", savedModel = "", savedEffort = "", settingsVersion = 0;
+    const reviewStatus = byId("review-status");
+    const reviewLabels = {
+      pending: "复盘排队中", reviewing: "慢层正在复盘", reviewed: "复盘完成 · 已保存",
+      recorded: "执行记录已保存", review_failed: "复盘未完成 · 执行记录已保存",
+    };
     let lastFrame = 0, lastPreview = 0, lastEvent = 0, sceneVersion = 0;
     let planKey = "";
     let ready = false, active = false, sending = false, switching = false, resetPending = null;
+    let usable = false, canReset = false, configured = false;
 
     function controls() {
-      const available = ready && resetPending === null;
+      const available = usable && resetPending === null;
       send.disabled = !available || sending || switching || !input.value.trim();
       switchModel.disabled = !available || sending || switching;
-      stop.disabled = !available || !active;
-      reset.disabled = !available;
+      modelSelect.disabled = sending || switching || settings.hidden;
+      effortSelect.disabled = modelSelect.disabled || !catalog[modelSelect.value]?.length;
+      stop.disabled = !active || resetPending !== null;
+      reset.disabled = !canReset || resetPending !== null;
     }
 
     function showError(message) {
@@ -213,7 +368,7 @@
     }
 
     async function selectCamera(index) {
-      if (!ready) return;
+      if (!ready || cameraButtons[index]?.hidden) return;
       try { await post("/api/camera", { index }); }
       catch (error) { showError(error.message); }
     }
@@ -231,7 +386,7 @@
         time.textContent = new Date(event.time * 1000).toLocaleTimeString("zh-CN", { hour12: false });
         const message = document.createElement("p");
         message.className = "event-message";
-        message.textContent = event.message;
+        message.textContent = event.code === "path_preview" ? previewReason(event.message) : event.message;
         head.append(type, time);
         row.append(head, message);
         events.append(row);
@@ -248,7 +403,7 @@
       panel.parentElement.classList.toggle("single-panel", panel.hidden);
       if (panel.hidden) return;
       const plan = state.stage_plan;
-      const schedule = state.schedule === "async" ? "异步" : "串行";
+      const schedule = ({async: "异步", interactive: "现场操作"})[state.schedule] || "串行";
       const key = JSON.stringify([schedule, state.active, plan]);
       if (key !== planKey) {
         planKey = key;
@@ -260,7 +415,10 @@
         const rows = [
           ...(plan?.completed || []).map(goal => [goal, "已验收", "done"]),
           ...(plan?.plan || []).map((goal, index) => {
-            if (!state.active) return [goal, "未验收", "pending"];
+            if (!state.active) {
+              const label = state.schedule === "interactive" && plan.phase === "完成" ? "计划记录" : "未验收";
+              return [goal, label, "pending"];
+            }
             if (index === 0 && goal === plan.current) return [goal, "执行或复验", "current"];
             if (index === 1 && plan.prepared) return [goal, "预案待复验", "prepared"];
             return [goal, "待执行", "pending"];
@@ -275,13 +433,29 @@
         const current = list.querySelector('[data-stage="current"], [data-stage="pending"]') || list.lastElementChild;
         if (current) list.scrollTop += current.getBoundingClientRect().top - list.getBoundingClientRect().top;
       }
-      const score = state.benchmark;
+      const score = state.schedule === "interactive" && state.resetting ? null : state.benchmark;
+      const points = Number.isFinite(score?.score)
+        ? " " + score.score + "/100 · " + (score.success ? "整题通过" : "整题未通过") : "";
       const scoreText = score ?
-        "RoboDojo " + score.score + "/100 · " + (score.success ? "整题通过" : "整题未通过") +
+        "RoboDojo" + points +
         " · " + score.steps + "/" + score.limit + " 动作评测步" :
         "RoboDojo · 等待开局";
       const benchmark = byId("benchmark");
       if (benchmark.textContent !== scoreText) benchmark.textContent = scoreText;
+      const gaps = byId("pack-grippers");
+      const grippers = score?.grippers;
+      gaps.hidden = !grippers;
+      if (grippers) {
+        const label = (side, arm) => {
+          const mm = Number.isFinite(arm.width_mm) ? arm.width_mm.toFixed(2) : "未知";
+          return side + " " + mm + (arm.holding ? " 持物" : "");
+        };
+        const checked = score.after_box_release;
+        gaps.toggleAttribute("data-warn", checked && !grippers.ready);
+        gaps.title = "装箱验收要求两爪实测均 ≥ " + grippers.minimum_mm + " mm。持物期间允许闭爪。";
+        gaps.textContent = "爪距 mm · " + label("左", grippers.arms.left) + " · " + label("右", grippers.arms.right)
+          + (checked ? (grippers.ready ? " · 开度达标" : " · 待复核") : "");
+      }
       const shoe = byId("shoe-tracking");
       const readings = Object.values(state.shoe_tracking || {}).filter(Boolean);
       const shoeText = readings.map(reading => {
@@ -296,20 +470,464 @@
       if (shoe.textContent !== shoeText) shoe.textContent = shoeText;
     }
 
+    const slipDialog = byId("slip-dialog"), slipOpen = byId("slip-open");
+    const slipThumb = byId("slip-thumb"), slipBrief = byId("slip-brief");
+    const slipPanel = byId("slip-panel"), riskBrief = byId("risk-brief");
+    const compactGrip = matchMedia("(max-width:460px)");
+    let latestGrip = null, reports = [];
+    compactGrip.addEventListener("change", paintRisk);
+    function monitorGrip() {
+      if (latestGrip || slipDialog.open) {
+        if (!slipPanel.hasAttribute("src")) slipPanel.src = "/slip";
+      } else if (slipPanel.hasAttribute("src")) {
+        slipPanel.removeAttribute("src");
+        reports = [];
+      }
+    }
+    function paintRisk() {
+      const r = latestGrip;
+      const report = r && reports.find(item => item.token === r.token);
+      // Both read-only feeds update independently. Label the actual step, never reuse a past grasp.
+      const current = report && report.step >= r.step && report.step - r.step <= 3;
+      riskBrief.hidden = !r;
+      if (!r) return;
+      const line = current ?
+        (r.active ? "" : "回看 ") + report.step + " 步 · 风险" + report.label + " · " +
+          report.trend + " · 建议" + report.action :
+        "旁路风险 · 等待同步";
+      const level = current ? report.level : "missing";
+      if (riskBrief.textContent !== line) riskBrief.textContent = line;
+      if (riskBrief.dataset.risk !== level) riskBrief.dataset.risk = level;
+      const badge = byId("slip-mini");
+      const arm = r.arm === "left" ? "左" : "右";
+      const sameStep = current && r.step === report.step;
+      const prefix = !r.active ? "回看 " : sameStep && compactGrip.matches ? "" : arm + "腕 ";
+      const text = prefix + r.step + (sameStep ? " · " + report.label : "");
+      if (badge.textContent !== text) badge.textContent = text;
+      if (badge.dataset.risk !== level) badge.dataset.risk = level;
+    }
+    window.addEventListener("message", event => {
+      if (event.origin !== location.origin || event.source !== slipPanel.contentWindow ||
+          event.data?.type !== "wrist-risk" || !Array.isArray(event.data.items)) return;
+      reports = event.data.items;
+      paintRisk();
+    });
+    slipOpen.onclick = () => {
+      slipDialog.showModal();
+      monitorGrip();
+      slipPanel.contentWindow.postMessage("activate-grip", location.origin);
+    };
+    slipDialog.onclose = () => {
+      slipPanel.contentWindow.postMessage("hide-grip", location.origin);
+      monitorGrip();
+    };
+    byId("slip-close").onclick = () => slipDialog.close();
+    byId("slip-stop").onclick = () => { slipDialog.close(); stop.click(); };
+
+    function showGrip(state) {
+      const r = state.grip_shadow;
+      const warn = r && ["change", "watch", "drift"].includes(r.status);
+      slipOpen.toggleAttribute("data-warn", !!warn);
+      slipBrief.toggleAttribute("data-warn", !!warn);
+      byId("slip-stop").disabled = !state.active || resetPending !== null;
+      const src = r?.image ? "/api/slip/" + r.token + "/" + r.step + ".jpg" : "";
+      if (!src) slipThumb.removeAttribute("src");
+      else if (slipThumb.getAttribute("src") !== src) slipThumb.src = src;
+      const arm = r?.arm === "left" ? "左" : "右";
+      latestGrip = r;
+      monitorGrip();
+      paintRisk();
+      if (!r) {
+        byId("slip-mini").textContent = "等待合爪";
+        byId("slip-mini").removeAttribute("data-risk");
+      }
+      slipBrief.hidden = !r;
+      if (r) {
+        const verified = state.events.some(e => e.scene === state.scene_version && e.step === r.step
+          && e.arm === r.arm && e.code === "held_observation_required" && e.grip_verified);
+        const c = r.control;
+        const phase = {lift:"试抬",carry:"转运",lower:"下探",hold:"闭爪保姿",probe:"短移复核"}[c?.phase];
+        const applied = c?.phase==="hold" ? "平稳 "+c.quiet+" 步" : c?.phase==="probe" ? "核对随腕" :
+          c?.rate ? "后续步长 ≤ "+c.rate+"%" : "暂停搬运";
+        const release = r.release;
+        const outcome = {pending:"分析中", separated:"支持分离", attached:"疑似随腕", hold:"证据不足"}[release?.verdict];
+        const previous = release?.legacy == null ? "原判中断" : release.legacy ? "原判通过" : "原判未过";
+        const label = release && outcome ?
+          arm + "腕 " + release.start + "–" + release.step + " 步 · " + previous + " · 松爪旁路" + outcome :
+          arm + "腕 " + r.step + " 步 · " + (phase ?
+          "快层 "+phase+" · "+applied+" · "+c.trend : "原 " + (verified ? "已核实夹持" : r.old) + " · 旁路 " + r.label);
+        if (slipBrief.textContent !== label) slipBrief.textContent = label;
+        slipOpen.title = label + "（展开对照，不控制动作）";
+        if (release && outcome) slipBrief.toggleAttribute("data-warn", release.verdict !== "separated" || !release.legacy);
+      } else slipOpen.title = "合爪后显示图像变化和原判据对照。快捷键 4";
+    }
+
+    const pathDialog = byId("path-dialog"), pathPicker = byId("path-picker"), pathRange = byId("path-range");
+    const pathLive = byId("path-live"), pathDetail = byId("path-detail"), pathToggle = byId("path-toggle");
+    const pathColors = { 抓取: "#70d6ff", 试抬: "#a9ef75", 转运: "#36f5d7", 下探: "#ffe358", 撤腕: "#dfa8ff" };
+    let paths = [], pathVersion = 0, pathRequest = null, onHead = false;
+    let pathView = "head", plottedPath;
+
+    function previewReason(reason) {
+      // The endpoint probe checks a singleton. Display only the whole-route index from the inspector.
+      return reason.replace("下探末端或松爪扫掠未通过。第 1 个预演点的", "下探末端或松爪扫掠未通过。");
+    }
+
+    function pathResult(path) {
+      if (path.ok) return "通过";
+      const issue = { ik: "逆解失败", sweep: "扫掠受阻", constraints: "约束未满足" }[path.kind] || "未通过";
+      return issue + (path.failed_index == null ? "" : " · 点 " + path.failed_index);
+    }
+
+    function pathType(path) {
+      return path.tool === "preview_waypoints" ? "仅查逆解" : "动作预案（含扫掠）";
+    }
+
+    function element(type, attrs) {
+      const node = document.createElementNS("http://www.w3.org/2000/svg", type);
+      for (const [name, value] of Object.entries(attrs)) node.setAttribute(name, value);
+      return node;
+    }
+
+    // Keep world XY isometric. A height profile uses point number, not elapsed simulation time.
+    function chartPath(path, view) {
+      if (view === "head" || !path.points.length) return path;
+      const xy = view === "xy", width = 640, height = 480;
+      const left = 72, right = 604, top = 44, bottom = 420;
+      const x = path.points.map(({pose}, i) => xy ? pose[0] * 1000 : i);
+      const y = path.points.map(({pose}) => pose[xy ? 1 : 2] * 1000);
+      const cx = (Math.max(...x) + Math.min(...x)) / 2, cy = (Math.max(...y) + Math.min(...y)) / 2;
+      const sx = (right - left - 36) / Math.max(1, Math.max(...x) - Math.min(...x));
+      const sy = (bottom - top - 36) / Math.max(1, Math.max(...y) - Math.min(...y));
+      const scaleX = xy ? Math.min(sx, sy) : sx, scaleY = xy ? scaleX : sy;
+      const px = v => (v - cx) * scaleX + (left + right) / 2;
+      const py = v => (cy - v) * scaleY + (top + bottom) / 2;
+      const axes = element("g", {"font-size": 16, fill: "#acc3ce"});
+      function label(x, y, value, anchor = "middle") {
+        const text = element("text", {x, y, "text-anchor": anchor});
+        text.textContent = value;
+        axes.append(text);
+      }
+      function ticks(min, max, integer, render) {
+        const unit = Math.max((max - min) / 6, integer ? 1 : 0.01);
+        const base = 10 ** Math.floor(Math.log10(unit));
+        const step = [1, 2, 5, 10].find(n => n * base >= unit) * base;
+        for (let i = Math.ceil(min / step); i <= Math.floor(max / step); i++) render(Number((step * i).toFixed(2)));
+      }
+      const dx = (right - left) / (2 * scaleX), dy = (bottom - top) / (2 * scaleY);
+      ticks(xy ? cx - dx : 0, xy ? cx + dx : x.length - 1, !xy, v => {
+        axes.append(element("path", {d: "M" + px(v) + " " + top + "V" + bottom, stroke: v ? "#24343f" : "#547080"}));
+        label(px(v), bottom + 23, v);
+      });
+      ticks(cy - dy, cy + dy, false, v => {
+        axes.append(element("path", {d: "M" + left + " " + py(v) + "H" + right, stroke: v ? "#24343f" : "#547080"}));
+        label(left - 10, py(v) + 5, v, "end");
+      });
+      label(left, top - 17, xy ? "世界 Y (mm)" : "世界 Z (mm)", "start");
+      label((left + right) / 2, height - 10, xy ? "世界 X (mm)" : "路点编号");
+      return {...path, width, height, axes, points: path.points.map((point, i) => ({
+        ...point, uv: [px(x[i]), py(y[i])],
+      }))};
+    }
+
+    function setPathView(view) {
+      const path = selectedPath();
+      pathView = path.points.length ? view : "head";
+      for (const button of byId("path-views").children) {
+        button.setAttribute("aria-pressed", button.dataset.view === pathView);
+        button.disabled = !path.points.length;
+      }
+      byId("path-head").hidden = pathView !== "head";
+      if (pathView !== "head") byId("path-unavailable").hidden = true;
+      plottedPath = chartPath(path, pathView);
+    }
+
+    // Match the camera image's object-fit: contain and clip off-camera segments at the image edges.
+    function drawPath(svg, path, index) {
+      const {points, width, height, failed_index: failed} = path;
+      svg.setAttribute("viewBox", [0, 0, width, height].join(" "));
+      const layer = element("svg", {width, height, overflow: "hidden", fill: "none", "stroke-linecap": "round"});
+      svg.replaceChildren(layer);
+      let line, lastColor;
+      points.forEach(({uv, phase}, i) => {
+        const start = points[i - 1]?.uv;
+        if (!uv || !start) { line = null; return; }
+        const beyond = failed != null && i > failed;
+        const color = beyond ? "#fff" : pathColors[phase] || "#75e9ff";
+        if (!line || lastColor !== color) {
+          line = element("polyline", {points: start.join(","), stroke: color, "stroke-width": 3.5,
+            "stroke-linejoin": "round", "stroke-dasharray": beyond ? "5 6" : "none"});
+          layer.append(line);
+          lastColor = color;
+        }
+        line.setAttribute("points", line.getAttribute("points") + " " + uv.join(","));
+      });
+      for (const segment of [...layer.children]) {
+        const border = segment.cloneNode();
+        border.setAttribute("stroke", "#081116b3");
+        border.setAttribute("stroke-width", 6);
+        layer.insertBefore(border, segment);
+      }
+      if (path.axes) layer.prepend(path.axes);
+      function mark(i, radius, stroke, fill) {
+        const uv = points[i]?.uv;
+        if (uv) layer.append(element("circle", {cx: uv[0], cy: uv[1], r: radius, stroke, fill, "stroke-width": 2.5}));
+      }
+      mark(0, 4, "#172128", "#ffffff");
+      mark(points.length - 1, 5, "#172128", "#83e0c6");
+      mark(index, 10, "#172128", "none");
+      mark(index, 8, "#fff", "none");
+      const fail = points[failed]?.uv;
+      if (fail) {
+        const d = "M-8 -8 L8 8 M-8 8 L8 -8";
+        for (const [stroke, size] of [["#fff", 8], ["#ec203f", 5]]) {
+          layer.append(element("path", {d, transform: "translate(" + fail.join(" ") + ")", stroke, "stroke-width": size}));
+        }
+      }
+    }
+
+    function selectedPath() { return paths.find(path => path.id === Number(pathPicker.value)); }
+
+    function selectPoint(i) {
+      const path = selectedPath();
+      pathRange.value = i;
+      drawPath(pathDetail, plottedPath, i);
+      const point = path.points[i];
+      if (!point) {
+        for (const id of ["path-index", "path-position", "path-quaternion"]) byId(id).textContent = "";
+        return;
+      }
+      const {uv, phase, pose} = point;
+      const visible = uv && uv[0] >= 0 && uv[1] >= 0 && uv[0] < path.width && uv[1] < path.height;
+      const status = i === path.failed_index ? " · 失败" : i > path.failed_index && path.failed_index != null ? " · 后续规划" : "";
+      byId("path-index").textContent = phase + " · 点 " + i + status + (visible ? "" : " · 头图外");
+      byId("path-position").textContent = "世界 XYZ (mm)　" + pose.slice(0, 3).map(v => (v * 1000).toFixed(1)).join("  ");
+      byId("path-quaternion").textContent = "四元数 wxyz　" + pose.slice(3).map(v => v.toFixed(4)).join("  ");
+      for (const button of byId("path-stages").children) {
+        button.setAttribute("aria-pressed", button.textContent === phase);
+      }
+    }
+
+    function showPath() {
+      const path = selectedPath();
+      byId("path-unavailable").hidden = true;
+      byId("path-head").src = "/api/paths/" + path.id + ".jpg";
+      const result = byId("path-result");
+      result.textContent = (path.arm === "left" ? "左臂" : "右臂") + " · " + pathType(path) + " · " + pathResult(path);
+      result.dataset.blocked = !path.ok;
+      byId("path-info").textContent = "第 " + path.step + " 步 · " + path.points.length + " 个路点";
+      const counts = path.rejections || {};
+      const dropped = [];
+      if (path.tool !== "preview_waypoints") dropped.push("扫掠淘汰 " + (counts.sweep || 0) + " 条");
+      dropped.push("逆解淘汰 " + (counts.ik || 0) + " 条");
+      if (counts.constraints) dropped.push("约束淘汰 " + counts.constraints + " 条");
+      const detail = path.search;
+      if (detail) {
+        dropped.push(detail.centers + " 个落点");
+        if (detail.nearest_nonzero_mm != null) dropped.push("最近微调 " + detail.nearest_nonzero_mm + " mm");
+        if (detail.selected_offset_mm) dropped.push("选中 ΔXY " + detail.selected_offset_mm.map(x => x.toFixed(1)).join(" / ") + " mm");
+        const skipped = detail.filtered || {};
+        if (skipped.reach) dropped.push("超出臂展 " + skipped.reach + " 个腕姿候选");
+        if (skipped.start) dropped.push("跳过重复起步 " + skipped.start + " 次");
+        if (skipped.release) dropped.push("跳过重复下探 " + skipped.release + " 次");
+      }
+      byId("path-rejections").textContent = path.rejections ? "本批" + dropped.join(" · ") : "";
+      const limits = byId("path-limits");
+      limits.dataset.truncated = !!path.search_truncated;
+      limits.textContent = path.search_truncated ? (path.ok ? "部分抓姿已达上限，另有路线通过" : "部分抓姿已达搜索上限") :
+        path.tool === "search_manipulation" && path.search_truncated === false ? "未达到搜索上限" : "";
+      byId("path-reason").hidden = !path.reason;
+      byId("path-reason").textContent = previewReason(path.reason || "");
+      const phases = new Map(path.points.map((point, i) => [point.phase, i]));
+      byId("path-stages").replaceChildren(...Array.from(phases, ([phase, end]) => {
+        const button = document.createElement("button");
+        button.textContent = phase;
+        button.style.setProperty("--stage-color", pathColors[phase] || "#75e9ff");
+        button.onclick = () => selectPoint(end);
+        return button;
+      }));
+      const last = path.points.length - 1;
+      for (const [name, i] of [["valid", path.ok ? null : path.last_valid_index], ["failed", path.failed_index], ["end", last]]) {
+        const button = byId("path-" + name);
+        button.hidden = !path.points[i];
+        button.onclick = () => selectPoint(i);
+      }
+      byId("path-empty").hidden = last >= 0;
+      byId("path-help").hidden = byId("path-pose").hidden = pathRange.hidden = last < 0;
+      pathRange.max = Math.max(0, last);
+      setPathView(pathView);
+      selectPoint(path.failed_index ?? last);
+    }
+
+    function togglePath() {
+      pathToggle.hidden = !onHead || !paths.at(-1)?.points.length;
+      pathLive.style.display = !pathToggle.hidden && pathToggle.getAttribute("aria-pressed") === "true" ? "" : "none";
+    }
+
+    function updatePaths(state, resetPaths) {
+      const version = state.path_version || 0;
+      onHead = ready && state.cameras?.[state.frame_camera] === "头部";
+      if (resetPaths || !version || state.resetting) {
+        pathRequest?.abort();
+        pathRequest = null;
+        paths = [];
+        pathVersion = 0;
+        pathDialog.close();
+        pathLive.replaceChildren();
+        byId("path-controls").hidden = true;
+      }
+      togglePath();
+      if (state.resetting || !version || version === pathVersion || pathRequest) return;
+      const request = pathRequest = new AbortController();
+      fetch("/api/paths", {cache: "no-store", signal: request.signal})
+        .then(response => response.json())
+        .then(data => {
+          if (request.signal.aborted || !data.paths?.length) return;
+          paths = data.paths;
+          const latest = paths.at(-1);
+          pathVersion = version;
+          byId("path-controls").hidden = false;
+          const label = latest.tool === "preview_waypoints" ? "仅查逆解" : "预演";
+          byId("path-open").textContent = label + " #" + latest.id + " · " + pathResult(latest) + " ↗";
+          byId("path-open").dataset.blocked = !latest.ok;
+          drawPath(pathLive, latest);
+          togglePath();
+          const keep = pathDialog.open && selectedPath();
+          pathPicker.replaceChildren(...paths.slice().reverse().map(path =>
+            new Option("#" + path.id + " · 第 " + path.step + " 步 · " + pathType(path) + " · " + pathResult(path), path.id)));
+          if (keep) pathPicker.value = keep.id;
+          else if (pathDialog.open) showPath();
+        })
+        .catch(error => { if (!request.signal.aborted) console.warn("暂时无法载入预演记录", error); })
+        .finally(() => { if (pathRequest === request) pathRequest = null; });
+    }
+
+    pathToggle.onclick = () => {
+      pathToggle.setAttribute("aria-pressed", pathToggle.getAttribute("aria-pressed") !== "true");
+      togglePath();
+    };
+    byId("path-open").onclick = () => {
+      pathPicker.value = paths.at(-1).id;
+      showPath();
+      pathDialog.showModal();
+    };
+    byId("path-close").onclick = () => pathDialog.close();
+    byId("path-head").onerror = () => { byId("path-unavailable").hidden = pathView !== "head"; };
+    pathDialog.onclose = () => { pathView = "head"; };
+    for (const button of byId("path-views").children) {
+      button.onclick = () => {
+        setPathView(button.dataset.view);
+        selectPoint(pathRange.valueAsNumber);
+      };
+    }
+    pathPicker.onchange = showPath;
+    pathRange.oninput = () => selectPoint(pathRange.valueAsNumber);
+    pathDetail.onclick = event => {
+      const pos = new DOMPoint(event.clientX, event.clientY).matrixTransform(pathDetail.getScreenCTM().inverse());
+      let best = Infinity, nearest;
+      plottedPath.points.forEach(({uv}, i) => {
+        if (!uv) return;
+        const distance = Math.hypot(pos.x - uv[0], pos.y - uv[1]);
+        if (distance < best) { best = distance; nearest = i; }
+      });
+      if (nearest != null) selectPoint(nearest);
+    };
+
+    function modelName(id) {
+      return id.replace(/^gpt-/, "GPT-").replace(/-(astra|sol|terra|luna)$/, (_, name) =>
+        " " + name[0].toUpperCase() + name.slice(1));
+    }
+
+    function displayPair(model, effort) {
+      if (modelSelect.value !== model) modelSelect.value = model;
+      const levels = catalog[model] || [];
+      if (effortSelect.dataset.model !== model) {
+        effortSelect.replaceChildren(...(levels.length ? levels.map(e => new Option(depths[e] || e, e)) :
+          [new Option("固定", "")]));
+        effortSelect.dataset.model = model;
+      }
+      const depth = levels.includes(effort) ? effort : levels.includes("low") ? "low" : (levels[0] || "");
+      if (effortSelect.value !== depth) effortSelect.value = depth;
+    }
+
+    function renderSettings(state) {
+      const key = JSON.stringify(state.model_options);
+      if (catalogKey !== key) {
+        catalog = state.model_options;
+        catalogKey = key;
+        modelSelect.replaceChildren(...Object.keys(catalog).map(id => new Option(modelName(id), id)));
+        delete effortSelect.dataset.model;
+      }
+      savedModel = state.selected_model;
+      savedEffort = state.selected_effort;
+      displayPair(savedModel, savedEffort);
+      const current = state.model && state.next_model_pending ?
+        "本轮 " + modelName(state.model) + " · " + (depths[state.effort] || "固定") + "，下轮使用所选设置" : "";
+      const label = [current, state.catalog_verified ? "" : "模型列表暂未核实"].filter(Boolean).join(" · ");
+      if (planner.textContent !== label) planner.textContent = label;
+      planner.hidden = !planner.textContent;
+      settings.title = state.model_provider + " · 更改从下一条指令生效";
+    }
+
+    async function changeSettings() {
+      if (switching || sending) return;
+      displayPair(modelSelect.value, effortSelect.value);
+      const choice = { model: modelSelect.value, effort: effortSelect.value || null };
+      switching = true;
+      ++settingsVersion;
+      controls();
+      showError("");
+      try {
+        await post("/api/model", choice);
+        savedModel = choice.model;
+        savedEffort = choice.effort;
+      } catch (error) {
+        displayPair(savedModel, savedEffort);
+        showError(error.message);
+      } finally {
+        ++settingsVersion;
+        switching = false;
+        controls();
+      }
+    }
+    modelSelect.addEventListener("change", changeSettings);
+    effortSelect.addEventListener("change", changeSettings);
+
     async function refresh() {
+      const requestVersion = settingsVersion;
       try {
         const response = await fetch("/api/state", { cache: "no-store" });
         if (!response.ok) throw new Error("服务器不可用");
         const state = await response.json();
+        if (state.cameras && !configured) {
+          configured = true;
+          document.title = document.querySelector("h1").textContent = state.title;
+          slipOpen.hidden = !("grip_shadow" in state);
+          document.querySelector(".camera-list").style.setProperty("--camera-count",
+            state.cameras.length + (slipOpen.hidden ? 0 : 1));
+          cameraButtons.forEach((button, index) => {
+            const label = state.cameras[index];
+            button.hidden = !label;
+            if (label) {
+              button.setAttribute("aria-label", label);
+              button.querySelector(".name").firstChild.textContent = label;
+            }
+          });
+          input.placeholder = "例如，先让左腕抬高 1 厘米，然后回到原位。";
+          picture.alt = "双臂 ARX X5 的官方相机画面";
+        }
         const latestEvent = state.events.at(-1)?.id || 0;
         const sceneChanged = state.scene_version !== sceneVersion;
-        if (sceneChanged || state.frame_version < lastFrame || latestEvent < lastEvent) {
+        const restarted = sceneChanged || state.frame_version < lastFrame || latestEvent < lastEvent;
+        if (restarted) {
           lastFrame = lastPreview = lastEvent = 0;
           events.replaceChildren();
         }
         sceneVersion = state.scene_version;
         if (state.resetting || (resetPending !== null && resetPending !== sceneVersion)) resetPending = null;
         ready = !state.resetting && state.frame_version > 0;
+        usable = state.available ?? ready;
+        canReset = state.can_reset ?? ready;
         active = state.active;
         const phase = resetPending !== null ? "正在重置场景" : state.phase;
         if (banner.textContent !== phase) banner.textContent = phase;
@@ -318,17 +936,34 @@
         for (const button of cameraButtons) {
           button.setAttribute("aria-pressed", Number(button.dataset.camera) === state.camera);
         }
-        let modelLabel = (state.model || "Codex 默认模型") + " · " + state.model_provider;
-        const astraSelected = state.selected_model === "gpt-6.2-astra";
-        if (state.next_model_pending) modelLabel += astraSelected ? " · 下轮 Astra" : " · 下轮 Sol";
-        if (planner.textContent !== modelLabel) planner.textContent = modelLabel;
-        planner.hidden = false;
-        switchModel.hidden = !state.tool_mode;
-        switchModel.dataset.model = astraSelected ? "gpt-6.2-sol" : "gpt-6.2-astra";
-        const switchLabel = astraSelected ? "切换到 Sol" : "切换到 Astra";
-        if (switchModel.textContent !== switchLabel) switchModel.textContent = switchLabel;
-        byId("scene").textContent = "种子 " + state.seed + " · 仿真 " + state.sim_time.toFixed(1) + " s · " + state.step + " 仿真步";
+        settings.hidden = !state.tool_mode || !state.model_options;
+        switchModel.hidden = !state.tool_mode || !settings.hidden;
+        if (!settings.hidden) {
+          if (!switching && settingsVersion === requestVersion) renderSettings(state);
+        } else {
+          const shownModel = state.schedule === "interactive" && !state.active ? state.selected_model : state.model;
+          let modelLabel = (shownModel || "Codex 默认模型") + " · " + state.model_provider;
+          const astraSelected = state.selected_model === "gpt-6.2-astra";
+          if (state.next_model_pending) modelLabel += astraSelected ? " · 下轮 Astra" : " · 下轮 Sol";
+          if (planner.textContent !== modelLabel) planner.textContent = modelLabel;
+          planner.hidden = false;
+          switchModel.dataset.model = astraSelected ? "gpt-6.2-sol" : "gpt-6.2-astra";
+          const switchLabel = astraSelected ? "切换到 Sol" : "切换到 Astra";
+          if (switchModel.textContent !== switchLabel) switchModel.textContent = switchLabel;
+        }
+        byId("scene").textContent = "种子 " + state.seed + " · 仿真 " + state.sim_time.toFixed(1) + " s" +
+          (state.cameras ? " · 布局 " + (state.benchmark?.layout ?? "等待加载") : " · " + state.step + " 仿真步");
         byId("camera-label").textContent = "· " + cameraButtons[state.frame_camera].getAttribute("aria-label");
+        const headBenchmarkLeft = state.coordinate_frame?.benchmark_left_in_head_image ??
+          (state.title?.includes("RoboDojo") ? "right" : null);
+        const coordinateReference = byId("coordinate-reference");
+        coordinateReference.hidden = !ready || headBenchmarkLeft === null;
+        if (!coordinateReference.hidden) {
+          const headLabel = state.cameras?.[state.frame_camera] === "头部" ? "" : "头部画面 · ";
+          const arrow = headBenchmarkLeft === "right" ? "评测左 +X →" : "← +X 评测左";
+          coordinateReference.textContent = headLabel + (state.coordinate_frame?.shoe_axis === "toe_to_heel"
+            && headBenchmarkLeft === "right" ? "鞋尖 ← · 鞋跟 +X →" : arrow);
+        }
         if (!ready) {
           picture.hidden = true;
           byId("loading").hidden = false;
@@ -345,14 +980,23 @@
           if (state.preview_version !== lastPreview) {
             lastPreview = state.preview_version;
             cameraButtons.forEach((button, index) => {
-              button.querySelector("img").src = "/camera/" + index + ".jpg?v=" + lastPreview;
+              if (!button.hidden) button.querySelector("img").src = "/camera/" + index + ".jpg?v=" + lastPreview;
             });
           }
         }
+        if ("path_version" in state || paths.length) updatePaths(state, restarted);
         updateStages(state);
+        if (!slipOpen.hidden) showGrip(state);
+        const reviewText = reviewLabels[state.review?.status] || "";
+        if (reviewStatus.textContent !== reviewText) reviewStatus.textContent = reviewText;
+        reviewStatus.hidden = !reviewText;
         appendEvents(state.events);
       } catch {
+        latestGrip = null;
+        slipBrief.hidden = riskBrief.hidden = true;
+        byId("slip-mini").textContent = "离线";
         ready = active = false;
+        usable = canReset = false;
         if (banner.textContent !== "连接中断，正在重试") banner.textContent = "连接中断，正在重试";
         banner.classList.remove("busy");
         banner.classList.add("loading");
@@ -419,10 +1063,11 @@
       button.addEventListener("click", () => selectCamera(Number(button.dataset.camera)));
     }
     document.addEventListener("keydown", event => {
-      if (event.isComposing) return;
+      if (event.isComposing || pathDialog.open || slipDialog.open) return;
       if (event.target === input && event.ctrlKey && event.key === "Enter") byId("command").requestSubmit();
       if (event.target !== input && /^[1-4]$/.test(event.key) && !event.ctrlKey && !event.altKey && !event.metaKey) {
-        selectCamera(Number(event.key) - 1);
+        if (event.key === "4" && !slipOpen.hidden) slipOpen.click();
+        else selectCamera(Number(event.key) - 1);
       }
     });
     refresh();
