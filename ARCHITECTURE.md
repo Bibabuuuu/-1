@@ -1,13 +1,36 @@
 # RUA 仿真的快慢层与验证器
 
+当前只维护 RoboDojo / ARX X5。见 [策略与贡献](docs/X5_STRATEGY.md) 和 [满分实验记录](benchmarks/robodojo-x5/runs.json)。以下 Panda 和 NERO 内容保留作历史参考。
+
 Panda 仿真在 20 Hz 的控制循环中调度 OSC_POSE。模型端通过已登录的 Codex CLI 独立推理，只有本地进程拥有仿真和机械臂控制权。
 
 | 入口 | 用途 |
 | --- | --- |
 | `panda_cup_workflow.py` | 杯子与可移动落点，异步准备，交接复验，持物恢复和受控经验复用 |
 | `panda_random_pack.py` | MuJoCo 随机装箱，默认使用双臂 NERO 和四件原尺寸物体 |
+| `robodojo_policy/rua_arx_x5` | RoboDojo 原生 Isaac Sim 双臂 ARX X5 的观测与动作适配，见 [实施与验收](docs/plans/02-robodojo-official.md) |
 | `panda_cup_tray.py` | 同候选池的本地规则和 GPT 首抓对照，保留原固定动作顺序 |
 | `panda_workflow.py` | 红方块在下探时移位，快层重算或请 GPT 决定重抓 |
+
+## RoboDojo 原生随机装箱
+
+官方对齐实验在台式机运行 Isaac Sim 5.1、双臂 ARX X5 和 `pack_objects_into_box_random`。官方客户端负责物理步进、相机、动作计数和评分。RUA 作为独立的策略进程接收官方 RGB 和机器人状态，通过 XPolicyLab 返回双臂动作。当前联调由 [原生环境实施与验收](docs/plans/02-robodojo-official.md) 跟踪。
+
+**2026-12-13 当前进展**　[四件入箱与双臂回位](pack-results/robodojo-official/console-logs/four-items-20261213/report.html)在种子 2、布局 0 的首轮和同布局复跑均得官方 **100/100**，`success=true`。两次均在第 1,235 / 1,300 步成功，余 65 步。左手先提锤腾出箱位，右手移箱。左手放牙刷时右手抓鞋，两手在第 823–849 步同时持物。首轮参考同布局抓姿分段执行，复跑固定指令。其他布局与自主规划尚未验证，默认策略未改。下一步待讨论，优先验证新布局的箱位和抓姿重算。[转发视频](pack-results/robodojo-official/console-logs/four-items-20261213/share/双臂装箱仿真-转发版.mp4) · [实施与验收](docs/plans/03-robodojo-operator-console.md) · [复跑记录](pack-results/robodojo-official/console-logs/four-items-20261213/reproduced.json)。
+
+**2026-12-13 三件入箱记录**　[三件入箱与抓鞋准备](pack-results/robodojo-official/console-logs/three-items-20261213/report.html)在种子 2、布局 0 的首轮与同布局复跑均获官方 **50/100**，整局尚未完成。运车提前 96 步，左手夹牙刷时右手放车，左手运牙刷时右手移向鞋子。第 1009 步左手已归位，双爪张开，余 291 步。当时仅对第 779 步开始抓鞋的候选做了离线初筛，未夹鞋，未改默认策略。[三视角录像](pack-results/robodojo-official/console-logs/three-items-20261213/three-camera.mp4) · [实施与验收](docs/plans/03-robodojo-operator-console.md) · [复跑记录](pack-results/robodojo-official/console-logs/three-items-20261213/reproduced.json)。
+
+**2026-12-13 两件入箱记录**　[双臂先移箱，再连续装入锤子和小车](pack-results/robodojo-official/console-logs/two-items-20261213/report.html)在种子 2、布局 0 的首轮和固定指令复跑均获官方 **25/100**，整局未通过。右手倾腕抓车，转运时左手移到牙刷柄上方。两次均在第 868 步双爪张开后结算，余 432 步。牙刷与鞋子尚未装入，下一里程碑待讨论。单布局验证，未改操控台默认策略。[三视角录像](pack-results/robodojo-official/console-logs/two-items-20261213/three-camera.mp4) · [实施与验收](docs/plans/03-robodojo-operator-console.md) · [复跑对照](pack-results/robodojo-official/console-logs/two-items-20261213/reproduced.json)。
+
+**2026-12-13 上轮记录**　[双臂移箱、放锤和抓车](pack-results/robodojo-official/console-logs/box-handoff-20261213/report.html)在种子 2、布局 0 单次实测通过本轮动作目标。箱心估计 (+5.0, −115.8) mm。左手放锤时右手抓车，第 516 步左手撤出、右手持车。另用 128 步放回小车、双爪张开核验锤子得分，官方 10/100，整局未成功。车身在起抬前段发生相对运动，持车转腕与装箱待验证。[实施及验收](docs/plans/03-robodojo-operator-console.md)。未改默认策略。
+
+**2026-12-13 双臂验证**　[左手抓锤、右手移箱](pack-results/robodojo-official/console-logs/box-paired-20261213/lift.mp4)在同一布局完成一次，撤腕后左手持锤。实测箱位未通过公共操作区验收，现有小车抓姿均被右翻盖边带拦下。双腕靠近时有瞬态偏移。见[实施记录](docs/plans/03-robodojo-operator-console.md)。该轮为后续调整箱位的对照。
+
+**2026-12-13 单臂对照**　[单臂夹壁移箱](docs/plans/03-robodojo-operator-console.md)在种子 2、布局 0 完成一次独立仿真。右臂夹壁抬箱、避开锤子落箱并撤腕，左臂保持。估计箱心 (+26.2, −94.9) mm。共 394 步，未装物，0 分。[回放](pack-results/robodojo-official/console-logs/box-wall-20261213/lift.mp4)。公共箱位的双臂可达性、跨布局复现和自动选位待验证。
+
+[笔记本操控台与慢层规划](docs/plans/03-robodojo-operator-console.md) 通过官方 WebSocket 连接台式机。通用动作段验证 **进行中**。慢层提交抓姿和放置约束，快层负责毫米级搜索、扫掠、逐点逆解、调速和相机复核。2026-12-13 已接入双爪实测开度验收、腕图跟踪中断后的鞋姿补测，以及试抬结束和下探前的复核。黑鞋固定箱位的 12 组抓取对照已完成。种子 1、布局 0 原平面抓点，夹高 23 mm、倾腕 12°、起抬和转运步长分别不超过 2.5、3.2 mm，两次从桌面连续搬到松爪，持鞋最大偏转均 0.76°。外部复核分离并完成撤腕后各得 10/100 分。抓点朝鞋尖移 2 mm 也放入一次，朝鞋跟移 2 mm 持续偏转。[黑鞋抓取经验与分离复核](pack-results/robodojo-official/console-logs/shoe-grasp-20261213/learning/release.html)已归档，慢层入口已核对。四次提腕时可判别点均少于原判据要求。[分离判据离线回放](pack-results/robodojo-official/console-logs/shoe-grasp-20261213/release-validation/replay.html)识别出四次黑鞋与两次白鞋分离，289 个明确随腕的重叠窗口未误放行。构造的缓慢随腕仍有漏判，缺少窄开后持续单侧挂鞋的实测反例。鞋的松爪分离判断已接入[操控台只读旁路](pack-results/robodojo-official/console-logs/shoe-grasp-20261213/release-shadow/details.png)，不自动撤腕。按用户决定等实际遇到挂鞋再研究。[种子 2 小车单件装箱](pack-results/robodojo-official/console-logs/car-single-20261213/report.html)已结算，13 组预演均未通过，末次高档续跑在查阅历史路径后遇到 API 异常，官方 0 步、0/100 分。[同布局移箱配对预演](pack-results/robodojo-official/console-logs/car-box-pair-20261213/report.html)中，左臂把空箱向右推约 69.5 mm 后，3,207 条完整候选从 0 条通过增至 33 条。这 33 条原本都通过扫掠，失败点均在转运逆解。右侧翻盖也会挡住原有抓姿。原搜索工具在新画面找到 83 点方案。抓车和释放仍未实测，下探终点偏高及箱位估计误差待核对。保留已有控制与评分，实验参数尚未设为默认值。此前原箱位黑鞋 17 条起步通过，16 组完整规划均未通过。移箱后六轮低位预演通过，均在试抬暂停。另两轮视觉报警仅记录，复用前 760 条动作，最后补张开右爪后从 0 分变为 10/100 分，鞋跟仍斜靠箱沿。种子 2 白鞋两次沿用同组输入，分别在 483、480 步完成撤腕，各得 10/100 分。经验读取已验证，决策收益待验证。[黑鞋 12 组抓点、姿态和起抬对照](pack-results/robodojo-official/console-logs/shoe-grasp-20261213/comparison.html) · [双爪、持鞋复核与移箱对照](pack-results/robodojo-official/console-logs/shoe-recovery-20261213/comparison.html) · [黑鞋移箱、抓取与双爪评分对照](pack-results/robodojo-official/console-logs/shoe-box-live-20261212/replay.html) · [低位入箱与移箱对照](pack-results/robodojo-official/console-logs/shoe-low-entry-20261212/entry.html) · [四档箱位对照](pack-results/robodojo-official/console-logs/shoe-box-offset-20261212/offsets.html) · [起步与全程对照](pack-results/robodojo-official/console-logs/shoe-transfer-start-20261212/transfer.html) · [轮廓及逐组预演](pack-results/robodojo-official/console-logs/shoe-geometry-20261212/outline.html) · [复盘与两轮证据](pack-results/robodojo-official/console-logs/shoe-learning-20261212/lesson.html) · [同场景八轮回放](pack-results/robodojo-official/console-logs/adaptive-shoe-seed2-20261212/replay.html) · [前期干预对照](pack-results/robodojo-official/research-tracking/slip-intervention-20261212/study.html)
+
+[MiBot 参考执行](docs/plans/03-robodojo-operator-console.md#mibot-参考执行) 在同一台式机的官方场景运行公开版本和冻结装箱经验库。首轮种子 2、布局 0 用 1267 步完成，官方得分 100 分。
 
 ## 杯子的多阶段工作流
 
@@ -218,7 +241,7 @@ NERO 的 Codex 慢层在一轮规划中可以反复调用只读工具 `check_pac
 
 ## NERO 阶段执行
 
-当前小节为 [NERO 阶段计划与异步交接](docs/plans/01-nero-staged-packing.md)，状态为 **进行中**。独立实验分支已接入 Astra 自定的可验收动作段、按控制步采集的交接观测、后台准备下一段和独立 RoboDojo 判分。串行与异步等待时均保持当前控制并继续步进，评测计数由实际执行的动作推进。快层用 RGB-D 追踪鞋相对手腕的移动，观测到滑移时交给慢层重规划。真实阶段交接、箱口移动后的重规划、小车独立判分和持鞋滑移已有实测，四件整箱与经验复用仍待验证。
+[NERO 阶段计划与异步交接](docs/plans/01-nero-staged-packing.md) 记录独立实验分支。该分支已接入 Astra 自定的可验收动作段、按控制步采集的交接观测、后台准备下一段和独立 RoboDojo 判分。串行与异步等待时均保持当前控制并继续步进，评测计数由实际执行的动作推进。快层用 RGB-D 追踪鞋相对手腕的移动，观测到滑移时交给慢层重规划。真实阶段交接、箱口移动后的重规划、小车独立判分和持鞋滑移已有实测，四件整箱与经验复用仍待验证。
 
 ## 方块下探与重抓
 

@@ -1,0 +1,42 @@
+[
+  {
+    "result": {
+      "layout_id": 0,
+      "success": true,
+      "score": 1.0
+    },
+    "end": {
+      "code": 0,
+      "step": 1235,
+      "previews": 5,
+      "note": "four items, simultaneous brush placement and shoe lift, both arms home",
+      "result": {
+        "layout_id": 0,
+        "success": true,
+        "score": 100.0
+      }
+    },
+    "states_sha256": "7cd54c635b2c1291e578b4b835a9459bb2ec87cdc4ee197a438c74233565ebc7",
+    "actions_sha256": "59ca827ae2c2bb38e6012b00032a9c0c455399b4e77de70237a0b90123833d19"
+  },
+  {
+    "result": {
+      "layout_id": 0,
+      "success": true,
+      "score": 1.0
+    },
+    "end": {
+      "code": 0,
+      "step": 1235,
+      "previews": 0,
+      "note": "fresh replay of all 1235 observed dual-arm actions, seed 2",
+      "result": {
+        "layout_id": 0,
+        "success": true,
+        "score": 100.0
+      }
+    },
+    "states_sha256": "7cd54c635b2c1291e578b4b835a9459bb2ec87cdc4ee197a438c74233565ebc7",
+    "actions_sha256": "59ca827ae2c2bb38e6012b00032a9c0c455399b4e77de70237a0b90123833d19"
+  }
+]

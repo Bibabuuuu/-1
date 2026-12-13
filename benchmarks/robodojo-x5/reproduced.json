@@ -1,0 +1,336 @@
+{
+  "arm_state_max_abs_diff": {
+    "left": {
+      "max_arm_joint_state": 0.0,
+      "max_link_mm": 0.0,
+      "max_quat_norm": 0.0,
+      "max_gripper_width_m": 0.0
+    },
+    "right": {
+      "max_arm_joint_state": 0.0,
+      "max_link_mm": 0.0,
+      "max_quat_norm": 0.0,
+      "max_gripper_width_m": 0.0
+    }
+  },
+  "replayed_actions": 1235,
+  "observations": 1236,
+  "initial": {
+    "seed": 2,
+    "layout": 0,
+    "step": 0,
+    "initial_error": 0.0,
+    "frame_mae": 0.8591927083333334
+  },
+  "checks": 29,
+  "max_channel_mae": 0.7613454861111111,
+  "checkpoints": [
+    {
+      "step": 80,
+      "mae": {
+        "cam_head": 0.7269086371527778,
+        "cam_left_wrist": 0.5222667100694445,
+        "cam_right_wrist": 0.5419911024305556
+      },
+      "max_width_delta_mm": 0.0,
+      "max_link_delta_mm": 0.0
+    },
+    {
+      "step": 162,
+      "mae": {
+        "cam_head": 0.7214659288194445,
+        "cam_left_wrist": 0.539638671875,
+        "cam_right_wrist": 0.3674435763888889
+      },
+      "max_width_delta_mm": 0.0,
+      "max_link_delta_mm": 0.0
+    },
+    {
+      "step": 244,
+      "mae": {
+        "cam_head": 0.7388498263888889,
+        "cam_left_wrist": 0.4193250868055556,
+        "cam_right_wrist": 0.6152094184027778
+      },
+      "max_width_delta_mm": 0.0,
+      "max_link_delta_mm": 0.0
+    },
+    {
+      "step": 340,
+      "mae": {
+        "cam_head": 0.728232421875,
+        "cam_left_wrist": 0.5927408854166667,
+        "cam_right_wrist": 0.4927473958333333
+      },
+      "max_width_delta_mm": 0.0,
+      "max_link_delta_mm": 0.0
+    },
+    {
+      "step": 369,
+      "mae": {
+        "cam_head": 0.7165342881944444,
+        "cam_left_wrist": 0.49663953993055554,
+        "cam_right_wrist": 0.6645095486111111
+      },
+      "max_width_delta_mm": 0.0,
+      "max_link_delta_mm": 0.0
+    },
+    {
+      "step": 379,
+      "mae": {
+        "cam_head": 0.7148838975694445,
+        "cam_left_wrist": 0.49231336805555553,
+        "cam_right_wrist": 0.5478342013888889
+      },
+      "max_width_delta_mm": 0.0,
+      "max_link_delta_mm": 0.0
+    },
+    {
+      "step": 402,
+      "mae": {
+        "cam_head": 0.7332508680555555,
+        "cam_left_wrist": 0.41620442708333333,
+        "cam_right_wrist": 0.6314539930555556
+      },
+      "max_width_delta_mm": 0.0,
+      "max_link_delta_mm": 0.0
+    },
+    {
+      "step": 420,
+      "mae": {
+        "cam_head": 0.7423611111111111,
+        "cam_left_wrist": 0.43361328125,
+        "cam_right_wrist": 0.699833984375
+      },
+      "max_width_delta_mm": 0.0,
+      "max_link_delta_mm": 0.0
+    },
+    {
+      "step": 486,
+      "mae": {
+        "cam_head": 0.7487456597222222,
+        "cam_left_wrist": 0.5116037326388889,
+        "cam_right_wrist": 0.6625347222222222
+      },
+      "max_width_delta_mm": 0.0,
+      "max_link_delta_mm": 0.0
+    },
+    {
+      "step": 581,
+      "mae": {
+        "cam_head": 0.7247612847222222,
+        "cam_left_wrist": 0.4192654079861111,
+        "cam_right_wrist": 0.6603537326388889
+      },
+      "max_width_delta_mm": 0.0,
+      "max_link_delta_mm": 0.0
+    },
+    {
+      "step": 619,
+      "mae": {
+        "cam_head": 0.7064615885416666,
+        "cam_left_wrist": 0.5311480034722222,
+        "cam_right_wrist": 0.5976030815972222
+      },
+      "max_width_delta_mm": 0.0,
+      "max_link_delta_mm": 0.0
+    },
+    {
+      "step": 631,
+      "mae": {
+        "cam_head": 0.6734212239583334,
+        "cam_left_wrist": 0.4448285590277778,
+        "cam_right_wrist": 0.6502094184027778
+      },
+      "max_width_delta_mm": 0.0,
+      "max_link_delta_mm": 0.0
+    },
+    {
+      "step": 643,
+      "mae": {
+        "cam_head": 0.6650249565972223,
+        "cam_left_wrist": 0.4799001736111111,
+        "cam_right_wrist": 0.5238693576388889
+      },
+      "max_width_delta_mm": 0.0,
+      "max_link_delta_mm": 0.0
+    },
+    {
+      "step": 677,
+      "mae": {
+        "cam_head": 0.6959852430555555,
+        "cam_left_wrist": 0.42510416666666667,
+        "cam_right_wrist": 0.5392708333333334
+      },
+      "max_width_delta_mm": 0.0,
+      "max_link_delta_mm": 0.0
+    },
+    {
+      "step": 721,
+      "mae": {
+        "cam_head": 0.7511404079861111,
+        "cam_left_wrist": 0.5703721788194445,
+        "cam_right_wrist": 0.5938791232638889
+      },
+      "max_width_delta_mm": 0.0,
+      "max_link_delta_mm": 0.0
+    },
+    {
+      "step": 779,
+      "mae": {
+        "cam_head": 0.6810677083333333,
+        "cam_left_wrist": 0.6029329427083333,
+        "cam_right_wrist": 0.4892165798611111
+      },
+      "max_width_delta_mm": 0.0,
+      "max_link_delta_mm": 0.0
+    },
+    {
+      "step": 811,
+      "mae": {
+        "cam_head": 0.6967328559027778,
+        "cam_left_wrist": 0.6397189670138889,
+        "cam_right_wrist": 0.6283821614583334
+      },
+      "max_width_delta_mm": 0.0,
+      "max_link_delta_mm": 0.0
+    },
+    {
+      "step": 823,
+      "mae": {
+        "cam_head": 0.6876844618055555,
+        "cam_left_wrist": 0.5762738715277778,
+        "cam_right_wrist": 0.5449077690972223
+      },
+      "max_width_delta_mm": 0.0,
+      "max_link_delta_mm": 0.0
+    },
+    {
+      "step": 837,
+      "mae": {
+        "cam_head": 0.7051822916666667,
+        "cam_left_wrist": 0.6060123697916666,
+        "cam_right_wrist": 0.5623014322916666
+      },
+      "max_width_delta_mm": 0.0,
+      "max_link_delta_mm": 0.0
+    },
+    {
+      "step": 859,
+      "mae": {
+        "cam_head": 0.6272884114583334,
+        "cam_left_wrist": 0.5699240451388888,
+        "cam_right_wrist": 0.5545985243055556
+      },
+      "max_width_delta_mm": 0.0,
+      "max_link_delta_mm": 0.0
+    },
+    {
+      "step": 890,
+      "mae": {
+        "cam_head": 0.6936512586805555,
+        "cam_left_wrist": 0.5617371961805555,
+        "cam_right_wrist": 0.5850282118055555
+      },
+      "max_width_delta_mm": 0.0,
+      "max_link_delta_mm": 0.0
+    },
+    {
+      "step": 994,
+      "mae": {
+        "cam_head": 0.7358930121527778,
+        "cam_left_wrist": 0.5545724826388889,
+        "cam_right_wrist": 0.644267578125
+      },
+      "max_width_delta_mm": 0.0,
+      "max_link_delta_mm": 0.0
+    },
+    {
+      "step": 1043,
+      "mae": {
+        "cam_head": 0.6792936197916667,
+        "cam_left_wrist": 0.4562532552083333,
+        "cam_right_wrist": 0.6978407118055555
+      },
+      "max_width_delta_mm": 0.0,
+      "max_link_delta_mm": 0.0
+    },
+    {
+      "step": 1081,
+      "mae": {
+        "cam_head": 0.6839930555555556,
+        "cam_left_wrist": 0.46549696180555555,
+        "cam_right_wrist": 0.6719021267361112
+      },
+      "max_width_delta_mm": 0.0,
+      "max_link_delta_mm": 0.0
+    },
+    {
+      "step": 1101,
+      "mae": {
+        "cam_head": 0.6442664930555555,
+        "cam_left_wrist": 0.45259331597222224,
+        "cam_right_wrist": 0.7613454861111111
+      },
+      "max_width_delta_mm": 0.0,
+      "max_link_delta_mm": 0.0
+    },
+    {
+      "step": 1123,
+      "mae": {
+        "cam_head": 0.6507530381944444,
+        "cam_left_wrist": 0.46401909722222223,
+        "cam_right_wrist": 0.6658604600694444
+      },
+      "max_width_delta_mm": 0.0,
+      "max_link_delta_mm": 0.0
+    },
+    {
+      "step": 1176,
+      "mae": {
+        "cam_head": 0.7069476996527778,
+        "cam_left_wrist": 0.4698763020833333,
+        "cam_right_wrist": 0.5030490451388889
+      },
+      "max_width_delta_mm": 0.0,
+      "max_link_delta_mm": 0.0
+    },
+    {
+      "step": 1228,
+      "mae": {
+        "cam_head": 0.6826236979166667,
+        "cam_left_wrist": 0.4370355902777778,
+        "cam_right_wrist": 0.5493988715277778
+      },
+      "max_width_delta_mm": 0.0,
+      "max_link_delta_mm": 0.0
+    },
+    {
+      "step": 1235,
+      "mae": {
+        "cam_head": 0.6523719618055556,
+        "cam_left_wrist": 0.4412131076388889,
+        "cam_right_wrist": 0.49452690972222224
+      },
+      "max_width_delta_mm": 0.0,
+      "max_link_delta_mm": 0.0
+    }
+  ],
+  "official": {
+    "code": 0,
+    "step": 1235,
+    "previews": 0,
+    "note": "fresh replay of all 1235 observed dual-arm actions, seed 2",
+    "result": {
+      "layout_id": 0,
+      "success": true,
+      "score": 100.0
+    }
+  },
+  "raw_score": {
+    "layout_id": 0,
+    "success": true,
+    "score": 1.0
+  },
+  "other_layouts": 0
+}
