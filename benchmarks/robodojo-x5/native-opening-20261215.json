@@ -1,0 +1,1967 @@
+[
+  {
+    "run": "01",
+    "opening_source": "47a86d6b1e91bc309ca1ca9cc9e0431b10930e9a1830031db38305d2d6fd2c97",
+    "end": {
+      "seed": 2,
+      "layout": 0,
+      "completed": false,
+      "step": 125,
+      "issued": 125,
+      "ik": 1,
+      "hold": "transported",
+      "stage": null,
+      "measurement": null,
+      "seconds": 140.562
+    },
+    "official": {
+      "layout_id": 0,
+      "success": false,
+      "score": 0.0
+    },
+    "checked_actions": 125,
+    "hold_steps": 125,
+    "close_step": 73,
+    "hold_final_error_mm": 0.603,
+    "hold_checks": [
+      {
+        "phase": "approach",
+        "step": 61,
+        "width_mm": 88.806,
+        "wrist_dz_mm": 0.523,
+        "texture": null
+      },
+      {
+        "phase": "close",
+        "step": 73,
+        "width_mm": 11.454,
+        "wrist_dz_mm": 0.004,
+        "texture": {
+          "corners": 67,
+          "matched": 67,
+          "median_px": 0.0,
+          "p90_px": 0.0
+        }
+      },
+      {
+        "phase": "test_lift",
+        "step": 96,
+        "width_mm": 11.454,
+        "wrist_dz_mm": 54.647,
+        "texture": {
+          "corners": 67,
+          "matched": 67,
+          "median_px": 0.11,
+          "p90_px": 0.199
+        }
+      },
+      {
+        "phase": "move_aside",
+        "step": 125,
+        "width_mm": 11.454,
+        "wrist_dz_mm": 119.705,
+        "texture": {
+          "corners": 67,
+          "matched": 67,
+          "median_px": 0.169,
+          "p90_px": 0.259
+        }
+      }
+    ],
+    "width_mm": [
+      11.4538,
+      11.4545
+    ],
+    "grip_samples": 53,
+    "peak_median_px": 0.169,
+    "peak_p90_px": 0.266,
+    "pick_preview": {
+      "ok": true,
+      "plan_id": "pick-1-1-1",
+      "item": "hammer",
+      "arm": "left",
+      "stage": "previewed",
+      "steps": {
+        "approach": 61,
+        "close": 12,
+        "test_lift": 23,
+        "move_aside": 29
+      },
+      "box": {
+        "center_xy_m": [
+          -0.03311,
+          -0.02389
+        ],
+        "yaw_deg": -0.04,
+        "box_rim_px": [
+          [
+            252.32,
+            218.94
+          ],
+          [
+            352.08,
+            219.0
+          ],
+          [
+            347.8,
+            154.48
+          ],
+          [
+            261.51,
+            154.43
+          ]
+        ],
+        "edge_count": 4,
+        "mean_error_px": 0.1,
+        "center_delta_mm": 0.07,
+        "aperture_mm": [
+          185.86,
+          167.52
+        ]
+      },
+      "arm_gaps_mm": {
+        "table": 6.16,
+        "wall": 22.07,
+        "stationary": 155.27,
+        "arms": 254.99,
+        "electric_toothbrush": 24.51,
+        "shoe": 336.53,
+        "car": 213.8
+      },
+      "payload_gaps_mm": {
+        "box": 15.94,
+        "stationary": 299.22,
+        "electric_toothbrush": 47.29,
+        "shoe": 356.15,
+        "car": 268.94,
+        "stand_0": 100.36,
+        "stand_1": 167.92,
+        "stand_2": 191.95,
+        "stand_3": 318.0
+      },
+      "grasp_xy_m": [
+        -0.12931,
+        -0.20883
+      ],
+      "hold_xy_m": [
+        -0.23695,
+        -0.27532
+      ]
+    },
+    "proposal": {
+      "reason": "左臂已持锤移至避让位置，右臂空闲，适合由右臂夹持空箱近侧长壁，将箱底中心移入双臂共用区。首选共用区中心，备选略向机器人方向移动，并小幅调整横向位置及夹点，以改善后续装箱可达性。各方案均保持箱体直立、长边平行世界X轴，夹点距壁端超过35毫米。请快层依次预演，复核持锤左臂、箱体翻盖、牙刷、小车及鞋子的全程净空，优先采用首个满足条件的方案。",
+      "candidates": [
+        {
+          "arm": "right",
+          "wall_grasp_px": [
+            320,
+            219
+          ],
+          "target_center_px": [
+            320,
+            244
+          ],
+          "target_yaw_deg": 0
+        },
+        {
+          "arm": "right",
+          "wall_grasp_px": [
+            326,
+            219
+          ],
+          "target_center_px": [
+            320,
+            251
+          ],
+          "target_yaw_deg": 0
+        },
+        {
+          "arm": "right",
+          "wall_grasp_px": [
+            314,
+            219
+          ],
+          "target_center_px": [
+            315,
+            248
+          ],
+          "target_yaw_deg": 0
+        },
+        {
+          "arm": "right",
+          "wall_grasp_px": [
+            323,
+            219
+          ],
+          "target_center_px": [
+            326,
+            253
+          ],
+          "target_yaw_deg": 0
+        }
+      ]
+    },
+    "planning_step": 125,
+    "proposal_seconds": 30.859,
+    "overlap_actions": 0,
+    "stop": "table items changed or occluded: {'electric_toothbrush': 6.9092813051146384, 'shoe': 2.554835390946502, 'car': 2.7005649717514126}",
+    "requests": 1,
+    "input_tokens": 3524,
+    "output_tokens": 487,
+    "cached_input_tokens": 0,
+    "model": "gpt-6.3-astra",
+    "effort": "high",
+    "hashes": {
+      "actions.jsonl": "b83fa9b11cc1b0ef26f6d42d9e96aee2f18bc4ff9b1112ef6b467228e4cc14d3",
+      "answer.json": "aa962a5099904f20e393c1eec7ed731a3d34af546a5659d31fcd6b498157a149",
+      "choice.json": "2bac06a3ccbb81454f6ff7eabcebcef9007739324dd4d0192e2a3db7ae538748",
+      "end.json": "808c08a7a2a9e2a179cffd41c1f12ab7e08bdbad9d642e02c178a8992c4e0ed4",
+      "events.jsonl": "9bcb0b439958402a68a313b620c3c99b27bcb9947e4f80652e47dc4bfddfb3db",
+      "grip.jsonl": "9ee7c358000d42f735470ce658946d63b8f6c57e3d904dcb74429a3de96c51ba",
+      "handoff.jsonl": "e58ead031130377abef46834fe17a6462e7520742841c1b7327ffa55dfa5d3d9",
+      "hold_plan_1.json": "2feb2ca60abe6f715b7eb53b5f6122319ad5ecc317f688bae1d876a4d612ff9c",
+      "ik.jsonl": "6b8c454c65b0e6f4b43c9557ed5691e565c43eb7ed02662686fc3bf7052660a9",
+      "input.json": "1e81b6240cca10046ae871231be06e5d8ffcec2d90f550362cf6de6244ed9f56",
+      "preview.json": "d606fe3a58b43ebccb8c517c8a420181afbe9a43b93b17957f40a702ecc59b19",
+      "responses.jsonl": "1d52edf58eaf7554e2be3a92d2ba9b406ded2aa238258d2bb57bb0524617919a",
+      "source_hashes.json": "713417c2d9d6afbd581fe3af5cf03091b5b22f4c20f2c340cafdfb880157da78",
+      "stages.jsonl": "28ef331cfa05a99634b2d282c62977f026d703ac1cb5ea450d5579fef581c8bd",
+      "states.jsonl": "bbf1f6210e7e8fc86439a87ad02cd405a291f0e143a56cc90e39b8c478c72084",
+      "stop.jsonl": "4e2d6bc8f00a932f8313f478068b00cd47f1327187713fcfff46497de8052a3e"
+    }
+  },
+  {
+    "run": "02",
+    "opening_source": "47a86d6b1e91bc309ca1ca9cc9e0431b10930e9a1830031db38305d2d6fd2c97",
+    "end": {
+      "seed": 2,
+      "layout": 0,
+      "completed": false,
+      "step": 233,
+      "issued": 233,
+      "ik": 2,
+      "hold": "transported",
+      "stage": "halted",
+      "measurement": null,
+      "seconds": 141.391
+    },
+    "official": {
+      "layout_id": 0,
+      "success": false,
+      "score": 0.0
+    },
+    "checked_actions": 233,
+    "hold_steps": 125,
+    "close_step": 73,
+    "hold_final_error_mm": 0.603,
+    "hold_checks": [
+      {
+        "phase": "approach",
+        "step": 61,
+        "width_mm": 88.806,
+        "wrist_dz_mm": 0.523,
+        "texture": null
+      },
+      {
+        "phase": "close",
+        "step": 73,
+        "width_mm": 11.454,
+        "wrist_dz_mm": 0.004,
+        "texture": {
+          "corners": 67,
+          "matched": 67,
+          "median_px": 0.0,
+          "p90_px": 0.0
+        }
+      },
+      {
+        "phase": "test_lift",
+        "step": 96,
+        "width_mm": 11.454,
+        "wrist_dz_mm": 54.647,
+        "texture": {
+          "corners": 67,
+          "matched": 67,
+          "median_px": 0.116,
+          "p90_px": 0.193
+        }
+      },
+      {
+        "phase": "move_aside",
+        "step": 125,
+        "width_mm": 11.454,
+        "wrist_dz_mm": 119.705,
+        "texture": {
+          "corners": 67,
+          "matched": 67,
+          "median_px": 0.172,
+          "p90_px": 0.272
+        }
+      }
+    ],
+    "width_mm": [
+      11.4538,
+      11.4546
+    ],
+    "grip_samples": 161,
+    "peak_median_px": 0.223,
+    "peak_p90_px": 0.34,
+    "pick_preview": {
+      "ok": true,
+      "plan_id": "pick-1-1-1",
+      "item": "hammer",
+      "arm": "left",
+      "stage": "previewed",
+      "steps": {
+        "approach": 61,
+        "close": 12,
+        "test_lift": 23,
+        "move_aside": 29
+      },
+      "box": {
+        "center_xy_m": [
+          -0.03308,
+          -0.02389
+        ],
+        "yaw_deg": -0.03,
+        "box_rim_px": [
+          [
+            252.34,
+            218.95
+          ],
+          [
+            352.1,
+            219.0
+          ],
+          [
+            347.81,
+            154.47
+          ],
+          [
+            261.52,
+            154.44
+          ]
+        ],
+        "edge_count": 4,
+        "mean_error_px": 0.09,
+        "center_delta_mm": 0.07,
+        "aperture_mm": [
+          185.88,
+          167.52
+        ]
+      },
+      "arm_gaps_mm": {
+        "table": 6.16,
+        "wall": 22.06,
+        "stationary": 155.21,
+        "arms": 254.99,
+        "electric_toothbrush": 24.51,
+        "shoe": 336.53,
+        "car": 213.8
+      },
+      "payload_gaps_mm": {
+        "box": 15.93,
+        "stationary": 299.22,
+        "electric_toothbrush": 47.29,
+        "shoe": 356.15,
+        "car": 268.94,
+        "stand_0": 100.36,
+        "stand_1": 167.92,
+        "stand_2": 191.95,
+        "stand_3": 318.0
+      },
+      "grasp_xy_m": [
+        -0.12931,
+        -0.20883
+      ],
+      "hold_xy_m": [
+        -0.23695,
+        -0.27532
+      ]
+    },
+    "proposal": {
+      "reason": "左臂持锤避让后，优先由右臂夹取空箱近侧长壁偏右位置，将箱底中心移至双臂共用区，保持长边与世界X轴平行。首选共用区中心，其余候选分别调整前后位置、横向位置及夹点，以兼顾右臂可达性、左臂持锤净空和两侧翻盖与桌面物品的间距。所有夹点距长壁端部均预留至少35毫米。交接后由快层复测箱口及持锤状态，验证完整移动路径、翻盖净空和落箱稳定性后再选择方案。",
+      "candidates": [
+        {
+          "arm": "right",
+          "wall_grasp_px": [
+            327,
+            219
+          ],
+          "target_center_px": [
+            320,
+            244
+          ],
+          "target_yaw_deg": 0
+        },
+        {
+          "arm": "right",
+          "wall_grasp_px": [
+            330,
+            219
+          ],
+          "target_center_px": [
+            324,
+            251
+          ],
+          "target_yaw_deg": 0
+        },
+        {
+          "arm": "right",
+          "wall_grasp_px": [
+            319,
+            219
+          ],
+          "target_center_px": [
+            316,
+            249
+          ],
+          "target_yaw_deg": 0
+        },
+        {
+          "arm": "right",
+          "wall_grasp_px": [
+            325,
+            219
+          ],
+          "target_center_px": [
+            322,
+            237
+          ],
+          "target_yaw_deg": 0
+        }
+      ]
+    },
+    "planning_step": 0,
+    "proposal_seconds": 23.875,
+    "overlap_actions": 108,
+    "ready": true,
+    "response_lead_s": 4.391,
+    "wait_at_hold_s": 0.015,
+    "pick_motion_s": 28.25,
+    "probes": [
+      {
+        "option": {
+          "arm": "right",
+          "wall_grasp_px": [
+            327,
+            219
+          ],
+          "target_center_px": [
+            320,
+            244
+          ],
+          "target_yaw_deg": 0
+        },
+        "ok": true,
+        "reason": null
+      }
+    ],
+    "box_preview": {
+      "ok": true,
+      "plan_id": "box-1-1-8",
+      "path_id": 1,
+      "stage": "previewed",
+      "steps": {
+        "approach": 96,
+        "close": 12,
+        "lift": 22,
+        "carry": 18,
+        "lower": 19,
+        "open": 12,
+        "withdraw": 61,
+        "spread": 12
+      },
+      "total_steps": 252,
+      "stationary_arm": "left",
+      "source": {
+        "center_xy_m": [
+          -0.03319,
+          -0.02393
+        ],
+        "yaw_deg": 0.05,
+        "box_rim_px": [
+          [
+            252.3,
+            219.02
+          ],
+          [
+            352.15,
+            218.95
+          ],
+          [
+            347.75,
+            154.45
+          ],
+          [
+            261.37,
+            154.5
+          ]
+        ],
+        "edge_count": 4,
+        "mean_error_px": 0.12,
+        "center_delta_mm": 0.11,
+        "aperture_mm": [
+          186.03,
+          167.49
+        ]
+      },
+      "target": {
+        "center_xy_m": [
+          0.0,
+          -0.10647
+        ],
+        "yaw_deg": 0.0,
+        "box_rim_px": [
+          [
+            265.92,
+            258.79
+          ],
+          [
+            374.08,
+            258.79
+          ],
+          [
+            366.26,
+            183.93
+          ],
+          [
+            273.74,
+            183.93
+          ]
+        ]
+      },
+      "box_gaps_mm": {
+        "table_edge": 409.79,
+        "electric_toothbrush": 68.67,
+        "shoe": 152.81,
+        "car": 67.51,
+        "held_hammer": 49.34
+      },
+      "arm_gaps_mm": {
+        "table": 55.83,
+        "wall": 5.97,
+        "stationary": 56.41,
+        "arms": 101.77,
+        "electric_toothbrush": 153.28,
+        "shoe": 50.02,
+        "car": 73.21,
+        "held_hammer": 108.07
+      },
+      "predicted_visible_of_32": [
+        32,
+        32,
+        32,
+        32
+      ],
+      "nominal_box_gaps_mm": {
+        "table_edge": 409.79,
+        "electric_toothbrush": 68.67,
+        "shoe": 160.33,
+        "car": 73.02,
+        "held_hammer": 49.34
+      },
+      "outline_padding_px": 3
+    },
+    "review": {
+      "decision": "hold",
+      "reason": "右臂夹壁后箱沿复测与预期位姿不一致，搬箱阶段已锁定为 halted。右爪开度仅3.28毫米，未确认稳定夹持，且夹壁状态下无法按桌面高度复测箱口。左臂仍稳定持锤。暂停搬运，不继续试抬或转运，不重抓，需重新规划。"
+    },
+    "authorized": [
+      {
+        "stage": "previewed",
+        "start": 125,
+        "end": 233,
+        "ok": false,
+        "reason": "箱沿复测与预期位姿不一致，需重观测"
+      }
+    ],
+    "decision_seconds": [
+      7.031,
+      6.719,
+      6.39,
+      8.36
+    ],
+    "waits_before_box_actions_s": [
+      8.203
+    ],
+    "box_final_tracking_mm": 0.15,
+    "requests": 5,
+    "input_tokens": 30848,
+    "output_tokens": 655,
+    "cached_input_tokens": 16980,
+    "model": "gpt-6.3-astra",
+    "effort": "high",
+    "hashes": {
+      "actions.jsonl": "852e544c54f6d4d6b62519c306c102a1b85d1d836f873c3bf57cb24531412748",
+      "answer.json": "6936b23eea380fedb7e6dae6b86915228bd6562d8603979d5e131dfdf4920c22",
+      "box_preview.json": "0fdef4c9a179ceac0db23ed35236683e2408f4998a5b85b34e906821777d059c",
+      "calls.jsonl": "4552b7101f87b9e009d77aa7a34cfb632f915e4cf58fbe0149b0129e8afe4c55",
+      "candidates.jsonl": "5cd886dbc32a16f415673338d18d49e8955704fcf9852b7897b49c5fc6234f47",
+      "choice.json": "68beb0ed653dd2022d09ceb448315996395cc4fbe3000593da8a40746470979b",
+      "end.json": "69d8ccfd3ddbb5f322341d0be5314d51378ec0bc73cfca4098c45d2aee3f6e1d",
+      "events.jsonl": "cd330a422f1385e0584d7fca7dfa44bdc93e4132c9b0f58b1715f12b670bd28c",
+      "events.paths/1.json": "ee744d75ebb3de85899f365dad996419b77b8d60ce7bb74a4d4f0a4d4af3f2b3",
+      "fixed.jsonl": "7ff8510e154893666566942c1eda95759ff7dd5e1a57c72db86c32a7199e002b",
+      "grip.jsonl": "6969d281686143aa16c86ebdd43f796c253a0014dae1a44867cad1079fcd04c9",
+      "handoff.jsonl": "f68c68c4daad49ff2a6ed203c5e6765897fd6269df806583ea48b4b6afebd1ac",
+      "hold_plan_1.json": "2feb2ca60abe6f715b7eb53b5f6122319ad5ecc317f688bae1d876a4d612ff9c",
+      "ik.jsonl": "ca00063a2fee49072544f49f961cbf19bb4b9f0949293a8f35f4bb64260e9700",
+      "input.json": "50405c364a41e67eb28c75dadf2a24341e1d2e08474e1b272a7b74b577b1920d",
+      "mode.json": "05ddaf0f4834e8d8329552b704862f811dae0e7faefc7f0c0561516ff2766d0d",
+      "preview.json": "8396beaa3aeba46819502510c9d03595518a2988b0f8520af3d453bfb6d625bc",
+      "requests.jsonl": "3c11f2de8a4bafc1436af157bb3c4d48f4d5d26f70c31a3897b39c9f84707fe5",
+      "responses.jsonl": "acbe866e0a1030fb02fa3caa5cceb7d561b135231dcfdd0a4056c65c07e7cc6e",
+      "review/answer.json": "de657a6dfe1a4036f88947e5dbc7b9d275745e8e3b67461a1b6048a4ad486c1e",
+      "review/input.json": "6213a1913e1f54b3f7c8e89c3b07250083f06627521f0e69e9bdce69d1f38f54",
+      "review/responses.jsonl": "e7940ce6a178175841c3cfa90ceedf8d4934ce3b4782c5cf58a903ce69879d39",
+      "source_hashes.json": "47764554bc7d53b353dd9806b899909f6c47a6557ab855780b8741d3a217e1fd",
+      "stages.jsonl": "a49df7fd38d01d154517916442bba6c9dfcc517aa96805dde484b2192aff3599",
+      "states.jsonl": "5f1da56724f59b4584584c947199d134227c5fa73960698a5cae37a000a431dc",
+      "timing.jsonl": "28b65682580ce173f39671a8510a33cccedf549a7e0e674713d8eb079bd805b4"
+    }
+  },
+  {
+    "run": "03",
+    "opening_source": "47a86d6b1e91bc309ca1ca9cc9e0431b10930e9a1830031db38305d2d6fd2c97",
+    "end": {
+      "seed": 2,
+      "layout": 0,
+      "completed": false,
+      "step": 255,
+      "issued": 255,
+      "ik": 2,
+      "hold": "transported",
+      "stage": "halted",
+      "measurement": null,
+      "seconds": 133.734
+    },
+    "official": {
+      "layout_id": 0,
+      "success": false,
+      "score": 0.0
+    },
+    "checked_actions": 255,
+    "hold_steps": 125,
+    "close_step": 73,
+    "hold_final_error_mm": 0.603,
+    "hold_checks": [
+      {
+        "phase": "approach",
+        "step": 61,
+        "width_mm": 88.806,
+        "wrist_dz_mm": 0.523,
+        "texture": null
+      },
+      {
+        "phase": "close",
+        "step": 73,
+        "width_mm": 11.454,
+        "wrist_dz_mm": 0.004,
+        "texture": {
+          "corners": 68,
+          "matched": 68,
+          "median_px": 0.0,
+          "p90_px": 0.0
+        }
+      },
+      {
+        "phase": "test_lift",
+        "step": 96,
+        "width_mm": 11.454,
+        "wrist_dz_mm": 54.647,
+        "texture": {
+          "corners": 68,
+          "matched": 68,
+          "median_px": 0.119,
+          "p90_px": 0.199
+        }
+      },
+      {
+        "phase": "move_aside",
+        "step": 125,
+        "width_mm": 11.454,
+        "wrist_dz_mm": 119.705,
+        "texture": {
+          "corners": 68,
+          "matched": 68,
+          "median_px": 0.159,
+          "p90_px": 0.267
+        }
+      }
+    ],
+    "width_mm": [
+      11.4538,
+      11.4546
+    ],
+    "grip_samples": 183,
+    "peak_median_px": 0.204,
+    "peak_p90_px": 0.327,
+    "pick_preview": {
+      "ok": true,
+      "plan_id": "pick-1-1-1",
+      "item": "hammer",
+      "arm": "left",
+      "stage": "previewed",
+      "steps": {
+        "approach": 61,
+        "close": 12,
+        "test_lift": 23,
+        "move_aside": 29
+      },
+      "box": {
+        "center_xy_m": [
+          -0.03308,
+          -0.0239
+        ],
+        "yaw_deg": -0.01,
+        "box_rim_px": [
+          [
+            252.36,
+            218.96
+          ],
+          [
+            352.11,
+            218.98
+          ],
+          [
+            347.8,
+            154.47
+          ],
+          [
+            261.5,
+            154.45
+          ]
+        ],
+        "edge_count": 4,
+        "mean_error_px": 0.1,
+        "center_delta_mm": 0.08,
+        "aperture_mm": [
+          185.86,
+          167.5
+        ]
+      },
+      "arm_gaps_mm": {
+        "table": 6.16,
+        "wall": 22.03,
+        "stationary": 155.13,
+        "arms": 254.99,
+        "electric_toothbrush": 24.51,
+        "shoe": 336.53,
+        "car": 213.8
+      },
+      "payload_gaps_mm": {
+        "box": 15.91,
+        "stationary": 299.22,
+        "electric_toothbrush": 47.29,
+        "shoe": 356.15,
+        "car": 268.94,
+        "stand_0": 100.36,
+        "stand_1": 167.92,
+        "stand_2": 191.95,
+        "stand_3": 318.0
+      },
+      "grasp_xy_m": [
+        -0.12931,
+        -0.20883
+      ],
+      "hold_xy_m": [
+        -0.23695,
+        -0.27532
+      ]
+    },
+    "proposal": {
+      "reason": "假设左臂已按预案持锤避让，建议右臂夹持空箱近侧长壁上沿偏右位置，将箱底中心移入双臂共同可达区，保持箱体直立且长边平行世界X轴。首选共用区中部略偏近的位置，兼顾后续四件物品的装入可达性，并为左侧持锤、牙刷及右侧小车、鞋子和两侧翻盖保留净空。其余候选分别调整夹点及目标中心，以便快层筛选可行轨迹。所有夹点均避开长壁端部，不改变箱体朝向。执行前须复核实际持锤位置、箱口、翻盖扫掠范围及搬运全程碰撞净空。",
+      "candidates": [
+        {
+          "arm": "right",
+          "wall_grasp_px": [
+            329,
+            219
+          ],
+          "target_center_px": [
+            320,
+            248
+          ],
+          "target_yaw_deg": 0
+        },
+        {
+          "arm": "right",
+          "wall_grasp_px": [
+            324,
+            219
+          ],
+          "target_center_px": [
+            320,
+            243
+          ],
+          "target_yaw_deg": 0
+        },
+        {
+          "arm": "right",
+          "wall_grasp_px": [
+            331,
+            219
+          ],
+          "target_center_px": [
+            316,
+            252
+          ],
+          "target_yaw_deg": 0
+        },
+        {
+          "arm": "right",
+          "wall_grasp_px": [
+            317,
+            219
+          ],
+          "target_center_px": [
+            324,
+            239
+          ],
+          "target_yaw_deg": 0
+        }
+      ]
+    },
+    "planning_step": 0,
+    "proposal_seconds": 19.687,
+    "overlap_actions": 90,
+    "ready": true,
+    "response_lead_s": 8.266,
+    "wait_at_hold_s": 0.0,
+    "pick_motion_s": 27.937,
+    "probes": [
+      {
+        "option": {
+          "arm": "right",
+          "wall_grasp_px": [
+            329,
+            219
+          ],
+          "target_center_px": [
+            320,
+            248
+          ],
+          "target_yaw_deg": 0
+        },
+        "ok": true,
+        "reason": null
+      }
+    ],
+    "box_preview": {
+      "ok": true,
+      "plan_id": "box-1-1-8",
+      "path_id": 1,
+      "stage": "previewed",
+      "steps": {
+        "approach": 96,
+        "close": 12,
+        "lift": 22,
+        "carry": 20,
+        "lower": 19,
+        "open": 12,
+        "withdraw": 61,
+        "spread": 12
+      },
+      "total_steps": 254,
+      "stationary_arm": "left",
+      "source": {
+        "center_xy_m": [
+          -0.03316,
+          -0.02393
+        ],
+        "yaw_deg": 0.05,
+        "box_rim_px": [
+          [
+            252.32,
+            219.02
+          ],
+          [
+            352.16,
+            218.95
+          ],
+          [
+            347.75,
+            154.44
+          ],
+          [
+            261.38,
+            154.5
+          ]
+        ],
+        "edge_count": 4,
+        "mean_error_px": 0.12,
+        "center_delta_mm": 0.11,
+        "aperture_mm": [
+          186.01,
+          167.49
+        ]
+      },
+      "target": {
+        "center_xy_m": [
+          0.0,
+          -0.11628
+        ],
+        "yaw_deg": 0.0,
+        "box_rim_px": [
+          [
+            265.38,
+            263.97
+          ],
+          [
+            374.62,
+            263.97
+          ],
+          [
+            366.65,
+            187.72
+          ],
+          [
+            273.35,
+            187.72
+          ]
+        ]
+      },
+      "box_gaps_mm": {
+        "table_edge": 399.97,
+        "electric_toothbrush": 68.67,
+        "shoe": 152.82,
+        "car": 65.74,
+        "held_hammer": 46.93
+      },
+      "arm_gaps_mm": {
+        "table": 55.83,
+        "wall": 2.27,
+        "stationary": 50.38,
+        "arms": 105.61,
+        "electric_toothbrush": 156.98,
+        "shoe": 50.16,
+        "car": 73.22,
+        "held_hammer": 111.74
+      },
+      "predicted_visible_of_32": [
+        32,
+        32,
+        32,
+        32
+      ],
+      "nominal_box_gaps_mm": {
+        "table_edge": 399.97,
+        "electric_toothbrush": 68.67,
+        "shoe": 160.34,
+        "car": 71.2,
+        "held_hammer": 46.93
+      },
+      "outline_padding_px": 3
+    },
+    "review": {
+      "decision": "hold",
+      "reason": "试抬后箱沿复测与预期位姿不一致，系统已暂停并锁定。右爪开度为3.22毫米，但未确认可靠夹持，无法保证后续转运安全。左臂仍持锤，保持当前状态，不继续转运、不重抓，等待重新评估。"
+    },
+    "authorized": [
+      {
+        "stage": "previewed",
+        "start": 125,
+        "end": 255,
+        "ok": false,
+        "reason": "箱沿复测与预期位姿不一致，需重观测"
+      }
+    ],
+    "decision_seconds": [
+      8.031,
+      6.438,
+      6.172
+    ],
+    "waits_before_box_actions_s": [
+      9.203
+    ],
+    "box_final_tracking_mm": 0.658,
+    "requests": 4,
+    "input_tokens": 21072,
+    "output_tokens": 630,
+    "cached_input_tokens": 9375,
+    "model": "gpt-6.3-astra",
+    "effort": "high",
+    "hashes": {
+      "actions.jsonl": "ea82dc904ca9c43c45186524197ed6aa3a09a29c05b8e1fb422c2aa9b3bbe1b7",
+      "answer.json": "8c4707fea454ee80bc8da7d972048a8c8e2e35d0e9229b1ac0aaadf6ff853c35",
+      "box_preview.json": "61ad6519c36b8d940841e3a634de1ba2995b5e088b06ed12636f00a5fe649d2c",
+      "calls.jsonl": "8bb7fc390ca1d465d6adfdba223d36b6e9c8163bf6198df2ed60e52a55c17e6f",
+      "candidates.jsonl": "2f0fb5874f169a1509cbd6ad6228b341037ee27634b8f3ec774a4864b31dea7e",
+      "choice.json": "5668a5c266dc8d5ec0d33f640339a0cb35864b5d977ba4e91d51795f557a91b5",
+      "end.json": "b56751ad08154dbfb0d3666d4d142db580bdd63e934a5a14b8271e41ee7b9274",
+      "events.jsonl": "959be25fb790d241ed268e1ebd8c224c0938b413bf3b15abcac17472955753fc",
+      "events.paths/1.json": "a12dbdf0b997a99ec35c91d428ff4f80211ea7808a78b8c4f86d9f83a111e841",
+      "fixed.jsonl": "02c1afb2e0681dd12a4f4ee1373018876c162ce62d8600d286d359e3efb5827d",
+      "grip.jsonl": "155d7950273011e46d3e21ac47ceda48a1ffacd59f1f6d21830cc07e6fd158b4",
+      "handoff.jsonl": "f0a6f407b4972a5d386278b938b9dd9315e7a199d9f8baa03b427955cfe99137",
+      "hold_plan_1.json": "2feb2ca60abe6f715b7eb53b5f6122319ad5ecc317f688bae1d876a4d612ff9c",
+      "ik.jsonl": "189baae5d839c2696e3e2b947806cb885a5909e61920e4d47dd803d7f3fc7df0",
+      "input.json": "f5081fe679bd607a2dddc80dae2160e5189187557b0136addc3d6680196c59d2",
+      "mode.json": "05ddaf0f4834e8d8329552b704862f811dae0e7faefc7f0c0561516ff2766d0d",
+      "preview.json": "6e732eae94fd05ccff7acac399478b254efc30d47eede3308fe6f9293a0d9dca",
+      "requests.jsonl": "6dd141e93374b6bcf3ec34021e5535d29e3b97fd487a5ee38145bcddf74e5c7a",
+      "responses.jsonl": "b4738547e4996b45fc8fcb0e1cea884792f2055c52e335cdbbf7b153ca7abc6f",
+      "review/answer.json": "08ff0b017412a72be734cf88ffb8a049fb6ce3633badb7902a688447df2447b7",
+      "review/input.json": "331e5e106aa41da012441a1ee697d46fe71e6125cbb10dbe5f5f5bb1890cc933",
+      "review/responses.jsonl": "334ef027e21b2a1e6ce3a3885c0aafe1c152a9f4fed886c2513ef992857ecf20",
+      "source_hashes.json": "557d192e337473d47be6fd5475721238d6f9ebb33718b0b414415718ee291dd9",
+      "stages.jsonl": "04e929e432febdc7c453caf9f7031f5d75ea8d50f3e9c2d290ac7f7c8ade8aec",
+      "states.jsonl": "4f29f3ecdf6a2a31022329afa51194fa136c7b4b1a92e6951cdd989377818f86",
+      "timing.jsonl": "5e6a2a5412e8adc93fa0ed01f3f774fa12a695000d2c66407afe662f5f7db28d"
+    }
+  },
+  {
+    "run": "04",
+    "opening_source": "47a86d6b1e91bc309ca1ca9cc9e0431b10930e9a1830031db38305d2d6fd2c97",
+    "end": {
+      "seed": 2,
+      "layout": 0,
+      "completed": false,
+      "step": 234,
+      "issued": 234,
+      "ik": 4,
+      "hold": "transported",
+      "stage": "halted",
+      "measurement": null,
+      "seconds": 124.641
+    },
+    "official": {
+      "layout_id": 0,
+      "success": false,
+      "score": 0.0
+    },
+    "checked_actions": 234,
+    "hold_steps": 125,
+    "close_step": 73,
+    "hold_final_error_mm": 0.603,
+    "hold_checks": [
+      {
+        "phase": "approach",
+        "step": 61,
+        "width_mm": 88.806,
+        "wrist_dz_mm": 0.523,
+        "texture": null
+      },
+      {
+        "phase": "close",
+        "step": 73,
+        "width_mm": 11.454,
+        "wrist_dz_mm": 0.004,
+        "texture": {
+          "corners": 66,
+          "matched": 66,
+          "median_px": 0.0,
+          "p90_px": 0.0
+        }
+      },
+      {
+        "phase": "test_lift",
+        "step": 96,
+        "width_mm": 11.454,
+        "wrist_dz_mm": 54.647,
+        "texture": {
+          "corners": 66,
+          "matched": 66,
+          "median_px": 0.125,
+          "p90_px": 0.189
+        }
+      },
+      {
+        "phase": "move_aside",
+        "step": 125,
+        "width_mm": 11.454,
+        "wrist_dz_mm": 119.705,
+        "texture": {
+          "corners": 66,
+          "matched": 66,
+          "median_px": 0.183,
+          "p90_px": 0.27
+        }
+      }
+    ],
+    "width_mm": [
+      11.4538,
+      11.4546
+    ],
+    "grip_samples": 162,
+    "peak_median_px": 0.245,
+    "peak_p90_px": 0.336,
+    "pick_preview": {
+      "ok": true,
+      "plan_id": "pick-1-1-1",
+      "item": "hammer",
+      "arm": "left",
+      "stage": "previewed",
+      "steps": {
+        "approach": 61,
+        "close": 12,
+        "test_lift": 23,
+        "move_aside": 29
+      },
+      "box": {
+        "center_xy_m": [
+          -0.03313,
+          -0.0239
+        ],
+        "yaw_deg": -0.02,
+        "box_rim_px": [
+          [
+            252.33,
+            218.96
+          ],
+          [
+            352.08,
+            218.99
+          ],
+          [
+            347.78,
+            154.47
+          ],
+          [
+            261.49,
+            154.45
+          ]
+        ],
+        "edge_count": 4,
+        "mean_error_px": 0.11,
+        "center_delta_mm": 0.08,
+        "aperture_mm": [
+          185.85,
+          167.51
+        ]
+      },
+      "arm_gaps_mm": {
+        "table": 6.16,
+        "wall": 22.03,
+        "stationary": 155.21,
+        "arms": 254.99,
+        "electric_toothbrush": 24.51,
+        "shoe": 336.53,
+        "car": 213.8
+      },
+      "payload_gaps_mm": {
+        "box": 15.91,
+        "stationary": 299.22,
+        "electric_toothbrush": 47.29,
+        "shoe": 356.15,
+        "car": 268.94,
+        "stand_0": 100.36,
+        "stand_1": 167.92,
+        "stand_2": 191.95,
+        "stand_3": 318.0
+      },
+      "grasp_xy_m": [
+        -0.12931,
+        -0.20883
+      ],
+      "hold_xy_m": [
+        -0.23695,
+        -0.27532
+      ]
+    },
+    "proposal": {
+      "reason": "假设左臂已按预演方案持锤避让，优先由右臂夹持空箱近侧长壁偏右位置，将箱底中心移至双臂共用区中央，保持箱体直立、长边平行世界X轴。首选兼顾后续四件物品的可达性及两侧翻盖净空；备选分别调整前后位置、横向位置和夹点，以便快层规避持锤左臂、牙刷、小车及鞋子。所有夹点均距长壁端部至少35毫米。实际移动前须重新验证持锤状态、箱口、翻盖扫掠范围及全程碰撞净空。",
+      "candidates": [
+        {
+          "arm": "right",
+          "wall_grasp_px": [
+            330,
+            219
+          ],
+          "target_center_px": [
+            320,
+            244
+          ],
+          "target_yaw_deg": 0
+        },
+        {
+          "arm": "right",
+          "wall_grasp_px": [
+            332,
+            219
+          ],
+          "target_center_px": [
+            320,
+            251
+          ],
+          "target_yaw_deg": 0
+        },
+        {
+          "arm": "right",
+          "wall_grasp_px": [
+            325,
+            219
+          ],
+          "target_center_px": [
+            315,
+            244
+          ],
+          "target_yaw_deg": 0
+        },
+        {
+          "arm": "right",
+          "wall_grasp_px": [
+            329,
+            219
+          ],
+          "target_center_px": [
+            325,
+            239
+          ],
+          "target_yaw_deg": 0
+        }
+      ]
+    },
+    "planning_step": 0,
+    "proposal_seconds": 24.297,
+    "overlap_actions": 108,
+    "ready": true,
+    "response_lead_s": 4.14,
+    "wait_at_hold_s": 0.0,
+    "pick_motion_s": 28.422,
+    "probes": [
+      {
+        "option": {
+          "arm": "right",
+          "wall_grasp_px": [
+            330,
+            219
+          ],
+          "target_center_px": [
+            320,
+            244
+          ],
+          "target_yaw_deg": 0
+        },
+        "ok": false,
+        "reason": "搬箱臂与箱体或翻盖 间隙不足 0.5 mm，样本 292，需 2 mm"
+      },
+      {
+        "option": {
+          "arm": "right",
+          "wall_grasp_px": [
+            332,
+            219
+          ],
+          "target_center_px": [
+            320,
+            251
+          ],
+          "target_yaw_deg": 0
+        },
+        "ok": false,
+        "reason": "搬箱臂与箱体或翻盖 间隙不足 -3.2 mm，样本 295，需 2 mm"
+      },
+      {
+        "option": {
+          "arm": "right",
+          "wall_grasp_px": [
+            325,
+            219
+          ],
+          "target_center_px": [
+            315,
+            244
+          ],
+          "target_yaw_deg": 0
+        },
+        "ok": true,
+        "reason": null
+      }
+    ],
+    "box_preview": {
+      "ok": true,
+      "plan_id": "box-1-1-8",
+      "path_id": 1,
+      "stage": "previewed",
+      "steps": {
+        "approach": 97,
+        "close": 12,
+        "lift": 22,
+        "carry": 18,
+        "lower": 19,
+        "open": 12,
+        "withdraw": 61,
+        "spread": 12
+      },
+      "total_steps": 253,
+      "stationary_arm": "left",
+      "source": {
+        "center_xy_m": [
+          -0.03314,
+          -0.02392
+        ],
+        "yaw_deg": 0.08,
+        "box_rim_px": [
+          [
+            252.33,
+            219.04
+          ],
+          [
+            352.2,
+            218.93
+          ],
+          [
+            347.76,
+            154.43
+          ],
+          [
+            261.36,
+            154.51
+          ]
+        ],
+        "edge_count": 4,
+        "mean_error_px": 0.11,
+        "center_delta_mm": 0.12,
+        "aperture_mm": [
+          186.08,
+          167.49
+        ]
+      },
+      "target": {
+        "center_xy_m": [
+          -0.01079,
+          -0.10647
+        ],
+        "yaw_deg": 0.0,
+        "box_rim_px": [
+          [
+            259.63,
+            258.79
+          ],
+          [
+            367.82,
+            258.79
+          ],
+          [
+            360.91,
+            183.93
+          ],
+          [
+            268.35,
+            183.93
+          ]
+        ]
+      },
+      "box_gaps_mm": {
+        "table_edge": 409.79,
+        "electric_toothbrush": 68.67,
+        "shoe": 163.58,
+        "car": 78.1,
+        "held_hammer": 41.7
+      },
+      "arm_gaps_mm": {
+        "table": 55.83,
+        "wall": 6.75,
+        "stationary": 48.3,
+        "arms": 98.03,
+        "electric_toothbrush": 149.58,
+        "shoe": 50.14,
+        "car": 73.22,
+        "held_hammer": 104.56
+      },
+      "predicted_visible_of_32": [
+        32,
+        32,
+        32,
+        32
+      ],
+      "nominal_box_gaps_mm": {
+        "table_edge": 409.79,
+        "electric_toothbrush": 68.67,
+        "shoe": 171.1,
+        "car": 83.6,
+        "held_hammer": 41.7
+      },
+      "outline_padding_px": 3
+    },
+    "review": {
+      "decision": "hold",
+      "reason": "右臂夹壁闭合时，箱口角点偏移6.4毫米，超出预演路径预留范围，执行器已停机并锁定。右爪开度3.33毫米，尚未确认试抬成功；左臂仍稳定持锤。停止转运，禁止重抓，需重新测量箱体并规划路径。"
+    },
+    "authorized": [
+      {
+        "stage": "previewed",
+        "start": 125,
+        "end": 234,
+        "ok": false,
+        "reason": "close 箱口角点偏移 6.4 mm 超出路径预留"
+      }
+    ],
+    "decision_seconds": [
+      6.625,
+      9.187
+    ],
+    "waits_before_box_actions_s": [
+      10.062
+    ],
+    "box_final_tracking_mm": 0.153,
+    "requests": 3,
+    "input_tokens": 13172,
+    "output_tokens": 689,
+    "cached_input_tokens": 3649,
+    "model": "gpt-6.3-astra",
+    "effort": "high",
+    "hashes": {
+      "actions.jsonl": "14d037979f72efb800dceab5e7686c4270ecec5fa816b68de1ab78d573441ac6",
+      "answer.json": "3e951c2257b31180b890e7b6d446456860c87ed4837d8ca4c18e5355be68c9e9",
+      "box_preview.json": "82dc7273d4952afd03e23fe3cf2c4bde5b4b8969014d45a5ab2f0a6cf27136d1",
+      "calls.jsonl": "16d1048be6bdc97fd53445c01c5ba1d0c9478d5fb2422b0211bcbace26156b59",
+      "candidates.jsonl": "283f55816b5c976769f903d549fc3ee005cf2360713baae86e3ce293dcfac0a7",
+      "choice.json": "814a5737ab0610526f3925847011dd72ade3254fe67dc0b982994cc9d44856c9",
+      "end.json": "3e559e0f87c2122354ed44aa33349dccf7849436305ae5c28918a4e3d3b46a4c",
+      "events.jsonl": "af519b6bf696ae8f8a158dbd37277ba3290455276ee2b14e364ebf691d5e2696",
+      "events.paths/1.json": "000e9f5a7b91e47c642c372d59d0a334333c9e6d60297b9086ddb3a6121de232",
+      "fixed.jsonl": "6c68bba725001b81cda3ab3cdcc628ea4d7827900d1207ab33b09c21aff1824a",
+      "grip.jsonl": "6b9591f4fc2780b74e9a8a2e489e68d2aeaa02acadc8554a2a2c99f882956014",
+      "handoff.jsonl": "bfa19dbb03a1813936b7233973b0194a720636991a6d61c074ae1224a724f463",
+      "hold_plan_1.json": "2feb2ca60abe6f715b7eb53b5f6122319ad5ecc317f688bae1d876a4d612ff9c",
+      "ik.jsonl": "4e190a0202b64e7e0a8ec49b42d7115846fdc5740e0100090a84b3d928ba5774",
+      "input.json": "a42382f17b46397693524875a4bb19ea047a152e08b6e00aefd8e4c697484a8b",
+      "mode.json": "05ddaf0f4834e8d8329552b704862f811dae0e7faefc7f0c0561516ff2766d0d",
+      "preview.json": "a187399588895ba58bcb863c30039b882d71c1c82df94c6c51e2b88a09584eff",
+      "requests.jsonl": "cb095d3055bdd967fdb5c0e713b16ca8f052d3ec639feffa4d8df8a3047ff25d",
+      "responses.jsonl": "7c0f53ac5fb47cac2f710926212817e9215a1f3014d34fb60ae28fbff17511c4",
+      "review/answer.json": "ff3a80331246d01989d57d0d6f6889b773a324ca05469abbaa032c095e3d13eb",
+      "review/input.json": "f9f11291aad29ca6351c279b1d0a9da97d036d212b24c7ad119d24c68670a0fd",
+      "review/responses.jsonl": "5296df9d993aeb50657b3a713437c115b6b9ead3dd29cbd2bb78b950484cda06",
+      "source_hashes.json": "808c541b2fc4763bc5c4376576740006c1815fe6e8da9c9323a50e2c3725b80c",
+      "stages.jsonl": "c742adc97edbed1ab91a50ac551c1e4402f4e344f64c7224284c9c496cbae70a",
+      "states.jsonl": "361392df5e4392c45215f946e1c91ca3c6d60ac9a09a1bd07bf1fcea2063f5cb",
+      "timing.jsonl": "cb26a772be9613e3a4d2f41c06081ffef4efdd34df6536d0bb07224172c77e24"
+    }
+  },
+  {
+    "run": "05",
+    "opening_source": "47a86d6b1e91bc309ca1ca9cc9e0431b10930e9a1830031db38305d2d6fd2c97",
+    "end": {
+      "seed": 2,
+      "layout": 0,
+      "completed": true,
+      "step": 379,
+      "issued": 379,
+      "ik": 2,
+      "hold": "transported",
+      "stage": "done",
+      "measurement": {
+        "center_xy_m": [
+          -0.00012,
+          -0.10544
+        ],
+        "yaw_deg": 0.99,
+        "box_rim_px": [
+          [
+            266.66,
+            259.09
+          ],
+          [
+            374.71,
+            257.41
+          ],
+          [
+            365.38,
+            182.93
+          ],
+          [
+            272.93,
+            184.16
+          ]
+        ],
+        "edge_count": 4,
+        "mean_error_px": 0.32,
+        "center_delta_mm": 0.47
+      },
+      "seconds": 215.875
+    },
+    "official": {
+      "layout_id": 0,
+      "success": false,
+      "score": 0.0
+    },
+    "checked_actions": 379,
+    "hold_steps": 125,
+    "close_step": 73,
+    "hold_final_error_mm": 0.603,
+    "hold_checks": [
+      {
+        "phase": "approach",
+        "step": 61,
+        "width_mm": 88.806,
+        "wrist_dz_mm": 0.523,
+        "texture": null
+      },
+      {
+        "phase": "close",
+        "step": 73,
+        "width_mm": 11.454,
+        "wrist_dz_mm": 0.004,
+        "texture": {
+          "corners": 72,
+          "matched": 72,
+          "median_px": 0.0,
+          "p90_px": 0.0
+        }
+      },
+      {
+        "phase": "test_lift",
+        "step": 96,
+        "width_mm": 11.454,
+        "wrist_dz_mm": 54.647,
+        "texture": {
+          "corners": 72,
+          "matched": 72,
+          "median_px": 0.121,
+          "p90_px": 0.189
+        }
+      },
+      {
+        "phase": "move_aside",
+        "step": 125,
+        "width_mm": 11.454,
+        "wrist_dz_mm": 119.705,
+        "texture": {
+          "corners": 72,
+          "matched": 72,
+          "median_px": 0.157,
+          "p90_px": 0.263
+        }
+      }
+    ],
+    "width_mm": [
+      11.4538,
+      11.4546
+    ],
+    "grip_samples": 307,
+    "peak_median_px": 0.221,
+    "peak_p90_px": 0.337,
+    "pick_preview": {
+      "ok": true,
+      "plan_id": "pick-1-1-1",
+      "item": "hammer",
+      "arm": "left",
+      "stage": "previewed",
+      "steps": {
+        "approach": 61,
+        "close": 12,
+        "test_lift": 23,
+        "move_aside": 29
+      },
+      "box": {
+        "center_xy_m": [
+          -0.03311,
+          -0.0239
+        ],
+        "yaw_deg": -0.01,
+        "box_rim_px": [
+          [
+            252.36,
+            218.96
+          ],
+          [
+            352.08,
+            218.99
+          ],
+          [
+            347.77,
+            154.47
+          ],
+          [
+            261.5,
+            154.45
+          ]
+        ],
+        "edge_count": 4,
+        "mean_error_px": 0.13,
+        "center_delta_mm": 0.08,
+        "aperture_mm": [
+          185.8,
+          167.51
+        ]
+      },
+      "arm_gaps_mm": {
+        "table": 6.16,
+        "wall": 22.02,
+        "stationary": 155.2,
+        "arms": 254.99,
+        "electric_toothbrush": 24.51,
+        "shoe": 336.53,
+        "car": 213.8
+      },
+      "payload_gaps_mm": {
+        "box": 15.9,
+        "stationary": 299.22,
+        "electric_toothbrush": 47.29,
+        "shoe": 356.15,
+        "car": 268.94,
+        "stand_0": 100.36,
+        "stand_1": 167.92,
+        "stand_2": 191.95,
+        "stand_3": 318.0
+      },
+      "grasp_xy_m": [
+        -0.12931,
+        -0.20883
+      ],
+      "hold_xy_m": [
+        -0.23695,
+        -0.27532
+      ]
+    },
+    "proposal": {
+      "reason": "左臂按预定方案持锤避让后，建议右臂夹持近侧长壁，将空箱移至双臂共用区，保持长边水平。首选夹点位于近壁约69.2%处，参考已有通过记录，兼顾右臂可达性和翻盖净空；其余候选适当调整夹点及目标中心，避开既往失败较集中的靠右区域。目标箱心均位于共用区内，并为左侧牙刷、持锤臂和右侧小车留出空间。由快层重新核验持物位置、箱沿、逆解、搬运净空及落箱稳定性。",
+      "candidates": [
+        {
+          "arm": "right",
+          "wall_grasp_px": [
+            321.37,
+            218.98
+          ],
+          "target_center_px": [
+            320,
+            243.4
+          ],
+          "target_yaw_deg": 0
+        },
+        {
+          "arm": "right",
+          "wall_grasp_px": [
+            318.68,
+            218.98
+          ],
+          "target_center_px": [
+            320,
+            247
+          ],
+          "target_yaw_deg": 0
+        },
+        {
+          "arm": "right",
+          "wall_grasp_px": [
+            322.66,
+            218.98
+          ],
+          "target_center_px": [
+            323,
+            245
+          ],
+          "target_yaw_deg": 0
+        },
+        {
+          "arm": "right",
+          "wall_grasp_px": [
+            316.18,
+            218.98
+          ],
+          "target_center_px": [
+            318,
+            241
+          ],
+          "target_yaw_deg": 0
+        }
+      ]
+    },
+    "planning_step": 0,
+    "proposal_seconds": 26.562,
+    "wall_experience": {
+      "scope": "种子2布局0，近侧箱壁从图左端到右端的相对位置 fraction，左端0，右端1。仅作参考。复测失败可能含视觉误差；逆解和碰撞也与落点、姿态有关。请根据当下图像自主决定。",
+      "attempts": [
+        {
+          "episode": "native-clear/02",
+          "arm": "right",
+          "fraction": 0.551,
+          "outcome": "搬箱逆解未通过，路点 80，官方 cuRobo 未找到满足约束的逆解"
+        },
+        {
+          "episode": "native-clear/02",
+          "arm": "right",
+          "fraction": 0.782,
+          "outcome": "搬箱臂与箱体或翻盖 间隙不足 -1.6 mm，样本 293，需 2 mm"
+        },
+        {
+          "episode": "native-clear/02",
+          "arm": "right",
+          "fraction": 0.692,
+          "outcome": "夹壁、试抬、搬空箱并撤腕复测通过；持物臂位置不同"
+        },
+        {
+          "episode": "opening/02",
+          "arm": "right",
+          "fraction": 0.745,
+          "outcome": "箱沿复测与预期位姿不一致，需重观测"
+        },
+        {
+          "episode": "opening/03",
+          "arm": "right",
+          "fraction": 0.765,
+          "outcome": "箱沿复测与预期位姿不一致，需重观测"
+        },
+        {
+          "episode": "opening/04",
+          "arm": "right",
+          "fraction": 0.774,
+          "outcome": "搬箱臂与箱体或翻盖 间隙不足 0.5 mm，样本 292，需 2 mm"
+        },
+        {
+          "episode": "opening/04",
+          "arm": "right",
+          "fraction": 0.794,
+          "outcome": "搬箱臂与箱体或翻盖 间隙不足 -3.2 mm，样本 295，需 2 mm"
+        },
+        {
+          "episode": "opening/04",
+          "arm": "right",
+          "fraction": 0.725,
+          "outcome": "close 箱口角点偏移 6.4 mm 超出路径预留"
+        }
+      ]
+    },
+    "overlap_actions": 114,
+    "ready": true,
+    "response_lead_s": 2.906,
+    "wait_at_hold_s": 0.0,
+    "pick_motion_s": 29.468,
+    "probes": [
+      {
+        "option": {
+          "arm": "right",
+          "wall_grasp_px": [
+            321.37,
+            218.98
+          ],
+          "target_center_px": [
+            320,
+            243.4
+          ],
+          "target_yaw_deg": 0
+        },
+        "ok": true,
+        "reason": null
+      }
+    ],
+    "box_preview": {
+      "ok": true,
+      "plan_id": "box-1-1-8",
+      "path_id": 1,
+      "stage": "previewed",
+      "steps": {
+        "approach": 98,
+        "close": 12,
+        "lift": 22,
+        "carry": 18,
+        "lower": 19,
+        "open": 12,
+        "withdraw": 61,
+        "spread": 12
+      },
+      "total_steps": 254,
+      "stationary_arm": "left",
+      "source": {
+        "center_xy_m": [
+          -0.0332,
+          -0.02392
+        ],
+        "yaw_deg": 0.07,
+        "box_rim_px": [
+          [
+            252.29,
+            219.03
+          ],
+          [
+            352.16,
+            218.93
+          ],
+          [
+            347.73,
+            154.43
+          ],
+          [
+            261.34,
+            154.51
+          ]
+        ],
+        "edge_count": 4,
+        "mean_error_px": 0.13,
+        "center_delta_mm": 0.12,
+        "aperture_mm": [
+          186.07,
+          167.49
+        ]
+      },
+      "target": {
+        "center_xy_m": [
+          0.0,
+          -0.10498
+        ],
+        "yaw_deg": 0.0,
+        "box_rim_px": [
+          [
+            265.99,
+            258.02
+          ],
+          [
+            374.01,
+            258.02
+          ],
+          [
+            366.21,
+            183.37
+          ],
+          [
+            273.79,
+            183.37
+          ]
+        ]
+      },
+      "box_gaps_mm": {
+        "table_edge": 411.27,
+        "electric_toothbrush": 68.67,
+        "shoe": 152.79,
+        "car": 67.76,
+        "held_hammer": 49.61
+      },
+      "arm_gaps_mm": {
+        "table": 55.83,
+        "wall": 6.75,
+        "stationary": 57.33,
+        "arms": 91.1,
+        "electric_toothbrush": 142.85,
+        "shoe": 50.12,
+        "car": 73.22,
+        "held_hammer": 97.79
+      },
+      "predicted_visible_of_32": [
+        32,
+        32,
+        32,
+        32
+      ],
+      "nominal_box_gaps_mm": {
+        "table_edge": 411.27,
+        "electric_toothbrush": 68.67,
+        "shoe": 160.31,
+        "car": 73.28,
+        "held_hammer": 49.61
+      },
+      "outline_padding_px": 3
+    },
+    "review": {
+      "decision": "done",
+      "reason": "空箱已放稳，箱心目标偏差0.47毫米，复测偏差0.89毫米，偏航角0.99°。左臂仍稳持锤子，夹持宽度11.45毫米；右臂已松开并撤离，夹爪张开至88.81毫米。三视图未见箱体压住其他物品，本阶段搬箱完成，尚未装入物品。"
+    },
+    "authorized": [
+      {
+        "stage": "previewed",
+        "start": 125,
+        "end": 257,
+        "ok": true,
+        "reason": null
+      },
+      {
+        "stage": "lifted",
+        "start": 257,
+        "end": 379,
+        "ok": true,
+        "reason": null
+      }
+    ],
+    "decision_seconds": [
+      14.453,
+      11.688,
+      14.984,
+      14.437,
+      15.797
+    ],
+    "waits_before_box_actions_s": [
+      15.641,
+      12.078
+    ],
+    "box_final_tracking_mm": 0.052,
+    "right_wrist_lift_mm": 53.342,
+    "right_width_mm": [
+      3.427,
+      3.429
+    ],
+    "box_phases": [
+      {
+        "phase": "approach",
+        "step": 223
+      },
+      {
+        "phase": "close",
+        "step": 235
+      },
+      {
+        "phase": "lift",
+        "step": 257
+      },
+      {
+        "phase": "carry",
+        "step": 275
+      },
+      {
+        "phase": "lower",
+        "step": 294
+      },
+      {
+        "phase": "open",
+        "step": 306
+      },
+      {
+        "phase": "withdraw",
+        "step": 367
+      },
+      {
+        "phase": "spread",
+        "step": 379
+      }
+    ],
+    "stable": {
+      "first": 367,
+      "last": 379,
+      "observations": 13,
+      "min_visible_edges": 4,
+      "maximum_pairwise_center_mm": 1.373,
+      "yaw_range_deg": 0.317
+    },
+    "final_error_mm": 0.47,
+    "delta_xy_mm": [
+      33.08,
+      -81.52
+    ],
+    "requests": 6,
+    "input_tokens": 44601,
+    "output_tokens": 735,
+    "cached_input_tokens": 17548,
+    "model": "gpt-6.3-astra",
+    "effort": "high",
+    "hashes": {
+      "actions.jsonl": "e6fe93f029af950ce57e8bf5eb7091e3d45e242c5fb41e1f6250072a9fc3a5c0",
+      "answer.json": "03ebc927bc8fb211f74409b561370c00468e9ecd5a3c7a504e2a992b10ea8b89",
+      "box_preview.json": "af54be7d604032fee3c87dafdaf087c6c1815b243e89f86088d87bc0b6f5c8b0",
+      "calls.jsonl": "78e9984c4f10a148fe2c19ad3112e5a1be14407d4c2e0eb7875bfdbd05f255a2",
+      "candidates.jsonl": "eeca2335bead92074e2f93d18faa46e7496063fc45b0dc611db33ecb8e72b1cf",
+      "choice.json": "572252aaffd688b46c60bf4d71d0b06f9d35090214f80d17796c1aaf37a16c1f",
+      "end.json": "565be394888e76e19a54d8c65701e8d85e5eafba07d138cc473238890a9cab0b",
+      "events.jsonl": "0aaa01ebf118152961397f7d19cfbe870801a007991e5a7f791e340edcce9ed7",
+      "events.paths/1.json": "b0288ab44df73bbd10335e83c30520a6a760bd526de94723e69b2e5ca01e7a50",
+      "fixed.jsonl": "26ee90c4b2533017cf1d5e1a312c432d24eb5c572792d13a9abe8616793138a1",
+      "grip.jsonl": "8af0b4f26bed74a72735c0036ceb37f6904a06fdf524f51a083cd2b784bbe171",
+      "handoff.jsonl": "8237f26a8771b529c89146799c631a0de4a1ad09247b639889d95d0ac70e2274",
+      "hold_plan_1.json": "2feb2ca60abe6f715b7eb53b5f6122319ad5ecc317f688bae1d876a4d612ff9c",
+      "ik.jsonl": "b415fb31207b58230c5677033a7e6cb3e3829ba1be7f7999dce0f25e81a4d075",
+      "input.json": "d1b6716e749d269956e2b5cb232c4ef3f175671843e9c03f5da18c86f1709681",
+      "mode.json": "72859e79170556f6a27b370004ff47bf08b2b4d91faa79bb5161881935601023",
+      "preview.json": "a6b74baadfab5c4bdc4bfddb37cc7ef2197728d4fec870feb01bb12d34713d06",
+      "requests.jsonl": "67c5e1caec5610c702be2c621a21d2e9291f6535d29479dd322860ec1b7c139f",
+      "responses.jsonl": "8a5c8a5f6c3ac8c8039c94aeedb5f64393f5c2061aadfc7bd39d876939895ed4",
+      "review/answer.json": "b954497d0ff46671cbc1dd96c73903ac48721c5fff5226e14371f65c7b82ca9d",
+      "review/input.json": "8fdf747ab78a330dad7ac236b913e34ed2d9985032bfd38a0d01cdc97165bd76",
+      "review/responses.jsonl": "4b9ad6ddee083b5df52c40eeca7312aedd1903c129472141d2fdcbf360368b8b",
+      "source_hashes.json": "256a61af1ec6d24f988b19ccf631a7c11f4c331a728508722e6ae37a8ce869a2",
+      "stages.jsonl": "00c18862ba330e63b44859fdfe4ea66604536e863cc298871ef690c5b631f942",
+      "states.jsonl": "36828aed268cba36d53f20baf0dbcdad0eecc417f34477a1eaf87a09638b4594",
+      "timing.jsonl": "8978a38ddeec981fc4b80c128ca912aa19c14e5f092a64c27efb4e5ed8452af7"
+    }
+  }
+]

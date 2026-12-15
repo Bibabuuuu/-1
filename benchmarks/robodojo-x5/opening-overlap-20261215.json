@@ -1,0 +1,480 @@
+{
+  "reference_tail_steps": 991,
+  "remaining_steps": 921,
+  "shortfall_if_same_tail": 70,
+  "preplan_completed_after_step": 114,
+  "approach_steps": 98,
+  "passed_distances_and_rim": [
+    71,
+    72,
+    73,
+    74,
+    75,
+    76
+  ],
+  "passed_all_screens": [],
+  "cases": [
+    {
+      "advance": 70,
+      "start": 55,
+      "samples": 203,
+      "arm_gap_mm": 26.72,
+      "hammer_gap_mm": 70.86,
+      "rim_support": null,
+      "fails_table_check": [
+        "shoe"
+      ],
+      "passes_distances": true
+    },
+    {
+      "advance": 71,
+      "start": 54,
+      "samples": 205,
+      "arm_gap_mm": 23.71,
+      "hammer_gap_mm": 71.44,
+      "rim_support": [
+        17,
+        18,
+        8,
+        32
+      ],
+      "fails_table_check": [
+        "shoe"
+      ],
+      "passes_distances": true
+    },
+    {
+      "advance": 72,
+      "start": 53,
+      "samples": 207,
+      "arm_gap_mm": 20.69,
+      "hammer_gap_mm": 69.98,
+      "rim_support": [
+        17,
+        19,
+        9,
+        32
+      ],
+      "fails_table_check": [
+        "shoe"
+      ],
+      "passes_distances": true
+    },
+    {
+      "advance": 73,
+      "start": 52,
+      "samples": 209,
+      "arm_gap_mm": 17.71,
+      "hammer_gap_mm": 70.17,
+      "rim_support": [
+        16,
+        19,
+        10,
+        32
+      ],
+      "fails_table_check": [
+        "shoe"
+      ],
+      "passes_distances": true
+    },
+    {
+      "advance": 74,
+      "start": 51,
+      "samples": 211,
+      "arm_gap_mm": 14.76,
+      "hammer_gap_mm": 68.84,
+      "rim_support": [
+        16,
+        20,
+        10,
+        32
+      ],
+      "fails_table_check": [
+        "shoe"
+      ],
+      "passes_distances": true
+    },
+    {
+      "advance": 75,
+      "start": 50,
+      "samples": 213,
+      "arm_gap_mm": 11.8,
+      "hammer_gap_mm": 68.89,
+      "rim_support": [
+        16,
+        21,
+        10,
+        32
+      ],
+      "fails_table_check": [
+        "shoe",
+        "car"
+      ],
+      "passes_distances": true
+    },
+    {
+      "advance": 76,
+      "start": 49,
+      "samples": 215,
+      "arm_gap_mm": 8.85,
+      "hammer_gap_mm": 67.65,
+      "rim_support": [
+        16,
+        21,
+        10,
+        32
+      ],
+      "fails_table_check": [
+        "shoe",
+        "car"
+      ],
+      "passes_distances": true
+    },
+    {
+      "advance": 77,
+      "start": 48,
+      "samples": 217,
+      "arm_gap_mm": 5.92,
+      "hammer_gap_mm": 67.65,
+      "rim_support": null,
+      "fails_table_check": [
+        "shoe",
+        "car"
+      ],
+      "passes_distances": false
+    },
+    {
+      "advance": 78,
+      "start": 47,
+      "samples": 220,
+      "arm_gap_mm": 3.06,
+      "hammer_gap_mm": 66.45,
+      "rim_support": null,
+      "fails_table_check": [
+        "shoe",
+        "car"
+      ],
+      "passes_distances": false
+    },
+    {
+      "advance": 79,
+      "start": 46,
+      "samples": 223,
+      "arm_gap_mm": 0.18,
+      "hammer_gap_mm": 66.48,
+      "rim_support": null,
+      "fails_table_check": [
+        "shoe",
+        "car"
+      ],
+      "passes_distances": false
+    },
+    {
+      "advance": 80,
+      "start": 45,
+      "samples": 226,
+      "arm_gap_mm": -2.72,
+      "hammer_gap_mm": 65.26,
+      "rim_support": null,
+      "fails_table_check": [
+        "shoe",
+        "car"
+      ],
+      "passes_distances": false
+    },
+    {
+      "advance": 81,
+      "start": 44,
+      "samples": 229,
+      "arm_gap_mm": -5.54,
+      "hammer_gap_mm": 65.36,
+      "rim_support": null,
+      "fails_table_check": [
+        "shoe",
+        "car"
+      ],
+      "passes_distances": false
+    },
+    {
+      "advance": 82,
+      "start": 43,
+      "samples": 233,
+      "arm_gap_mm": -8.3,
+      "hammer_gap_mm": 64.06,
+      "rim_support": null,
+      "fails_table_check": [
+        "shoe",
+        "car"
+      ],
+      "passes_distances": false
+    },
+    {
+      "advance": 83,
+      "start": 42,
+      "samples": 236,
+      "arm_gap_mm": -10.95,
+      "hammer_gap_mm": 64.31,
+      "rim_support": null,
+      "fails_table_check": [
+        "shoe",
+        "car"
+      ],
+      "passes_distances": false
+    },
+    {
+      "advance": 84,
+      "start": 41,
+      "samples": 239,
+      "arm_gap_mm": -13.48,
+      "hammer_gap_mm": 62.88,
+      "rim_support": [
+        16,
+        26,
+        13,
+        32
+      ],
+      "fails_table_check": [
+        "shoe",
+        "car"
+      ],
+      "passes_distances": false
+    },
+    {
+      "advance": 85,
+      "start": 40,
+      "samples": 242,
+      "arm_gap_mm": -15.68,
+      "hammer_gap_mm": 63.3,
+      "rim_support": [
+        16,
+        28,
+        14,
+        32
+      ],
+      "fails_table_check": [
+        "shoe",
+        "car"
+      ],
+      "passes_distances": false
+    },
+    {
+      "advance": 86,
+      "start": 39,
+      "samples": 245,
+      "arm_gap_mm": -16.72,
+      "hammer_gap_mm": 61.91,
+      "rim_support": [
+        16,
+        31,
+        13,
+        32
+      ],
+      "fails_table_check": [
+        "shoe",
+        "car"
+      ],
+      "passes_distances": false
+    },
+    {
+      "advance": 87,
+      "start": 38,
+      "samples": 247,
+      "arm_gap_mm": -17.48,
+      "hammer_gap_mm": 62.28,
+      "rim_support": [
+        16,
+        30,
+        12,
+        32
+      ],
+      "fails_table_check": [
+        "shoe",
+        "car"
+      ],
+      "passes_distances": false
+    },
+    {
+      "advance": 88,
+      "start": 37,
+      "samples": 249,
+      "arm_gap_mm": -18.44,
+      "hammer_gap_mm": 61.0,
+      "rim_support": [
+        18,
+        29,
+        11,
+        32
+      ],
+      "fails_table_check": [
+        "shoe",
+        "car"
+      ],
+      "passes_distances": false
+    },
+    {
+      "advance": 89,
+      "start": 36,
+      "samples": 251,
+      "arm_gap_mm": -19.19,
+      "hammer_gap_mm": 61.1,
+      "rim_support": null,
+      "fails_table_check": [
+        "shoe",
+        "car"
+      ],
+      "passes_distances": false
+    },
+    {
+      "advance": 90,
+      "start": 35,
+      "samples": 253,
+      "arm_gap_mm": -21.96,
+      "hammer_gap_mm": 60.15,
+      "rim_support": null,
+      "fails_table_check": [
+        "shoe",
+        "car"
+      ],
+      "passes_distances": false
+    },
+    {
+      "advance": 91,
+      "start": 34,
+      "samples": 255,
+      "arm_gap_mm": -22.87,
+      "hammer_gap_mm": 59.91,
+      "rim_support": [
+        16,
+        27,
+        7,
+        32
+      ],
+      "fails_table_check": [
+        "shoe",
+        "car"
+      ],
+      "passes_distances": false
+    },
+    {
+      "advance": 92,
+      "start": 33,
+      "samples": 257,
+      "arm_gap_mm": -23.34,
+      "hammer_gap_mm": 59.35,
+      "rim_support": [
+        17,
+        26,
+        6,
+        32
+      ],
+      "fails_table_check": [
+        "shoe",
+        "car"
+      ],
+      "passes_distances": false
+    },
+    {
+      "advance": 93,
+      "start": 32,
+      "samples": 259,
+      "arm_gap_mm": -23.71,
+      "hammer_gap_mm": 58.47,
+      "rim_support": [
+        18,
+        25,
+        5,
+        32
+      ],
+      "fails_table_check": [
+        "shoe",
+        "car"
+      ],
+      "passes_distances": false
+    },
+    {
+      "advance": 94,
+      "start": 31,
+      "samples": 261,
+      "arm_gap_mm": -24.04,
+      "hammer_gap_mm": 58.02,
+      "rim_support": [
+        22,
+        25,
+        4,
+        32
+      ],
+      "fails_table_check": [
+        "shoe",
+        "car"
+      ],
+      "passes_distances": false
+    },
+    {
+      "advance": 95,
+      "start": 30,
+      "samples": 263,
+      "arm_gap_mm": -24.33,
+      "hammer_gap_mm": 57.56,
+      "rim_support": [
+        20,
+        25,
+        4,
+        32
+      ],
+      "fails_table_check": [
+        "shoe",
+        "car"
+      ],
+      "passes_distances": false
+    },
+    {
+      "advance": 96,
+      "start": 29,
+      "samples": 265,
+      "arm_gap_mm": -24.6,
+      "hammer_gap_mm": 57.1,
+      "rim_support": [
+        17,
+        24,
+        3,
+        32
+      ],
+      "fails_table_check": [
+        "shoe",
+        "car"
+      ],
+      "passes_distances": false
+    },
+    {
+      "advance": 97,
+      "start": 28,
+      "samples": 267,
+      "arm_gap_mm": -24.81,
+      "hammer_gap_mm": 56.64,
+      "rim_support": [
+        16,
+        23,
+        3,
+        32
+      ],
+      "fails_table_check": [
+        "shoe",
+        "car"
+      ],
+      "passes_distances": false
+    },
+    {
+      "advance": 98,
+      "start": 27,
+      "samples": 269,
+      "arm_gap_mm": -24.99,
+      "hammer_gap_mm": 56.18,
+      "rim_support": null,
+      "fails_table_check": [
+        "shoe",
+        "car"
+      ],
+      "passes_distances": false
+    }
+  ]
+}

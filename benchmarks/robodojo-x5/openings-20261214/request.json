@@ -1,0 +1,169 @@
+{
+  "context": {
+    "operator": "四件装箱并回位，预算1300步。现为第0步，只有一张640×480头部RGB图。",
+    "coordinate_frame": {
+      "name": "RoboDojo world",
+      "position_unit": "m",
+      "up_xyz": [
+        0.0,
+        0.0,
+        1.0
+      ],
+      "benchmark_left_xy": [
+        1.0,
+        0.0
+      ],
+      "benchmark_left_in_head_image": "right",
+      "benchmark_left_tolerance_deg": 60.0,
+      "benchmark_box_axis_tolerance_deg": 45.0,
+      "shoe_axis": "toe_to_heel",
+      "head_pixel_origin": "top_left"
+    },
+    "candidate_table_px": [
+      [
+        274.11,
+        279.74
+      ],
+      [
+        279.91,
+        211.66
+      ],
+      [
+        360.09,
+        211.66
+      ],
+      [
+        365.89,
+        279.74
+      ]
+    ],
+    "official_description_and_scoring": "## Description\n\nPack the toy car, hammer, toothbrush, and shoe into the box. Keep the box upright, with its long edges running from left to right across the table. Place each object lengthwise, parallel to the box's long edges. Orient the toy car with its front pointing left and its rear pointing right, the hammer with its head on the left and its handle on the right, the toothbrush with its brush head on the left and its handle on the right, and the shoe with its toe pointing left and its heel pointing right. Plan the packing order according to the objects' sizes and the available space in the box, leaving room for the remaining objects. Every object must fit entirely inside the box and rest on the box bottom or another stable supporting surface. No object may protrude outside the box or rest unstably. Once all objects are correctly positioned, oriented, and supported, release all objects, fully open both grippers and return both arms to their initial poses.\n\n## Scoring\n\n- 0: No object is placed correctly into the box.\n- 10: Any one object is inside the box with its front side facing left, the box is aligned, and the gripper is open.\n- 25: Any two objects are placed correctly into the box.\n- 50: Any three objects are placed correctly into the box.\n- 100: All four objects are placed in the aligned box with correct facing direction, and the robot returns to origin.",
+    "packing_demonstration": {
+      "provenance": "外部协助分段规划的单场景示范，另有同场景固定回放。未验证慢层自主成功或跨场景有效。",
+      "grasp_candidates": {
+        "hammer": "锤柄可见且两侧有空隙时，考虑夹住柄部，检查下探高度。",
+        "box_wall": "空箱近侧壁可夹时，检查壁段、翻盖和整段搬运空间。",
+        "car": "考虑夹车身两侧，结合车身朝向、邻物与指尖离桌间隙选择倾角和开度。",
+        "brush": "考虑夹住外露的细柄，复核指尖对准和实际夹持开度。",
+        "shoe": "考虑从鞋口附近夹持，先辨认鞋尖与鞋跟，试抬确认随腕，再核对转向和入箱净空。"
+      },
+      "decisions": [
+        "从当前观测判断箱位是否适合双手操作、落点和搬运沿途有何障碍。根据实际占用选择清障对象或其他箱位。",
+        "如一手可持障碍物避让且另一手能搬箱，可省去临时放置。多件占用时重新评估。搬后复测箱口和翻盖。",
+        "两臂路径不冲突时可并行准备，进入共享箱口时错开。检查已有物品、松爪和撤腕空间，最后核对双臂回位。"
+      ],
+      "limits": "仅作候选。按当前图像与状态自主选择顺序、手臂和抓姿，复核逆解及扫掠。证据不足或工具不支持时说明阻塞，不能凭历史示范宣称本局成功。"
+    }
+  },
+  "instructions": "你是双臂装箱慢层。仅独立制定本局计划，不发动作。只依据本次图像和上下文。\n返回简明中文。像素以图像左上角为原点，右为正x，下为正y。先定位当前箱口四角，字段\nrim_near_left_clockwise 固定按图像近左、远左、远右、近右顺序。候选区四边形是箱底在桌面的投影。\n判断初始四物体与候选区的重叠，明确重叠列入 blockers，边界不确定列入 uncertain，不能重复。\n独立选择是否搬箱及何时搬，可另选位置。指定首个拟预演目标和手臂，contact_px 填目标物上可夹部位\n中心像素，夹壁则填近侧壁段上沿，若先观察填 [-1,-1]。说明另一臂如何配合、执行前需要什么验证、\n剩余顺序与遇阻如何处理。不预设抓取或路径成功。",
+  "schema": {
+    "type": "object",
+    "properties": {
+      "rim_near_left_clockwise": {
+        "type": "array",
+        "items": {
+          "type": "array",
+          "items": {
+            "type": "integer"
+          },
+          "minItems": 2,
+          "maxItems": 2
+        },
+        "minItems": 4,
+        "maxItems": 4
+      },
+      "blockers": {
+        "type": "array",
+        "items": {
+          "enum": [
+            "hammer",
+            "car",
+            "brush",
+            "shoe"
+          ]
+        }
+      },
+      "uncertain": {
+        "type": "array",
+        "items": {
+          "enum": [
+            "hammer",
+            "car",
+            "brush",
+            "shoe"
+          ]
+        }
+      },
+      "assessment": {
+        "type": "string"
+      },
+      "box_decision": {
+        "enum": [
+          "keep",
+          "move_now",
+          "clear_first",
+          "other_site",
+          "observe"
+        ]
+      },
+      "first_target": {
+        "enum": [
+          "hammer",
+          "car",
+          "brush",
+          "shoe",
+          "box_wall",
+          "observe"
+        ]
+      },
+      "first_arm": {
+        "enum": [
+          "left",
+          "right",
+          "none"
+        ]
+      },
+      "contact_px": {
+        "type": "array",
+        "items": {
+          "type": "integer"
+        },
+        "minItems": 2,
+        "maxItems": 2
+      },
+      "first_reason": {
+        "type": "string"
+      },
+      "other_arm": {
+        "type": "string"
+      },
+      "before_execution": {
+        "type": "string"
+      },
+      "remaining_plan": {
+        "type": "string"
+      },
+      "stop_condition": {
+        "type": "string"
+      }
+    },
+    "required": [
+      "rim_near_left_clockwise",
+      "blockers",
+      "uncertain",
+      "assessment",
+      "box_decision",
+      "first_target",
+      "first_arm",
+      "contact_px",
+      "first_reason",
+      "other_arm",
+      "before_execution",
+      "remaining_plan",
+      "stop_condition"
+    ],
+    "additionalProperties": false
+  },
+  "model": "gpt-6.2-astra",
+  "effort": "low"
+}

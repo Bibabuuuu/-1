@@ -1,0 +1,1049 @@
+{
+  "seed": 2,
+  "context": {
+    "operator": "四件装箱。先预演把空箱移至给定的公共操作区，不执行。",
+    "observation": {
+      "step": 104,
+      "layout": 0,
+      "camera_order": [
+        "cam_head"
+      ],
+      "coordinate_frame": {
+        "name": "RoboDojo world",
+        "position_unit": "m",
+        "up_xyz": [
+          0.0,
+          0.0,
+          1.0
+        ],
+        "benchmark_left_xy": [
+          1.0,
+          0.0
+        ],
+        "benchmark_left_in_head_image": "right",
+        "benchmark_left_tolerance_deg": 60.0,
+        "benchmark_box_axis_tolerance_deg": 45.0,
+        "shoe_axis": "toe_to_heel",
+        "head_pixel_origin": "top_left"
+      },
+      "pack_grippers": {
+        "threshold": 0.8,
+        "minimum_mm": 67.207,
+        "arms": {
+          "left": {
+            "width_mm": 14.1003,
+            "opening": 0.30827090230390986,
+            "holding": true,
+            "short_mm": 53.1067,
+            "open": false
+          },
+          "right": {
+            "width_mm": 88.8066,
+            "opening": 0.9999963737748288,
+            "holding": false,
+            "short_mm": 0.0,
+            "open": true
+          }
+        },
+        "ready": false
+      },
+      "initial_end_effector_poses": {},
+      "held_objects": {
+        "left": {
+          "item": "hammer",
+          "stage": "lifted",
+          "orientation": null
+        }
+      },
+      "robot_state": {
+        "left_arm_joint_state": [
+          -0.3067404329776764,
+          1.31222403049469,
+          1.1307859420776367,
+          -1.355807900428772,
+          0.00809474941343069,
+          0.23519718647003174
+        ],
+        "left_ee_joint_state": [
+          0.10539788857654288
+        ],
+        "left_ee_pose": [
+          -0.23690734803676605,
+          -0.2530350685119629,
+          1.0349509716033936,
+          0.6260983347892761,
+          -0.34193354845046997,
+          0.6048375368118286,
+          0.35391226410865784
+        ],
+        "left_gripper_width_m": [
+          0.01410025744882226
+        ],
+        "right_arm_joint_state": [
+          0.8389061689376831,
+          1.972339391708374,
+          1.9633281230926514,
+          -1.2542458772659302,
+          0.31948381662368774,
+          -0.7780655026435852
+        ],
+        "right_ee_joint_state": [
+          1.0
+        ],
+        "right_ee_pose": [
+          0.010620510205626488,
+          -0.17730626463890076,
+          1.0715245008468628,
+          0.15541285276412964,
+          -0.6883537173271179,
+          -0.1530282199382782,
+          0.6918079853057861
+        ],
+        "right_gripper_width_m": [
+          0.0888066083676815
+        ]
+      },
+      "official_task": "pack_objects_into_box_random"
+    },
+    "target_center_px": [
+      320.0,
+      243.40633997547178
+    ],
+    "target_yaw_deg": 0,
+    "packing_demonstration": {
+      "provenance": "外部协助分段规划的单场景示范，另有同场景固定回放。未验证慢层自主成功或跨场景有效。",
+      "grasp_candidates": {
+        "hammer": "锤柄可见且两侧有空隙时，考虑夹住柄部，检查下探高度。",
+        "box_wall": "空箱近侧壁可夹时，检查壁段、翻盖和整段搬运空间。",
+        "car": "考虑夹车身两侧，结合车身朝向、邻物与指尖离桌间隙选择倾角和开度。",
+        "brush": "考虑夹住外露的细柄，复核指尖对准和实际夹持开度。",
+        "shoe": "考虑从鞋口附近夹持，先辨认鞋尖与鞋跟，试抬确认随腕，再核对转向和入箱净空。"
+      },
+      "decisions": [
+        "从当前观测判断箱位是否适合双手操作、落点和搬运沿途有何障碍。根据实际占用选择清障对象或其他箱位。",
+        "如一手可持障碍物避让且另一手能搬箱，可省去临时放置。多件占用时重新评估。搬后复测箱口和翻盖。",
+        "两臂路径不冲突时可并行准备，进入共享箱口时错开。检查已有物品、松爪和撤腕空间，最后核对双臂回位。"
+      ],
+      "limits": "仅作候选。按当前图像与状态自主选择顺序、手臂和抓姿，复核逆解及扫掠。证据不足或工具不支持时说明阻塞，不能凭历史示范宣称本局成功。"
+    },
+    "official_description_and_scoring": "## Description\n\nPack the toy car, hammer, toothbrush, and shoe into the box. Keep the box upright, with its long edges running from left to right across the table. Place each object lengthwise, parallel to the box's long edges. Orient the toy car with its front pointing left and its rear pointing right, the hammer with its head on the left and its handle on the right, the toothbrush with its brush head on the left and its handle on the right, and the shoe with its toe pointing left and its heel pointing right. Plan the packing order according to the objects' sizes and the available space in the box, leaving room for the remaining objects. Every object must fit entirely inside the box and rest on the box bottom or another stable supporting surface. No object may protrude outside the box or rest unstably. Once all objects are correctly positioned, oriented, and supported, release all objects, fully open both grippers and return both arms to their initial poses.\n\n## Scoring\n\n- 0: No object is placed correctly into the box.\n- 10: Any one object is inside the box with its front side facing left, the box is aligned, and the gripper is open.\n- 25: Any two objects are placed correctly into the box.\n- 50: Any three objects are placed correctly into the box.\n- 100: All four objects are placed in the aligned box with correct facing direction, and the robot returns to origin.",
+    "images": "第一张是未操作前头图，第二张是当前头图。已提锤避让，其余物品未安排移动。核对遮挡和变化。工具回传仅当前图。"
+  },
+  "instructions": "你是双臂 X5 装箱的慢层。当前只做离线搬箱预演，不连接仿真，不能执行任何动作。\n根据原始 640×480 头图、当前状态和物品分工判断。图像左上角为原点，x 向右，y 向下。\n判断是否有足够信息，给出理由。若可行，请亲自用 preview_box_move 预演夹壁搬空箱，选手臂、当前箱沿、\n近侧长壁夹点和不漏物的桌面障碍轮廓。另一臂必须保持不动。夹点距翻盖至少 35 mm。目标箱底中心给的是桌面\n投影，目标偏角为世界长边角。可以先复测箱沿。若拒绝可据返回原因改变夹点或加一个途经箱心，\n不得靠删除物品、缩小轮廓或假装无人占用来绕过。若无法排除危险或确实看不清，报告还缺什么。\n在第一次预演通过后就停止。最多共三次工具调用，最后用中文汇报具体结果及下一步。没有预演通过不能声称可执行。",
+  "schema": {
+    "type": "object",
+    "additionalProperties": false,
+    "properties": {
+      "result": {
+        "enum": [
+          "previewed",
+          "blocked",
+          "uncertain"
+        ]
+      },
+      "reason": {
+        "type": "string"
+      },
+      "next": {
+        "type": "string"
+      }
+    },
+    "required": [
+      "result",
+      "reason",
+      "next"
+    ]
+  },
+  "model": "gpt-6.2-astra",
+  "effort": "low",
+  "responses": [
+    {
+      "elapsed_s": 13.59,
+      "model": "gpt-6.2-astra",
+      "usage": {
+        "input_tokens": 3128,
+        "input_tokens_details": {
+          "cache_write_tokens": 2851,
+          "cache_write_tokens_details": {
+            "ttl_12h_tokens": 0,
+            "ttl_30m_tokens": 2851
+          },
+          "cached_tokens": 0
+        },
+        "output_tokens": 224,
+        "output_tokens_details": {
+          "reasoning_tokens": 0
+        },
+        "total_tokens": 3352
+      },
+      "calls": [
+        "preview_box_move"
+      ]
+    },
+    {
+      "elapsed_s": 10.83,
+      "model": "gpt-6.2-astra",
+      "usage": {
+        "input_tokens": 4409,
+        "input_tokens_details": {
+          "cache_write_tokens": 1281,
+          "cache_write_tokens_details": {
+            "ttl_12h_tokens": 0,
+            "ttl_30m_tokens": 1281
+          },
+          "cached_tokens": 2851
+        },
+        "output_tokens": 224,
+        "output_tokens_details": {
+          "reasoning_tokens": 0
+        },
+        "total_tokens": 4633
+      },
+      "calls": [
+        "preview_box_move"
+      ]
+    },
+    {
+      "elapsed_s": 16.52,
+      "model": "gpt-6.2-astra",
+      "usage": {
+        "input_tokens": 6089,
+        "input_tokens_details": {
+          "cache_write_tokens": 1680,
+          "cache_write_tokens_details": {
+            "ttl_12h_tokens": 0,
+            "ttl_30m_tokens": 1680
+          },
+          "cached_tokens": 4132
+        },
+        "output_tokens": 273,
+        "output_tokens_details": {
+          "reasoning_tokens": 0
+        },
+        "total_tokens": 6362
+      },
+      "calls": []
+    }
+  ],
+  "tools": [
+    {
+      "name": "measure_box_rim",
+      "description": "只读。由当前头图的四个标注角点匹配箱沿，复测桌上箱心及偏角。",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "box_rim_px": {
+            "type": "array",
+            "items": {
+              "type": "array",
+              "items": {
+                "type": "number"
+              },
+              "minItems": 2,
+              "maxItems": 2
+            },
+            "minItems": 4,
+            "maxItems": 4
+          }
+        },
+        "required": [
+          "box_rim_px"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "preview_box_move",
+      "description": "只读预演。仅搬空箱，另一臂保持静止。检查箱体、翻盖、持物、机械臂及沿途净空。全部像素使用最新原始头图。须先确认 empty_box。",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "arm": {
+            "type": "string",
+            "enum": [
+              "left",
+              "right"
+            ]
+          },
+          "empty_box": {
+            "type": "boolean"
+          },
+          "box_rim_px": {
+            "type": "array",
+            "items": {
+              "type": "array",
+              "items": {
+                "type": "number"
+              },
+              "minItems": 2,
+              "maxItems": 2
+            },
+            "minItems": 4,
+            "maxItems": 4
+          },
+          "wall_grasp_px": {
+            "type": "array",
+            "items": {
+              "type": "number"
+            },
+            "minItems": 2,
+            "maxItems": 2,
+            "description": "近侧长壁上沿夹点，避开两侧翻盖。"
+          },
+          "target_center_px": {
+            "type": "array",
+            "items": {
+              "type": "number"
+            },
+            "minItems": 2,
+            "maxItems": 2,
+            "description": "目标箱底中心在桌面高度的像素。"
+          },
+          "target_yaw_deg": {
+            "type": "number",
+            "minimum": -30,
+            "maximum": 30,
+            "description": "箱体长边相对世界 +X 的偏角，默认 0 度。"
+          },
+          "via_center_px": {
+            "type": "array",
+            "items": {
+              "type": "number"
+            },
+            "minItems": 2,
+            "maxItems": 2,
+            "description": "可选途经箱心在桌面上的像素。"
+          },
+          "obstacles_px": {
+            "type": "object",
+            "properties": {
+              "shoe": {
+                "type": "array",
+                "items": {
+                  "type": "array",
+                  "items": {
+                    "type": "number"
+                  },
+                  "minItems": 2,
+                  "maxItems": 2
+                },
+                "minItems": 3,
+                "maxItems": 32
+              },
+              "car": {
+                "type": "array",
+                "items": {
+                  "type": "array",
+                  "items": {
+                    "type": "number"
+                  },
+                  "minItems": 2,
+                  "maxItems": 2
+                },
+                "minItems": 3,
+                "maxItems": 32
+              },
+              "hammer": {
+                "type": "array",
+                "items": {
+                  "type": "array",
+                  "items": {
+                    "type": "number"
+                  },
+                  "minItems": 2,
+                  "maxItems": 2
+                },
+                "minItems": 3,
+                "maxItems": 32
+              },
+              "electric_toothbrush": {
+                "type": "array",
+                "items": {
+                  "type": "array",
+                  "items": {
+                    "type": "number"
+                  },
+                  "minItems": 2,
+                  "maxItems": 2
+                },
+                "minItems": 3,
+                "maxItems": 32
+              }
+            },
+            "additionalProperties": false,
+            "description": "每件未在手中的物品给出完整外轮廓，已持物由快层计算。"
+          }
+        },
+        "required": [
+          "arm",
+          "empty_box",
+          "box_rim_px",
+          "wall_grasp_px",
+          "target_center_px",
+          "obstacles_px"
+        ],
+        "additionalProperties": false
+      }
+    }
+  ],
+  "reply": {
+    "result": "previewed",
+    "reason": "信息足以完成离线预演：初始图可见箱内为空，当前左臂已提起锤子；对照两图可补全受遮挡的鞋轮廓。两次预演均保留鞋、玩具车和电动牙刷的障碍轮廓，左臂持锤不动。首次预演因第 54 步关节跳变 3.138 rad 未通过。仅将右臂在近侧长壁的夹点从 (301, 220) 改为 (325, 220) 后，搬至目标箱底中心 (320, 243.41) px、世界偏角 0° 的路径通过预演。计划编号 box-0-0-5，共 200 步；箱体与所持锤子的最小净空为 57.56 mm。",
+    "next": "已在预演首次通过后停止，未执行任何动作，空箱仍在原位。若后续获准执行，应先复核箱沿、障碍物和左臂持锤姿态是否与预演一致。"
+  },
+  "stats": {
+    "model": "gpt-6.2-astra",
+    "requests": 3,
+    "input_tokens": 13626,
+    "output_tokens": 721,
+    "cached_input_tokens": 6983
+  },
+  "calls": [
+    {
+      "tool": "preview_box_move",
+      "arguments": {
+        "arm": "right",
+        "empty_box": true,
+        "box_rim_px": [
+          [
+            261,
+            155
+          ],
+          [
+            350,
+            155
+          ],
+          [
+            354,
+            220
+          ],
+          [
+            253,
+            220
+          ]
+        ],
+        "wall_grasp_px": [
+          301,
+          220
+        ],
+        "target_center_px": [
+          320,
+          243.40633997547178
+        ],
+        "target_yaw_deg": 0,
+        "obstacles_px": {
+          "shoe": [
+            [
+              468,
+              210
+            ],
+            [
+              470,
+              204
+            ],
+            [
+              479,
+              200
+            ],
+            [
+              489,
+              203
+            ],
+            [
+              503,
+              212
+            ],
+            [
+              521,
+              219
+            ],
+            [
+              526,
+              228
+            ],
+            [
+              527,
+              240
+            ],
+            [
+              531,
+              247
+            ],
+            [
+              524,
+              255
+            ],
+            [
+              517,
+              262
+            ],
+            [
+              505,
+              265
+            ],
+            [
+              496,
+              260
+            ],
+            [
+              486,
+              247
+            ],
+            [
+              477,
+              231
+            ]
+          ],
+          "car": [
+            [
+              430,
+              226
+            ],
+            [
+              464,
+              227
+            ],
+            [
+              468,
+              236
+            ],
+            [
+              470,
+              308
+            ],
+            [
+              458,
+              311
+            ],
+            [
+              431,
+              306
+            ],
+            [
+              429,
+              295
+            ]
+          ],
+          "electric_toothbrush": [
+            [
+              204,
+              193
+            ],
+            [
+              212,
+              193
+            ],
+            [
+              213,
+              202
+            ],
+            [
+              210,
+              218
+            ],
+            [
+              208,
+              255
+            ],
+            [
+              205,
+              262
+            ],
+            [
+              194,
+              261
+            ],
+            [
+              193,
+              254
+            ],
+            [
+              198,
+              230
+            ],
+            [
+              202,
+              212
+            ]
+          ]
+        }
+      },
+      "result": {
+        "step": 104,
+        "layout": 0,
+        "camera_order": [
+          "头部",
+          "左腕",
+          "右腕"
+        ],
+        "coordinate_frame": {
+          "name": "RoboDojo world",
+          "position_unit": "m",
+          "up_xyz": [
+            0.0,
+            0.0,
+            1.0
+          ],
+          "benchmark_left_xy": [
+            1.0,
+            0.0
+          ],
+          "benchmark_left_in_head_image": "right",
+          "benchmark_left_tolerance_deg": 60.0,
+          "benchmark_box_axis_tolerance_deg": 45.0,
+          "shoe_axis": "toe_to_heel",
+          "head_pixel_origin": "top_left"
+        },
+        "pack_grippers": {
+          "threshold": 0.8,
+          "minimum_mm": 67.207,
+          "arms": {
+            "left": {
+              "width_mm": 14.1003,
+              "opening": 0.30827090230390986,
+              "holding": true,
+              "short_mm": 53.1067,
+              "open": false
+            },
+            "right": {
+              "width_mm": 88.8066,
+              "opening": 0.9999963737748288,
+              "holding": false,
+              "short_mm": 0.0,
+              "open": true
+            }
+          },
+          "ready": false
+        },
+        "initial_end_effector_poses": {},
+        "held_objects": {
+          "left": {
+            "item": "hammer",
+            "stage": "lifted",
+            "orientation": null
+          }
+        },
+        "robot_state": {
+          "left_arm_joint_state": [
+            -0.3067404329776764,
+            1.31222403049469,
+            1.1307859420776367,
+            -1.355807900428772,
+            0.00809474941343069,
+            0.23519718647003174
+          ],
+          "left_ee_joint_state": [
+            0.10539788857654288
+          ],
+          "left_ee_pose": [
+            -0.23690734803676605,
+            -0.2530350685119629,
+            1.0349509716033936,
+            0.6260983347892761,
+            -0.34193354845046997,
+            0.6048375368118286,
+            0.35391226410865784
+          ],
+          "left_gripper_width_m": [
+            0.01410025744882226
+          ],
+          "right_arm_joint_state": [
+            0.8389061689376831,
+            1.972339391708374,
+            1.9633281230926514,
+            -1.2542458772659302,
+            0.31948381662368774,
+            -0.7780655026435852
+          ],
+          "right_ee_joint_state": [
+            1.0
+          ],
+          "right_ee_pose": [
+            0.010620510205626488,
+            -0.17730626463890076,
+            1.0715245008468628,
+            0.15541285276412964,
+            -0.6883537173271179,
+            -0.1530282199382782,
+            0.6918079853057861
+          ],
+          "right_gripper_width_m": [
+            0.0888066083676815
+          ]
+        },
+        "official_task": "pack_objects_into_box_random",
+        "ok": false,
+        "reason": "搬箱路径第 54 步关节跳变 3.138 rad",
+        "replan": true
+      }
+    },
+    {
+      "tool": "preview_box_move",
+      "arguments": {
+        "arm": "right",
+        "empty_box": true,
+        "box_rim_px": [
+          [
+            261,
+            155
+          ],
+          [
+            350,
+            155
+          ],
+          [
+            354,
+            220
+          ],
+          [
+            253,
+            220
+          ]
+        ],
+        "wall_grasp_px": [
+          325,
+          220
+        ],
+        "target_center_px": [
+          320,
+          243.40633997547178
+        ],
+        "target_yaw_deg": 0,
+        "obstacles_px": {
+          "shoe": [
+            [
+              468,
+              210
+            ],
+            [
+              470,
+              204
+            ],
+            [
+              479,
+              200
+            ],
+            [
+              489,
+              203
+            ],
+            [
+              503,
+              212
+            ],
+            [
+              521,
+              219
+            ],
+            [
+              526,
+              228
+            ],
+            [
+              527,
+              240
+            ],
+            [
+              531,
+              247
+            ],
+            [
+              524,
+              255
+            ],
+            [
+              517,
+              262
+            ],
+            [
+              505,
+              265
+            ],
+            [
+              496,
+              260
+            ],
+            [
+              486,
+              247
+            ],
+            [
+              477,
+              231
+            ]
+          ],
+          "car": [
+            [
+              430,
+              226
+            ],
+            [
+              464,
+              227
+            ],
+            [
+              468,
+              236
+            ],
+            [
+              470,
+              308
+            ],
+            [
+              458,
+              311
+            ],
+            [
+              431,
+              306
+            ],
+            [
+              429,
+              295
+            ]
+          ],
+          "electric_toothbrush": [
+            [
+              204,
+              193
+            ],
+            [
+              212,
+              193
+            ],
+            [
+              213,
+              202
+            ],
+            [
+              210,
+              218
+            ],
+            [
+              208,
+              255
+            ],
+            [
+              205,
+              262
+            ],
+            [
+              194,
+              261
+            ],
+            [
+              193,
+              254
+            ],
+            [
+              198,
+              230
+            ],
+            [
+              202,
+              212
+            ]
+          ]
+        }
+      },
+      "result": {
+        "step": 104,
+        "layout": 0,
+        "camera_order": [
+          "头部",
+          "左腕",
+          "右腕"
+        ],
+        "coordinate_frame": {
+          "name": "RoboDojo world",
+          "position_unit": "m",
+          "up_xyz": [
+            0.0,
+            0.0,
+            1.0
+          ],
+          "benchmark_left_xy": [
+            1.0,
+            0.0
+          ],
+          "benchmark_left_in_head_image": "right",
+          "benchmark_left_tolerance_deg": 60.0,
+          "benchmark_box_axis_tolerance_deg": 45.0,
+          "shoe_axis": "toe_to_heel",
+          "head_pixel_origin": "top_left"
+        },
+        "pack_grippers": {
+          "threshold": 0.8,
+          "minimum_mm": 67.207,
+          "arms": {
+            "left": {
+              "width_mm": 14.1003,
+              "opening": 0.30827090230390986,
+              "holding": true,
+              "short_mm": 53.1067,
+              "open": false
+            },
+            "right": {
+              "width_mm": 88.8066,
+              "opening": 0.9999963737748288,
+              "holding": false,
+              "short_mm": 0.0,
+              "open": true
+            }
+          },
+          "ready": false
+        },
+        "initial_end_effector_poses": {},
+        "held_objects": {
+          "left": {
+            "item": "hammer",
+            "stage": "lifted",
+            "orientation": null
+          }
+        },
+        "robot_state": {
+          "left_arm_joint_state": [
+            -0.3067404329776764,
+            1.31222403049469,
+            1.1307859420776367,
+            -1.355807900428772,
+            0.00809474941343069,
+            0.23519718647003174
+          ],
+          "left_ee_joint_state": [
+            0.10539788857654288
+          ],
+          "left_ee_pose": [
+            -0.23690734803676605,
+            -0.2530350685119629,
+            1.0349509716033936,
+            0.6260983347892761,
+            -0.34193354845046997,
+            0.6048375368118286,
+            0.35391226410865784
+          ],
+          "left_gripper_width_m": [
+            0.01410025744882226
+          ],
+          "right_arm_joint_state": [
+            0.8389061689376831,
+            1.972339391708374,
+            1.9633281230926514,
+            -1.2542458772659302,
+            0.31948381662368774,
+            -0.7780655026435852
+          ],
+          "right_ee_joint_state": [
+            1.0
+          ],
+          "right_ee_pose": [
+            0.010620510205626488,
+            -0.17730626463890076,
+            1.0715245008468628,
+            0.15541285276412964,
+            -0.6883537173271179,
+            -0.1530282199382782,
+            0.6918079853057861
+          ],
+          "right_gripper_width_m": [
+            0.0888066083676815
+          ]
+        },
+        "official_task": "pack_objects_into_box_random",
+        "box_move": {
+          "arm": "right",
+          "stage": "previewed",
+          "locked": false,
+          "last_measurement": null
+        },
+        "ok": true,
+        "plan_id": "box-0-0-5",
+        "path_id": 1,
+        "stage": "previewed",
+        "steps": {
+          "approach": 71,
+          "close": 12,
+          "lift": 22,
+          "carry": 18,
+          "lower": 19,
+          "open": 12,
+          "withdraw": 34,
+          "spread": 12
+        },
+        "total_steps": 200,
+        "stationary_arm": "left",
+        "source": {
+          "center_xy_m": [
+            -0.0315,
+            -0.02385
+          ],
+          "yaw_deg": -0.12,
+          "box_rim_px": [
+            [
+              252.11,
+              219.01
+            ],
+            [
+              353.9,
+              219.2
+            ],
+            [
+              349.47,
+              154.4
+            ],
+            [
+              261.47,
+              154.26
+            ]
+          ],
+          "edge_count": 3,
+          "mean_error_px": 0.3,
+          "center_delta_mm": 2.08
+        },
+        "target": {
+          "center_xy_m": [
+            0.0,
+            -0.105
+          ],
+          "yaw_deg": 0.0,
+          "box_rim_px": [
+            [
+              264.94,
+              258.21
+            ],
+            [
+              375.06,
+              258.21
+            ],
+            [
+              367.08,
+              183.24
+            ],
+            [
+              272.92,
+              183.24
+            ]
+          ]
+        },
+        "box_gaps_mm": {
+          "table_edge": 410.91,
+          "shoe": 160.56,
+          "car": 71.91,
+          "electric_toothbrush": 68.67,
+          "held_hammer": 57.56
+        },
+        "arm_gaps_mm": {
+          "table": 55.83,
+          "wall": 8.02,
+          "stationary": 41.74,
+          "arms": 100.39,
+          "shoe": 151.86,
+          "car": 98.69,
+          "electric_toothbrush": 154.82,
+          "held_hammer": 110.56
+        }
+      }
+    }
+  ],
+  "steps_executed": 0
+}

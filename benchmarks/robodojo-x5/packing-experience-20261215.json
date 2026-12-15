@@ -1,0 +1,2406 @@
+{
+  "format": 1,
+  "robot": "arx_x5",
+  "records": [
+    {
+      "format": 1,
+      "robot": "arx_x5",
+      "label": "自主装箱 live09",
+      "seed": 2,
+      "layout": 0,
+      "origin": "planner",
+      "evidence": {
+        "identity": "578bda179d424e696591e59acdc86cec0f97efb4cd234055abf15dae28787d24",
+        "audit_sha256": "9f0ba5d69f2b886bab6e3e79e70c184a766a3041cacb248be535d921ae739045",
+        "artifact": "live09/verified-run.json",
+        "source_snapshot": "6a7a0db1d7b116904eafb765a484e8ee29b1f6f8236ef8972760cbc72fd512f2",
+        "steps": 1201,
+        "official_score": 1.0,
+        "subtask_reached": true,
+        "packing_sources_before": 21,
+        "cited_previews": [
+          {
+            "call": 1,
+            "ids": [
+              "e32300ea3fb8-1",
+              "7c4f33fb8b6e-6"
+            ],
+            "status": "executed"
+          },
+          {
+            "call": 3,
+            "ids": [
+              "7c4f33fb8b6e-6"
+            ],
+            "status": "executed"
+          },
+          {
+            "call": 5,
+            "ids": [
+              "870d72599db4-4",
+              "e32300ea3fb8-2"
+            ],
+            "status": "executed"
+          },
+          {
+            "call": 9,
+            "ids": [
+              "7c4f33fb8b6e-8"
+            ],
+            "status": "rejected"
+          },
+          {
+            "call": 10,
+            "ids": [
+              "7c4f33fb8b6e-8"
+            ],
+            "status": "executed"
+          },
+          {
+            "call": 12,
+            "ids": [
+              "870d72599db4-5",
+              "870d72599db4-6"
+            ],
+            "status": "rejected"
+          },
+          {
+            "call": 17,
+            "ids": [
+              "870d72599db4-5",
+              "870d72599db4-6"
+            ],
+            "status": "rejected"
+          },
+          {
+            "call": 18,
+            "ids": [
+              "870d72599db4-5",
+              "870d72599db4-6"
+            ],
+            "status": "rejected"
+          },
+          {
+            "call": 19,
+            "ids": [
+              "870d72599db4-5",
+              "870d72599db4-6"
+            ],
+            "status": "executed"
+          },
+          {
+            "call": 21,
+            "ids": [
+              "870d72599db4-7",
+              "870d72599db4-8"
+            ],
+            "status": "preview"
+          },
+          {
+            "call": 23,
+            "ids": [
+              "870d72599db4-7",
+              "870d72599db4-8"
+            ],
+            "status": "rejected"
+          },
+          {
+            "call": 24,
+            "ids": [
+              "870d72599db4-7",
+              "870d72599db4-8"
+            ],
+            "status": "rejected"
+          },
+          {
+            "call": 25,
+            "ids": [
+              "870d72599db4-7",
+              "870d72599db4-8"
+            ],
+            "status": "executed"
+          },
+          {
+            "call": 27,
+            "ids": [
+              "59ca827ae2c2-6"
+            ],
+            "status": "rejected"
+          },
+          {
+            "call": 30,
+            "ids": [
+              "59ca827ae2c2-6"
+            ],
+            "status": "rejected"
+          },
+          {
+            "call": 31,
+            "ids": [
+              "59ca827ae2c2-6"
+            ],
+            "status": "rejected"
+          },
+          {
+            "call": 32,
+            "ids": [
+              "59ca827ae2c2-6"
+            ],
+            "status": "rejected"
+          },
+          {
+            "call": 33,
+            "ids": [
+              "59ca827ae2c2-6"
+            ],
+            "status": "executed"
+          }
+        ]
+      },
+      "facts": [
+        {
+          "kind": "executed",
+          "item": "hammer",
+          "purpose": "pick",
+          "topic": "handle",
+          "text": "锤子沿前端向后 61% 处，进近倾角 10°。试抬 149.4 mm 后通过核对。本段及后续有效夹持回读 14.39–14.39 mm。需复核局部形状和腕图。",
+          "tags": [],
+          "evidence": {
+            "event": {
+              "kind": "lifted",
+              "step": 123,
+              "arm": "left",
+              "item": "hammer",
+              "dz_mm": 149.40029382705688
+            },
+            "grip": {
+              "first": 76,
+              "last": 501,
+              "samples": 426,
+              "width_mm": [
+                14.389,
+                14.3909
+              ],
+              "p90_px_max": 0.908
+            },
+            "fraction": 0.61,
+            "tilt_deg": 10
+          }
+        },
+        {
+          "kind": "executed",
+          "item": "box",
+          "purpose": "box",
+          "topic": "wall_grip",
+          "text": "另一手持物，右手在近侧长壁从图左到右约 63.8% 处夹壁，搬箱并撤腕后复测通过。夹点与目标和姿态有关。",
+          "tags": [
+            "held"
+          ],
+          "evidence": {
+            "fraction": 0.638,
+            "side": "right"
+          }
+        },
+        {
+          "kind": "executed",
+          "item": "hammer",
+          "purpose": "packing",
+          "topic": "release",
+          "text": "锤子按箱口相对偏移 [-8, 36] mm 预演，俯仰 -14°，侧倾 0°，回读确认张爪。本局四件全部得分。核对当前箱内可用空间。 预演松爪 30 mm，回读 30.0 mm。预计支撑高 3 mm，预留 30 mm。",
+          "tags": [
+            "held"
+          ],
+          "evidence": {
+            "step": 515,
+            "width_mm": 29.999887246608733,
+            "offset_mm": [
+              -8,
+              36
+            ],
+            "pitch_deg": -14,
+            "lean_deg": 0,
+            "placement_view": {
+              "open_mm": 30.0,
+              "estimated_support_mm": 3.0,
+              "clearance_mm": 30
+            }
+          }
+        },
+        {
+          "kind": "executed",
+          "item": "car",
+          "purpose": "pick",
+          "topic": "handle",
+          "text": "小车沿前端向后 43% 处，进近倾角 25°。试抬 149.1 mm 后通过核对。本段及后续有效夹持回读 66.05–66.11 mm。需复核局部形状和腕图。",
+          "tags": [],
+          "evidence": {
+            "event": {
+              "kind": "lifted",
+              "step": 558,
+              "arm": "right",
+              "item": "car",
+              "dz_mm": 149.11293983459473
+            },
+            "grip": {
+              "first": 511,
+              "last": 696,
+              "samples": 186,
+              "width_mm": [
+                66.0474,
+                66.1109
+              ],
+              "p90_px_max": 4.123
+            },
+            "fraction": 0.43,
+            "tilt_deg": 25
+          }
+        },
+        {
+          "kind": "executed",
+          "item": "car",
+          "purpose": "packing",
+          "topic": "release",
+          "text": "小车按箱口相对偏移 [0, -36] mm 预演，俯仰 24°，侧倾 0°，回读确认张爪。本局四件全部得分。核对当前箱内可用空间。 预演松爪 79 mm，回读 79.0 mm。预计支撑高 36 mm，预留 22 mm。",
+          "tags": [
+            "held"
+          ],
+          "evidence": {
+            "step": 710,
+            "width_mm": 78.9995767660141,
+            "offset_mm": [
+              0,
+              -36
+            ],
+            "pitch_deg": 24,
+            "lean_deg": 0,
+            "placement_view": {
+              "open_mm": 79.0,
+              "estimated_support_mm": 36.0,
+              "clearance_mm": 22
+            }
+          }
+        },
+        {
+          "kind": "executed",
+          "item": "electric_toothbrush",
+          "purpose": "pick",
+          "topic": "handle",
+          "text": "电动牙刷沿前端向后 61% 处，进近倾角 0°。试抬 149.3 mm 后通过核对。本段及后续有效夹持回读 20.59–20.60 mm。需复核局部形状和腕图。",
+          "tags": [],
+          "evidence": {
+            "event": {
+              "kind": "lifted",
+              "step": 719,
+              "arm": "left",
+              "item": "electric_toothbrush",
+              "dz_mm": 149.34027194976807
+            },
+            "grip": {
+              "first": 672,
+              "last": 911,
+              "samples": 240,
+              "width_mm": [
+                20.5927,
+                20.5968
+              ],
+              "p90_px_max": 3.121
+            },
+            "fraction": 0.61,
+            "tilt_deg": 0
+          }
+        },
+        {
+          "kind": "executed",
+          "item": "electric_toothbrush",
+          "purpose": "packing",
+          "topic": "release",
+          "text": "电动牙刷按箱口相对偏移 [1, 57] mm 预演，俯仰 -3°，侧倾 12°，回读确认张爪。本局四件全部得分。核对当前箱内可用空间。 预演松爪 34 mm，回读 34.0 mm。预计支撑高 36 mm，预留 48 mm。",
+          "tags": [
+            "held"
+          ],
+          "evidence": {
+            "step": 925,
+            "width_mm": 33.99983574819565,
+            "offset_mm": [
+              1,
+              57
+            ],
+            "pitch_deg": -3,
+            "lean_deg": 12,
+            "placement_view": {
+              "open_mm": 34.0,
+              "estimated_support_mm": 36.0,
+              "clearance_mm": 48
+            }
+          }
+        },
+        {
+          "kind": "executed",
+          "item": "shoe",
+          "purpose": "pick",
+          "topic": "handle",
+          "text": "鞋子沿前端向后 54% 处，进近倾角 30°。试抬 149.1 mm 后通过核对。本段及后续有效夹持回读 47.48–47.50 mm。需复核局部形状和腕图。",
+          "tags": [],
+          "evidence": {
+            "event": {
+              "kind": "lifted",
+              "step": 964,
+              "arm": "right",
+              "item": "shoe",
+              "dz_mm": 149.1106152534485
+            },
+            "grip": {
+              "first": 917,
+              "last": 1099,
+              "samples": 183,
+              "width_mm": [
+                47.4785,
+                47.4977
+              ],
+              "p90_px_max": 2.029
+            },
+            "fraction": 0.54,
+            "tilt_deg": 30
+          }
+        },
+        {
+          "kind": "executed",
+          "item": "shoe",
+          "purpose": "packing",
+          "topic": "release",
+          "text": "鞋子按箱口相对偏移 [0, 15] mm 预演，俯仰 0°，侧倾 0°，回读确认张爪。本局四件全部得分。核对当前箱内可用空间。 预演松爪 76 mm，回读 76.0 mm。预计支撑高 80 mm，预留 9 mm。",
+          "tags": [
+            "held"
+          ],
+          "evidence": {
+            "step": 1113,
+            "width_mm": 75.99948872995377,
+            "offset_mm": [
+              0,
+              15
+            ],
+            "pitch_deg": 0,
+            "lean_deg": 0,
+            "placement_view": {
+              "open_mm": 76.0,
+              "estimated_support_mm": 80.0,
+              "clearance_mm": 9
+            }
+          }
+        },
+        {
+          "kind": "executed",
+          "item": "all",
+          "purpose": "packing",
+          "topic": "whole_task",
+          "text": "一次自主四件装箱获得官方满分，执行 1201 步。其中 3 段曾把一臂放物与另一臂取物交错执行。按当前摆放重新选择手臂、次序和落点。",
+          "tags": [],
+          "evidence": {
+            "paired_segments": [
+              {
+                "first": 457,
+                "last": 558
+              },
+              {
+                "first": 592,
+                "last": 719
+              },
+              {
+                "first": 839,
+                "last": 964
+              }
+            ],
+            "official_success": true
+          }
+        }
+      ],
+      "skills": [],
+      "review": null
+    },
+    {
+      "format": 1,
+      "robot": "arx_x5",
+      "label": "自主仿真 native0",
+      "seed": 0,
+      "layout": 0,
+      "origin": "planner",
+      "evidence": {
+        "identity": "7d4bf298364d0a404a890ebb87f318577a497cc9666ee6a474b3462f5e8f3658",
+        "audit_sha256": "b254cc738c3fd0f23ea966b05f97e7c779829242a9b689f37e7e0c79b1411d55",
+        "source_snapshot": "470cdfc5d22a79a13e2a7381c3d9888cfe3eb63a15d59ea5770cb6f517b08147",
+        "artifact": "native0/verified-run.json",
+        "cited_previews": [
+          {
+            "call": 1,
+            "ids": [
+              "d1c610fa0396-2",
+              "59ca827ae2c2-3",
+              "59ca827ae2c2-1"
+            ],
+            "status": "rejected"
+          },
+          {
+            "call": 2,
+            "ids": [
+              "59ca827ae2c2-3",
+              "59ca827ae2c2-1"
+            ],
+            "status": "rejected"
+          },
+          {
+            "call": 3,
+            "ids": [
+              "59ca827ae2c2-3",
+              "59ca827ae2c2-1",
+              "7c4f33fb8b6e-2"
+            ],
+            "status": "preview"
+          },
+          {
+            "call": 4,
+            "ids": [
+              "59ca827ae2c2-3",
+              "7c4f33fb8b6e-2"
+            ],
+            "status": "preview"
+          },
+          {
+            "call": 5,
+            "ids": [
+              "59ca827ae2c2-3",
+              "7c4f33fb8b6e-2"
+            ],
+            "status": "preview"
+          },
+          {
+            "call": 6,
+            "ids": [
+              "59ca827ae2c2-3",
+              "7c4f33fb8b6e-2"
+            ],
+            "status": "executed"
+          },
+          {
+            "call": 10,
+            "ids": [
+              "59ca827ae2c2-1"
+            ],
+            "status": "executed"
+          }
+        ],
+        "steps": 271,
+        "subtask_reached": true,
+        "official_score": 0.0,
+        "unconfirmed": [
+          "hammer"
+        ]
+      },
+      "facts": [
+        {
+          "kind": "rejected",
+          "item": "box",
+          "purpose": "box",
+          "topic": "ik",
+          "text": "搬箱预演被拒。逆解未通过，考虑改变手臂、夹点或姿态，未下发动作。",
+          "tags": [
+            "free"
+          ],
+          "evidence": {
+            "call": 1
+          }
+        },
+        {
+          "kind": "rejected",
+          "item": "box",
+          "purpose": "box",
+          "topic": "occupied",
+          "text": "搬箱预演被拒。落箱区占用或余量不足，可重新选落点或处理占位，未下发动作。",
+          "tags": [
+            "free",
+            "occupied"
+          ],
+          "evidence": {
+            "call": 2
+          }
+        },
+        {
+          "kind": "executed",
+          "item": "box",
+          "purpose": "box",
+          "topic": "wall_grip",
+          "text": "两手起初空闲，左手在近侧长壁从图左到右约 43.5% 处夹壁，搬箱并撤腕后复测通过。夹点与目标和姿态有关。",
+          "tags": [
+            "free"
+          ],
+          "evidence": {
+            "fraction": 0.435,
+            "side": "left"
+          }
+        },
+        {
+          "kind": "executed",
+          "item": "box",
+          "purpose": "packing",
+          "topic": "reposition",
+          "text": "曾在首选落点受阻时换落点，双手空闲即可直接搬空箱。先核对全程占用。",
+          "tags": [
+            "occupied"
+          ],
+          "evidence": {}
+        }
+      ],
+      "skills": [],
+      "review": {
+        "evidence_refs": [
+          2,
+          6,
+          7,
+          9,
+          11,
+          12
+        ],
+        "source": "planner",
+        "hypothesis": "将落箱点向远离鞋子的方向微调，并用左手夹持近侧长壁中部，可以避免额外清障，同时保留双臂后续装箱空间。",
+        "next_test": "后续装箱前应重新检查右侧翻盖与锤柄之间的净空，本阶段不再执行动作。",
+        "verification": "原共用区中心的落箱预演因鞋子间隙不足被拒；调整目标至（5，-86）mm后，预演显示鞋子间隙为11.46 mm。实际搬箱、松爪和撤腕均成功，撤腕后箱口四边复测平均误差为0.15 px，箱底中心与目标相差1.10 mm，最终观察确认状态正常。"
+      }
+    },
+    {
+      "format": 1,
+      "robot": "arx_x5",
+      "label": "自主装箱 live07",
+      "seed": 2,
+      "layout": 0,
+      "origin": "planner",
+      "evidence": {
+        "identity": "870d72599db4c8b9483ecab4374d0a4c4841e80df6dca2dc1ec1dc4e12736250",
+        "audit_sha256": "64561890b7a39eb45261e96ca532b4a0b4887151e229a1d15d7d77f64d0c4ea7",
+        "artifact": "live07/verified-run.json",
+        "source_snapshot": "f1ee21a55d867855f47b79318497d9a5760e8929f6d7d341f7018eff4ea1146d",
+        "steps": 822,
+        "official_score": 0.0,
+        "subtask_reached": false,
+        "packing_sources_before": 19,
+        "cited_previews": [
+          {
+            "call": 1,
+            "ids": [
+              "9f9802dc199b-2",
+              "9f9802dc199b-4",
+              "7c4f33fb8b6e-6"
+            ],
+            "status": "rejected"
+          },
+          {
+            "call": 3,
+            "ids": [
+              "7d4bf298364d-3"
+            ],
+            "status": "rejected"
+          },
+          {
+            "call": 4,
+            "ids": [
+              "7d4bf298364d-3"
+            ],
+            "status": "preview"
+          },
+          {
+            "call": 5,
+            "ids": [
+              "9f9802dc199b-2",
+              "7c4f33fb8b6e-6"
+            ],
+            "status": "executed"
+          },
+          {
+            "call": 9,
+            "ids": [
+              "9f9802dc199b-4"
+            ],
+            "status": "executed"
+          },
+          {
+            "call": 13,
+            "ids": [
+              "7c4f33fb8b6e-8"
+            ],
+            "status": "preview"
+          },
+          {
+            "call": 14,
+            "ids": [
+              "7c4f33fb8b6e-8"
+            ],
+            "status": "executed"
+          },
+          {
+            "call": 16,
+            "ids": [
+              "9f63fff604ae-6",
+              "9f9802dc199b-6",
+              "59ca827ae2c2-4"
+            ],
+            "status": "rejected"
+          },
+          {
+            "call": 17,
+            "ids": [
+              "9f63fff604ae-6",
+              "9f9802dc199b-6"
+            ],
+            "status": "rejected"
+          },
+          {
+            "call": 18,
+            "ids": [
+              "9f63fff604ae-6",
+              "9f9802dc199b-6"
+            ],
+            "status": "rejected"
+          },
+          {
+            "call": 19,
+            "ids": [
+              "9f63fff604ae-6",
+              "9f9802dc199b-6",
+              "9958e0a341c0-1"
+            ],
+            "status": "executed"
+          },
+          {
+            "call": 21,
+            "ids": [
+              "9f9802dc199b-7",
+              "59ca827ae2c2-5"
+            ],
+            "status": "rejected"
+          },
+          {
+            "call": 22,
+            "ids": [
+              "9f9802dc199b-7"
+            ],
+            "status": "preview"
+          },
+          {
+            "call": 23,
+            "ids": [
+              "9f9802dc199b-7"
+            ],
+            "status": "rejected"
+          },
+          {
+            "call": 24,
+            "ids": [
+              "9f9802dc199b-7"
+            ],
+            "status": "preview"
+          },
+          {
+            "call": 25,
+            "ids": [
+              "9f9802dc199b-7"
+            ],
+            "status": "rejected"
+          },
+          {
+            "call": 26,
+            "ids": [
+              "9f9802dc199b-7"
+            ],
+            "status": "rejected"
+          },
+          {
+            "call": 27,
+            "ids": [
+              "9f9802dc199b-7"
+            ],
+            "status": "executed"
+          },
+          {
+            "call": 29,
+            "ids": [
+              "59ca827ae2c2-6"
+            ],
+            "status": "rejected"
+          }
+        ]
+      },
+      "facts": [
+        {
+          "kind": "rejected",
+          "item": "box",
+          "purpose": "box",
+          "topic": "occupied",
+          "text": "搬箱预演被拒。落箱区占用或余量不足，可重新选落点或处理占位，未下发动作。",
+          "tags": [
+            "free",
+            "occupied"
+          ],
+          "evidence": {
+            "call": 2
+          }
+        },
+        {
+          "kind": "rejected",
+          "item": "box",
+          "purpose": "box",
+          "topic": "occupied",
+          "text": "搬箱预演被拒。落箱区占用或余量不足，可重新选落点或处理占位，未下发动作。",
+          "tags": [
+            "free",
+            "occupied"
+          ],
+          "evidence": {
+            "call": 3
+          }
+        },
+        {
+          "kind": "executed",
+          "item": "hammer",
+          "purpose": "pick",
+          "topic": "handle",
+          "text": "锤子沿前端向后 61% 处，进近倾角 10°。试抬 149.4 mm 后通过核对。本段及后续有效夹持回读 14.39–14.39 mm。需复核局部形状和腕图。",
+          "tags": [],
+          "evidence": {
+            "event": {
+              "kind": "lifted",
+              "step": 123,
+              "arm": "left",
+              "item": "hammer",
+              "dz_mm": 149.40029382705688
+            },
+            "grip": {
+              "first": 76,
+              "last": 494,
+              "samples": 419,
+              "width_mm": [
+                14.3871,
+                14.3912
+              ],
+              "p90_px_max": 1.032
+            },
+            "fraction": 0.61,
+            "tilt_deg": 10
+          }
+        },
+        {
+          "kind": "executed",
+          "item": "box",
+          "purpose": "box",
+          "topic": "wall_grip",
+          "text": "另一手持物，右手在近侧长壁从图左到右约 63.8% 处夹壁，搬箱并撤腕后复测通过。夹点与目标和姿态有关。",
+          "tags": [
+            "held"
+          ],
+          "evidence": {
+            "fraction": 0.638,
+            "side": "right"
+          }
+        },
+        {
+          "kind": "executed",
+          "item": "hammer",
+          "purpose": "packing",
+          "topic": "release",
+          "text": "锤子按箱口相对偏移 [-8, 36] mm 预演，俯仰 -14°，侧倾 0°，回读确认张爪。仅确认张爪，不单独推断落位或得分。核对当前箱内可用空间。",
+          "tags": [
+            "held"
+          ],
+          "evidence": {
+            "step": 508,
+            "width_mm": 28.999894533276557,
+            "offset_mm": [
+              -8,
+              36
+            ],
+            "pitch_deg": -14,
+            "lean_deg": 0
+          }
+        },
+        {
+          "kind": "executed",
+          "item": "car",
+          "purpose": "pick",
+          "topic": "handle",
+          "text": "小车沿前端向后 43% 处，进近倾角 25°。试抬 149.1 mm 后通过核对。本段及后续有效夹持回读 66.05–66.11 mm。需复核局部形状和腕图。",
+          "tags": [],
+          "evidence": {
+            "event": {
+              "kind": "lifted",
+              "step": 527,
+              "arm": "right",
+              "item": "car",
+              "dz_mm": 149.11305904388428
+            },
+            "grip": {
+              "first": 480,
+              "last": 689,
+              "samples": 210,
+              "width_mm": [
+                66.0468,
+                66.1109
+              ],
+              "p90_px_max": 4.0
+            },
+            "fraction": 0.43,
+            "tilt_deg": 25
+          }
+        },
+        {
+          "kind": "executed",
+          "item": "car",
+          "purpose": "packing",
+          "topic": "release",
+          "text": "小车按箱口相对偏移 [0, -36] mm 预演，俯仰 24°，侧倾 0°，回读确认张爪。仅确认张爪，不单独推断落位或得分。核对当前箱内可用空间。",
+          "tags": [
+            "held"
+          ],
+          "evidence": {
+            "step": 703,
+            "width_mm": 77.99958591532707,
+            "offset_mm": [
+              0,
+              -36
+            ],
+            "pitch_deg": 24,
+            "lean_deg": 0
+          }
+        },
+        {
+          "kind": "executed",
+          "item": "electric_toothbrush",
+          "purpose": "pick",
+          "topic": "handle",
+          "text": "电动牙刷沿前端向后 61% 处，进近倾角 0°。试抬 149.3 mm 后通过核对。本段及后续有效夹持回读 20.59–20.59 mm。需复核局部形状和腕图。",
+          "tags": [],
+          "evidence": {
+            "event": {
+              "kind": "lifted",
+              "step": 711,
+              "arm": "left",
+              "item": "electric_toothbrush",
+              "dz_mm": 149.34027194976807
+            },
+            "grip": {
+              "first": 664,
+              "last": 822,
+              "samples": 159,
+              "width_mm": [
+                20.5921,
+                20.5941
+              ],
+              "p90_px_max": 2.295
+            },
+            "fraction": 0.61,
+            "tilt_deg": 0
+          }
+        }
+      ],
+      "skills": [],
+      "review": null
+    },
+    {
+      "format": 1,
+      "robot": "arx_x5",
+      "label": "自主装箱 live02",
+      "seed": 2,
+      "layout": 0,
+      "origin": "planner",
+      "evidence": {
+        "identity": "9a8fa0dbf13f3cd6ecf984b8cfd30b328fbb0810cde47d3a6cfad075a771bbe0",
+        "audit_sha256": "e96b76dc6ed388d5e2af277185ed682138ffb762d8a8f4921881b61beabae99c",
+        "artifact": "live02/verified-run.json",
+        "source_snapshot": "6cedbd9ebec4155394ebeace09759bd1025f26e9b991a900db065420bace4ba1",
+        "steps": 280,
+        "official_score": 0.0,
+        "subtask_reached": false,
+        "packing_sources_before": 14,
+        "cited_previews": [
+          {
+            "call": 1,
+            "ids": [
+              "7d4bf298364d-3"
+            ],
+            "status": "rejected"
+          },
+          {
+            "call": 2,
+            "ids": [
+              "7d4bf298364d-3"
+            ],
+            "status": "preview"
+          },
+          {
+            "call": 3,
+            "ids": [
+              "2cf767bedc33-1",
+              "59ca827ae2c2-2"
+            ],
+            "status": "rejected"
+          },
+          {
+            "call": 4,
+            "ids": [
+              "2cf767bedc33-1",
+              "59ca827ae2c2-2"
+            ],
+            "status": "preview"
+          },
+          {
+            "call": 5,
+            "ids": [
+              "2cf767bedc33-1",
+              "59ca827ae2c2-2"
+            ],
+            "status": "preview"
+          },
+          {
+            "call": 6,
+            "ids": [
+              "2cf767bedc33-1",
+              "59ca827ae2c2-2"
+            ],
+            "status": "executed"
+          },
+          {
+            "call": 8,
+            "ids": [
+              "7c4f33fb8b6e-6"
+            ],
+            "status": "executed"
+          },
+          {
+            "call": 10,
+            "ids": [
+              "59ca827ae2c2-3",
+              "7c4f33fb8b6e-6"
+            ],
+            "status": "preview"
+          }
+        ]
+      },
+      "facts": [
+        {
+          "kind": "rejected",
+          "item": "box",
+          "purpose": "box",
+          "topic": "occupied",
+          "text": "搬箱预演被拒。落箱区占用或余量不足，可重新选落点或处理占位，未下发动作。",
+          "tags": [
+            "free",
+            "occupied"
+          ],
+          "evidence": {
+            "call": 1
+          }
+        },
+        {
+          "kind": "rejected",
+          "item": "hammer",
+          "purpose": "pick",
+          "topic": "clearance",
+          "text": "抓取预演被拒。估计间隙不足，需改点或换路径，未下发动作。",
+          "tags": [
+            "free"
+          ],
+          "evidence": {
+            "call": 3
+          }
+        },
+        {
+          "kind": "executed",
+          "item": "hammer",
+          "purpose": "pick",
+          "topic": "handle",
+          "text": "锤子沿前端向后 61% 处，进近倾角 12°。试抬 144.4 mm 后通过核对。本段及后续有效夹持回读 14.39–14.39 mm。需复核局部形状和腕图。",
+          "tags": [],
+          "evidence": {
+            "event": {
+              "kind": "lifted",
+              "step": 121,
+              "arm": "left",
+              "item": "hammer",
+              "dz_mm": 144.403338432312
+            },
+            "grip": {
+              "first": 75,
+              "last": 280,
+              "samples": 206,
+              "width_mm": [
+                14.3903,
+                14.3916
+              ],
+              "p90_px_max": 0.802
+            },
+            "fraction": 0.61,
+            "tilt_deg": 12
+          }
+        },
+        {
+          "kind": "halted",
+          "item": "box",
+          "purpose": "box",
+          "topic": "wall_grip",
+          "text": "另一手持物，右手在近侧长壁从图左到右约 69.9% 处夹壁，执行中止。夹点与目标和姿态有关。箱口复测角点偏移超出预留，禁止直接沿用该路径。不能单凭本次测量归因于夹点。",
+          "tags": [
+            "held"
+          ],
+          "evidence": {
+            "fraction": 0.699,
+            "side": "right",
+            "step": 280,
+            "operation": "box_lift"
+          }
+        }
+      ],
+      "skills": [],
+      "review": null
+    },
+    {
+      "format": 1,
+      "robot": "arx_x5",
+      "label": "自主装箱 live04",
+      "seed": 2,
+      "layout": 0,
+      "origin": "planner",
+      "evidence": {
+        "identity": "9f63fff604ae4a375395ecb1121904099ac26d433a553412dbb6d41503bcf25a",
+        "audit_sha256": "34419bfddd853597722444e4a23d2ee1b6d2e80b22ed006abce440c892dcabc2",
+        "artifact": "live04/verified-run.json",
+        "source_snapshot": "e26c37e9a9106d5f546074949f7c52ef59cb28824dd31f811e97f80fe51d1558",
+        "steps": 527,
+        "official_score": 0.0,
+        "subtask_reached": false,
+        "packing_sources_before": 16,
+        "cited_previews": [
+          {
+            "call": 1,
+            "ids": [
+              "7d4bf298364d-3"
+            ],
+            "status": "rejected"
+          },
+          {
+            "call": 2,
+            "ids": [
+              "ec689cd0fdae-4",
+              "7c4f33fb8b6e-6"
+            ],
+            "status": "executed"
+          },
+          {
+            "call": 8,
+            "ids": [
+              "59ca827ae2c2-3"
+            ],
+            "status": "preview"
+          },
+          {
+            "call": 10,
+            "ids": [
+              "59ca827ae2c2-3"
+            ],
+            "status": "executed"
+          },
+          {
+            "call": 14,
+            "ids": [
+              "7c4f33fb8b6e-8"
+            ],
+            "status": "executed"
+          },
+          {
+            "call": 16,
+            "ids": [
+              "59ca827ae2c2-4"
+            ],
+            "status": "rejected"
+          },
+          {
+            "call": 17,
+            "ids": [
+              "59ca827ae2c2-4"
+            ],
+            "status": "rejected"
+          },
+          {
+            "call": 18,
+            "ids": [
+              "59ca827ae2c2-4"
+            ],
+            "status": "rejected"
+          },
+          {
+            "call": 19,
+            "ids": [
+              "59ca827ae2c2-4"
+            ],
+            "status": "rejected"
+          },
+          {
+            "call": 20,
+            "ids": [
+              "59ca827ae2c2-4"
+            ],
+            "status": "preview"
+          }
+        ]
+      },
+      "facts": [
+        {
+          "kind": "rejected",
+          "item": "box",
+          "purpose": "box",
+          "topic": "occupied",
+          "text": "搬箱预演被拒。落箱区占用或余量不足，可重新选落点或处理占位，未下发动作。",
+          "tags": [
+            "free",
+            "occupied"
+          ],
+          "evidence": {
+            "call": 1
+          }
+        },
+        {
+          "kind": "executed",
+          "item": "hammer",
+          "purpose": "pick",
+          "topic": "handle",
+          "text": "锤子沿前端向后 61% 处，进近倾角 12°。试抬 149.4 mm 后通过核对。本段及后续有效夹持回读 14.39–14.39 mm。需复核局部形状和腕图。",
+          "tags": [],
+          "evidence": {
+            "event": {
+              "kind": "lifted",
+              "step": 122,
+              "arm": "left",
+              "item": "hammer",
+              "dz_mm": 149.39641952514648
+            },
+            "grip": {
+              "first": 75,
+              "last": 494,
+              "samples": 420,
+              "width_mm": [
+                14.3883,
+                14.3921
+              ],
+              "p90_px_max": 1.074
+            },
+            "fraction": 0.61,
+            "tilt_deg": 12
+          }
+        },
+        {
+          "kind": "rejected",
+          "item": "box",
+          "purpose": "box",
+          "topic": "visibility",
+          "text": "搬箱预演被拒。物品位移或遮挡无法排除，需恢复视野再测，未下发动作。",
+          "tags": [
+            "free"
+          ],
+          "evidence": {
+            "call": 4
+          }
+        },
+        {
+          "kind": "rejected",
+          "item": "box",
+          "purpose": "box",
+          "topic": "ik",
+          "text": "搬箱预演被拒。逆解未通过，考虑改变手臂、夹点或姿态，未下发动作。",
+          "tags": [
+            "free"
+          ],
+          "evidence": {
+            "call": 9
+          }
+        },
+        {
+          "kind": "executed",
+          "item": "box",
+          "purpose": "box",
+          "topic": "wall_grip",
+          "text": "另一手持物，右手在近侧长壁从图左到右约 72.8% 处夹壁，搬箱并撤腕后复测通过。夹点与目标和姿态有关。",
+          "tags": [
+            "held"
+          ],
+          "evidence": {
+            "fraction": 0.728,
+            "side": "right"
+          }
+        },
+        {
+          "kind": "executed",
+          "item": "hammer",
+          "purpose": "packing",
+          "topic": "release",
+          "text": "锤子按箱口相对偏移 [-8, 36] mm 预演，俯仰 -14°，侧倾 0°，回读确认张爪。仅确认张爪，不单独推断落位或得分。核对当前箱内可用空间。",
+          "tags": [
+            "held"
+          ],
+          "evidence": {
+            "step": 508,
+            "width_mm": 31.999890368402006,
+            "offset_mm": [
+              -8,
+              36
+            ],
+            "pitch_deg": -14,
+            "lean_deg": 0
+          }
+        }
+      ],
+      "skills": [],
+      "review": null
+    },
+    {
+      "format": 1,
+      "robot": "arx_x5",
+      "label": "自主装箱 live06",
+      "seed": 2,
+      "layout": 0,
+      "origin": "planner",
+      "evidence": {
+        "identity": "9f9802dc199b3ee9cca44fc1530c3766c9ee62fcf779e983c3f34e2983e6d035",
+        "audit_sha256": "f25cfadf4c06db6c3e5b45bfe31d479d0a8bc4d431735736543f2740015c0d4d",
+        "artifact": "live06/verified-run.json",
+        "source_snapshot": "9b299ce2f32395b247bbcc31894c4f52a2da69581bed0bfc19117c3577bd5ea6",
+        "steps": 828,
+        "official_score": 0.0,
+        "subtask_reached": false,
+        "packing_sources_before": 18,
+        "cited_previews": [
+          {
+            "call": 1,
+            "ids": [
+              "b57fc78bb84f-1",
+              "59ca827ae2c2-4"
+            ],
+            "status": "preview"
+          },
+          {
+            "call": 2,
+            "ids": [
+              "7d4bf298364d-3",
+              "59ca827ae2c2-1"
+            ],
+            "status": "rejected"
+          },
+          {
+            "call": 4,
+            "ids": [
+              "b57fc78bb84f-1",
+              "59ca827ae2c2-2",
+              "7c4f33fb8b6e-6"
+            ],
+            "status": "preview"
+          },
+          {
+            "call": 5,
+            "ids": [
+              "b57fc78bb84f-1",
+              "59ca827ae2c2-2",
+              "7c4f33fb8b6e-6"
+            ],
+            "status": "executed"
+          },
+          {
+            "call": 9,
+            "ids": [
+              "9f63fff604ae-5",
+              "b57fc78bb84f-2"
+            ],
+            "status": "preview"
+          },
+          {
+            "call": 11,
+            "ids": [
+              "9f63fff604ae-5",
+              "b57fc78bb84f-2"
+            ],
+            "status": "executed"
+          },
+          {
+            "call": 15,
+            "ids": [
+              "7c4f33fb8b6e-8"
+            ],
+            "status": "executed"
+          },
+          {
+            "call": 17,
+            "ids": [
+              "9f63fff604ae-6",
+              "59ca827ae2c2-4"
+            ],
+            "status": "rejected"
+          },
+          {
+            "call": 18,
+            "ids": [
+              "9f63fff604ae-6",
+              "59ca827ae2c2-4"
+            ],
+            "status": "rejected"
+          },
+          {
+            "call": 19,
+            "ids": [
+              "9f63fff604ae-6",
+              "59ca827ae2c2-4"
+            ],
+            "status": "rejected"
+          },
+          {
+            "call": 20,
+            "ids": [
+              "9f63fff604ae-6",
+              "59ca827ae2c2-4"
+            ],
+            "status": "rejected"
+          },
+          {
+            "call": 21,
+            "ids": [
+              "9f63fff604ae-6",
+              "59ca827ae2c2-4",
+              "9958e0a341c0-1"
+            ],
+            "status": "rejected"
+          },
+          {
+            "call": 22,
+            "ids": [
+              "9f63fff604ae-6",
+              "59ca827ae2c2-4",
+              "9958e0a341c0-1"
+            ],
+            "status": "executed"
+          },
+          {
+            "call": 24,
+            "ids": [
+              "59ca827ae2c2-5"
+            ],
+            "status": "rejected"
+          },
+          {
+            "call": 25,
+            "ids": [
+              "59ca827ae2c2-5"
+            ],
+            "status": "executed"
+          }
+        ]
+      },
+      "facts": [
+        {
+          "kind": "rejected",
+          "item": "box",
+          "purpose": "box",
+          "topic": "occupied",
+          "text": "搬箱预演被拒。落箱区占用或余量不足，可重新选落点或处理占位，未下发动作。",
+          "tags": [
+            "free",
+            "occupied"
+          ],
+          "evidence": {
+            "call": 2
+          }
+        },
+        {
+          "kind": "executed",
+          "item": "hammer",
+          "purpose": "pick",
+          "topic": "handle",
+          "text": "锤子沿前端向后 61% 处，进近倾角 10°。试抬 149.4 mm 后通过核对。本段及后续有效夹持回读 14.39–14.39 mm。需复核局部形状和腕图。",
+          "tags": [],
+          "evidence": {
+            "event": {
+              "kind": "lifted",
+              "step": 123,
+              "arm": "left",
+              "item": "hammer",
+              "dz_mm": 149.40029382705688
+            },
+            "grip": {
+              "first": 76,
+              "last": 496,
+              "samples": 421,
+              "width_mm": [
+                14.3879,
+                14.3911
+              ],
+              "p90_px_max": 0.841
+            },
+            "fraction": 0.61,
+            "tilt_deg": 10
+          }
+        },
+        {
+          "kind": "rejected",
+          "item": "box",
+          "purpose": "box",
+          "topic": "ik",
+          "text": "搬箱预演被拒。逆解未通过，考虑改变手臂、夹点或姿态，未下发动作。",
+          "tags": [
+            "free"
+          ],
+          "evidence": {
+            "call": 10
+          }
+        },
+        {
+          "kind": "executed",
+          "item": "box",
+          "purpose": "box",
+          "topic": "wall_grip",
+          "text": "另一手持物，右手在近侧长壁从图左到右约 63.8% 处夹壁，搬箱并撤腕后复测通过。夹点与目标和姿态有关。",
+          "tags": [
+            "held"
+          ],
+          "evidence": {
+            "fraction": 0.638,
+            "side": "right"
+          }
+        },
+        {
+          "kind": "executed",
+          "item": "hammer",
+          "purpose": "packing",
+          "topic": "release",
+          "text": "锤子按箱口相对偏移 [-8, 35] mm 预演，俯仰 -14°，侧倾 0°，回读确认张爪。仅确认张爪，不单独推断落位或得分。核对当前箱内可用空间。",
+          "tags": [
+            "held"
+          ],
+          "evidence": {
+            "step": 510,
+            "width_mm": 29.99990494173765,
+            "offset_mm": [
+              -8,
+              35
+            ],
+            "pitch_deg": -14,
+            "lean_deg": 0
+          }
+        },
+        {
+          "kind": "executed",
+          "item": "car",
+          "purpose": "pick",
+          "topic": "handle",
+          "text": "小车沿前端向后 43% 处，进近倾角 25°。试抬 149.1 mm 后通过核对。本段及后续有效夹持回读 66.01–66.11 mm。需复核局部形状和腕图。",
+          "tags": [],
+          "evidence": {
+            "event": {
+              "kind": "lifted",
+              "step": 530,
+              "arm": "right",
+              "item": "car",
+              "dz_mm": 149.11293983459473
+            },
+            "grip": {
+              "first": 483,
+              "last": 827,
+              "samples": 345,
+              "width_mm": [
+                66.0096,
+                66.1101
+              ],
+              "p90_px_max": 4.0
+            },
+            "fraction": 0.43,
+            "tilt_deg": 25
+          }
+        },
+        {
+          "kind": "executed",
+          "item": "electric_toothbrush",
+          "purpose": "pick",
+          "topic": "handle",
+          "text": "电动牙刷沿前端向后 61% 处，进近倾角 0°。试抬 149.3 mm 后通过核对。本段及后续有效夹持回读 20.59–20.59 mm。需复核局部形状和腕图。",
+          "tags": [],
+          "evidence": {
+            "event": {
+              "kind": "lifted",
+              "step": 714,
+              "arm": "left",
+              "item": "electric_toothbrush",
+              "dz_mm": 149.34039115905762
+            },
+            "grip": {
+              "first": 667,
+              "last": 828,
+              "samples": 162,
+              "width_mm": [
+                20.5924,
+                20.5947
+              ],
+              "p90_px_max": 2.295
+            },
+            "fraction": 0.61,
+            "tilt_deg": 0
+          }
+        },
+        {
+          "kind": "halted",
+          "item": "car",
+          "purpose": "packing",
+          "topic": "interrupted",
+          "text": "小车本段执行中止，未获得完整接触交接证据。保留预演与实际执行差异，不能据此断言失败原因。",
+          "tags": [],
+          "evidence": {
+            "step": 828,
+            "call": 35
+          }
+        },
+        {
+          "kind": "executed",
+          "item": "all",
+          "purpose": "packing",
+          "topic": "two_loads",
+          "text": "两手各完成试抬后，有 114 步同时核对两侧夹持回读。需要分别检查两件物品、双臂和箱盖的间隙。",
+          "tags": [],
+          "evidence": {}
+        }
+      ],
+      "skills": [],
+      "review": null
+    },
+    {
+      "format": 1,
+      "robot": "arx_x5",
+      "label": "自主装箱 live05",
+      "seed": 2,
+      "layout": 0,
+      "origin": "planner",
+      "evidence": {
+        "identity": "b57fc78bb84fbd941d68cb9bd206f8057d1178e1462c88790644fda24b0736cd",
+        "audit_sha256": "ad90f61cb8d513ff531a7778136621617d352fdb63202817271653838590a797",
+        "artifact": "live05/verified-run.json",
+        "source_snapshot": "26d6d46566c99252b074c10506b9c7f680bb25ec3a8a77477c646132df7574f2",
+        "steps": 271,
+        "official_score": 0.0,
+        "subtask_reached": false,
+        "packing_sources_before": 17,
+        "cited_previews": [
+          {
+            "call": 1,
+            "ids": [
+              "9f63fff604ae-2",
+              "7c4f33fb8b6e-6"
+            ],
+            "status": "executed"
+          },
+          {
+            "call": 7,
+            "ids": [
+              "9f63fff604ae-5"
+            ],
+            "status": "preview"
+          }
+        ]
+      },
+      "facts": [
+        {
+          "kind": "executed",
+          "item": "hammer",
+          "purpose": "pick",
+          "topic": "handle",
+          "text": "锤子沿前端向后 61% 处，进近倾角 12°。试抬 149.4 mm 后通过核对。本段及后续有效夹持回读 14.39–14.39 mm。需复核局部形状和腕图。",
+          "tags": [],
+          "evidence": {
+            "event": {
+              "kind": "lifted",
+              "step": 122,
+              "arm": "left",
+              "item": "hammer",
+              "dz_mm": 149.39641952514648
+            },
+            "grip": {
+              "first": 75,
+              "last": 271,
+              "samples": 197,
+              "width_mm": [
+                14.3907,
+                14.3921
+              ],
+              "p90_px_max": 0.874
+            },
+            "fraction": 0.61,
+            "tilt_deg": 12
+          }
+        },
+        {
+          "kind": "halted",
+          "item": "box",
+          "purpose": "box",
+          "topic": "wall_grip",
+          "text": "另一手持物，右手在近侧长壁从图左到右约 72.9% 处夹壁，执行中止。夹点与目标和姿态有关。箱口复测角点偏移超出预留，禁止直接沿用该路径。不能单凭本次测量归因于夹点。",
+          "tags": [
+            "held"
+          ],
+          "evidence": {
+            "fraction": 0.729,
+            "side": "right",
+            "step": 271,
+            "operation": "box_lift"
+          }
+        }
+      ],
+      "skills": [],
+      "review": null
+    },
+    {
+      "format": 1,
+      "robot": "arx_x5",
+      "label": "自主装箱 live08",
+      "seed": 2,
+      "layout": 0,
+      "origin": "planner",
+      "evidence": {
+        "identity": "e32300ea3fb84c8ba0ad78cab57bbd4708ad94f42467d6a74993764cc6029184",
+        "audit_sha256": "35bf332dea7b474771bdd3cb8436635ca08e6c774cf6afadfebaadcd55b44556",
+        "artifact": "live08/verified-run.json",
+        "source_snapshot": "8e344c05e872a9d3a2c0162524acbe0cc86579d745bfe472dd542fc4c01d91f6",
+        "steps": 289,
+        "official_score": 0.0,
+        "subtask_reached": false,
+        "packing_sources_before": 20,
+        "cited_previews": [
+          {
+            "call": 1,
+            "ids": [
+              "870d72599db4-3",
+              "7c4f33fb8b6e-6"
+            ],
+            "status": "executed"
+          },
+          {
+            "call": 5,
+            "ids": [
+              "870d72599db4-4"
+            ],
+            "status": "preview"
+          }
+        ]
+      },
+      "facts": [
+        {
+          "kind": "executed",
+          "item": "hammer",
+          "purpose": "pick",
+          "topic": "handle",
+          "text": "锤子沿前端向后 61% 处，进近倾角 10°。试抬 149.4 mm 后通过核对。本段及后续有效夹持回读 14.39–14.39 mm。需复核局部形状和腕图。",
+          "tags": [],
+          "evidence": {
+            "event": {
+              "kind": "lifted",
+              "step": 123,
+              "arm": "left",
+              "item": "hammer",
+              "dz_mm": 149.40029382705688
+            },
+            "grip": {
+              "first": 76,
+              "last": 289,
+              "samples": 214,
+              "width_mm": [
+                14.3892,
+                14.3903
+              ],
+              "p90_px_max": 0.599
+            },
+            "fraction": 0.61,
+            "tilt_deg": 10
+          }
+        },
+        {
+          "kind": "halted",
+          "item": "box",
+          "purpose": "box",
+          "topic": "wall_grip",
+          "text": "另一手持物，右手在近侧长壁从图左到右约 63.8% 处夹壁，执行中止。夹点与目标和姿态有关。",
+          "tags": [
+            "held"
+          ],
+          "evidence": {
+            "fraction": 0.638,
+            "side": "right",
+            "step": 289,
+            "operation": "box_lift"
+          }
+        }
+      ],
+      "skills": [],
+      "review": null
+    },
+    {
+      "format": 1,
+      "robot": "arx_x5",
+      "label": "自主装箱 live03",
+      "seed": 2,
+      "layout": 0,
+      "origin": "planner",
+      "evidence": {
+        "identity": "ec689cd0fdae14c1b3dcdbfb01d39dfff3217d942c4b1b75235e3df7e68461b4",
+        "audit_sha256": "250f090b0a076e35ebccfbf95c8c3dad6eb302da59f401ef4fa7f7840b046c38",
+        "artifact": "live03/verified-run.json",
+        "source_snapshot": "69664504286f5806fb6907337f802eb2bed7800a1f360960ff4be67e41d30f07",
+        "steps": 261,
+        "official_score": 0.0,
+        "subtask_reached": false,
+        "packing_sources_before": 15,
+        "cited_previews": [
+          {
+            "call": 1,
+            "ids": [
+              "7c4f33fb8b6e-2",
+              "59ca827ae2c2-3"
+            ],
+            "status": "rejected"
+          },
+          {
+            "call": 2,
+            "ids": [
+              "9a8fa0dbf13f-3",
+              "59ca827ae2c2-4"
+            ],
+            "status": "preview"
+          },
+          {
+            "call": 4,
+            "ids": [
+              "7d4bf298364d-3"
+            ],
+            "status": "rejected"
+          },
+          {
+            "call": 6,
+            "ids": [
+              "59ca827ae2c2-3"
+            ],
+            "status": "preview"
+          },
+          {
+            "call": 8,
+            "ids": [
+              "9a8fa0dbf13f-3",
+              "7c4f33fb8b6e-6"
+            ],
+            "status": "executed"
+          },
+          {
+            "call": 10,
+            "ids": [
+              "59ca827ae2c2-4"
+            ],
+            "status": "rejected"
+          },
+          {
+            "call": 11,
+            "ids": [
+              "7c4f33fb8b6e-6"
+            ],
+            "status": "executed"
+          },
+          {
+            "call": 13,
+            "ids": [
+              "7c4f33fb8b6e-6",
+              "9a8fa0dbf13f-4"
+            ],
+            "status": "preview"
+          }
+        ]
+      },
+      "facts": [
+        {
+          "kind": "rejected",
+          "item": "box",
+          "purpose": "box",
+          "topic": "occupied",
+          "text": "搬箱预演被拒。落箱区占用或余量不足，可重新选落点或处理占位，未下发动作。",
+          "tags": [
+            "free",
+            "occupied"
+          ],
+          "evidence": {
+            "call": 1
+          }
+        },
+        {
+          "kind": "rejected",
+          "item": "box",
+          "purpose": "box",
+          "topic": "ik",
+          "text": "搬箱预演被拒。逆解未通过，考虑改变手臂、夹点或姿态，未下发动作。",
+          "tags": [
+            "free"
+          ],
+          "evidence": {
+            "call": 3
+          }
+        },
+        {
+          "kind": "rejected",
+          "item": "box",
+          "purpose": "box",
+          "topic": "occupied",
+          "text": "搬箱预演被拒。落箱区占用或余量不足，可重新选落点或处理占位，未下发动作。",
+          "tags": [
+            "free",
+            "occupied"
+          ],
+          "evidence": {
+            "call": 4
+          }
+        },
+        {
+          "kind": "executed",
+          "item": "hammer",
+          "purpose": "pick",
+          "topic": "handle",
+          "text": "锤子沿前端向后 61% 处，进近倾角 12°。试抬 149.4 mm 后通过核对。本段及后续有效夹持回读 14.39–14.39 mm。需复核局部形状和腕图。",
+          "tags": [],
+          "evidence": {
+            "event": {
+              "kind": "lifted",
+              "step": 122,
+              "arm": "left",
+              "item": "hammer",
+              "dz_mm": 149.39641952514648
+            },
+            "grip": {
+              "first": 75,
+              "last": 261,
+              "samples": 187,
+              "width_mm": [
+                14.3903,
+                14.3916
+              ],
+              "p90_px_max": 0.943
+            },
+            "fraction": 0.61,
+            "tilt_deg": 12
+          }
+        },
+        {
+          "kind": "halted",
+          "item": "box",
+          "purpose": "box",
+          "topic": "wall_grip",
+          "text": "另一手持物，右手在近侧长壁从图左到右约 66.9% 处夹壁，执行中止。夹点与目标和姿态有关。",
+          "tags": [
+            "held"
+          ],
+          "evidence": {
+            "fraction": 0.669,
+            "side": "right",
+            "step": 261,
+            "operation": "box_lift"
+          }
+        }
+      ],
+      "skills": [],
+      "review": null
+    }
+  ],
+  "supplemental_facts": {
+    "870d72599db4c8b9483ecab4374d0a4c4841e80df6dca2dc1ec1dc4e12736250": [
+      {
+        "kind": "rejected",
+        "item": "box",
+        "purpose": "box",
+        "topic": "occupied",
+        "text": "搬箱预演被拒。落箱区占用或余量不足，可重新选落点或处理占位，未下发动作。",
+        "tags": [
+          "free",
+          "occupied"
+        ],
+        "evidence": {
+          "call": 2
+        }
+      },
+      {
+        "kind": "rejected",
+        "item": "box",
+        "purpose": "box",
+        "topic": "occupied",
+        "text": "搬箱预演被拒。落箱区占用或余量不足，可重新选落点或处理占位，未下发动作。",
+        "tags": [
+          "free",
+          "occupied"
+        ],
+        "evidence": {
+          "call": 3
+        }
+      },
+      {
+        "kind": "executed",
+        "item": "hammer",
+        "purpose": "pick",
+        "topic": "handle",
+        "text": "锤子沿前端向后 61% 处，进近倾角 10°。试抬 149.4 mm 后通过核对。本段及后续有效夹持回读 14.39–14.39 mm。需复核局部形状和腕图。",
+        "tags": [],
+        "evidence": {
+          "event": {
+            "kind": "lifted",
+            "step": 123,
+            "arm": "left",
+            "item": "hammer",
+            "dz_mm": 149.40029382705688
+          },
+          "grip": {
+            "first": 76,
+            "last": 494,
+            "samples": 419,
+            "width_mm": [
+              14.3871,
+              14.3912
+            ],
+            "p90_px_max": 1.032
+          },
+          "fraction": 0.61,
+          "tilt_deg": 10
+        }
+      },
+      {
+        "kind": "executed",
+        "item": "box",
+        "purpose": "box",
+        "topic": "wall_grip",
+        "text": "另一手持物，右手在近侧长壁从图左到右约 63.8% 处夹壁，搬箱并撤腕后复测通过。夹点与目标和姿态有关。",
+        "tags": [
+          "held"
+        ],
+        "evidence": {
+          "fraction": 0.638,
+          "side": "right"
+        }
+      },
+      {
+        "kind": "executed",
+        "item": "hammer",
+        "purpose": "packing",
+        "topic": "release",
+        "text": "锤子按箱口相对偏移 [-8, 36] mm 预演，俯仰 -14°，侧倾 0°，回读确认张爪。仅确认张爪，不单独推断落位或得分。核对当前箱内可用空间。 预演松爪 29 mm，回读 29.0 mm。预计支撑高 3 mm，预留 37 mm。",
+        "tags": [
+          "held"
+        ],
+        "evidence": {
+          "step": 508,
+          "width_mm": 28.999894533276557,
+          "offset_mm": [
+            -8,
+            36
+          ],
+          "pitch_deg": -14,
+          "lean_deg": 0,
+          "placement_view": {
+            "open_mm": 29.0,
+            "estimated_support_mm": 3.0,
+            "clearance_mm": 37
+          }
+        }
+      },
+      {
+        "kind": "executed",
+        "item": "car",
+        "purpose": "pick",
+        "topic": "handle",
+        "text": "小车沿前端向后 43% 处，进近倾角 25°。试抬 149.1 mm 后通过核对。本段及后续有效夹持回读 66.05–66.11 mm。需复核局部形状和腕图。",
+        "tags": [],
+        "evidence": {
+          "event": {
+            "kind": "lifted",
+            "step": 527,
+            "arm": "right",
+            "item": "car",
+            "dz_mm": 149.11305904388428
+          },
+          "grip": {
+            "first": 480,
+            "last": 689,
+            "samples": 210,
+            "width_mm": [
+              66.0468,
+              66.1109
+            ],
+            "p90_px_max": 4.0
+          },
+          "fraction": 0.43,
+          "tilt_deg": 25
+        }
+      },
+      {
+        "kind": "executed",
+        "item": "car",
+        "purpose": "packing",
+        "topic": "release",
+        "text": "小车按箱口相对偏移 [0, -36] mm 预演，俯仰 24°，侧倾 0°，回读确认张爪。仅确认张爪，不单独推断落位或得分。核对当前箱内可用空间。 预演松爪 78 mm，回读 78.0 mm。预计支撑高 36 mm，预留 23 mm。",
+        "tags": [
+          "held"
+        ],
+        "evidence": {
+          "step": 703,
+          "width_mm": 77.99958591532707,
+          "offset_mm": [
+            0,
+            -36
+          ],
+          "pitch_deg": 24,
+          "lean_deg": 0,
+          "placement_view": {
+            "open_mm": 78.0,
+            "estimated_support_mm": 36.0,
+            "clearance_mm": 23
+          }
+        }
+      },
+      {
+        "kind": "executed",
+        "item": "electric_toothbrush",
+        "purpose": "pick",
+        "topic": "handle",
+        "text": "电动牙刷沿前端向后 61% 处，进近倾角 0°。试抬 149.3 mm 后通过核对。本段及后续有效夹持回读 20.59–20.59 mm。需复核局部形状和腕图。",
+        "tags": [],
+        "evidence": {
+          "event": {
+            "kind": "lifted",
+            "step": 711,
+            "arm": "left",
+            "item": "electric_toothbrush",
+            "dz_mm": 149.34027194976807
+          },
+          "grip": {
+            "first": 664,
+            "last": 822,
+            "samples": 159,
+            "width_mm": [
+              20.5921,
+              20.5941
+            ],
+            "p90_px_max": 2.295
+          },
+          "fraction": 0.61,
+          "tilt_deg": 0
+        }
+      }
+    ],
+    "9f63fff604ae4a375395ecb1121904099ac26d433a553412dbb6d41503bcf25a": [
+      {
+        "kind": "rejected",
+        "item": "box",
+        "purpose": "box",
+        "topic": "occupied",
+        "text": "搬箱预演被拒。落箱区占用或余量不足，可重新选落点或处理占位，未下发动作。",
+        "tags": [
+          "free",
+          "occupied"
+        ],
+        "evidence": {
+          "call": 1
+        }
+      },
+      {
+        "kind": "executed",
+        "item": "hammer",
+        "purpose": "pick",
+        "topic": "handle",
+        "text": "锤子沿前端向后 61% 处，进近倾角 12°。试抬 149.4 mm 后通过核对。本段及后续有效夹持回读 14.39–14.39 mm。需复核局部形状和腕图。",
+        "tags": [],
+        "evidence": {
+          "event": {
+            "kind": "lifted",
+            "step": 122,
+            "arm": "left",
+            "item": "hammer",
+            "dz_mm": 149.39641952514648
+          },
+          "grip": {
+            "first": 75,
+            "last": 494,
+            "samples": 420,
+            "width_mm": [
+              14.3883,
+              14.3921
+            ],
+            "p90_px_max": 1.074
+          },
+          "fraction": 0.61,
+          "tilt_deg": 12
+        }
+      },
+      {
+        "kind": "rejected",
+        "item": "box",
+        "purpose": "box",
+        "topic": "visibility",
+        "text": "搬箱预演被拒。物品位移或遮挡无法排除，需恢复视野再测，未下发动作。",
+        "tags": [
+          "free"
+        ],
+        "evidence": {
+          "call": 4
+        }
+      },
+      {
+        "kind": "rejected",
+        "item": "box",
+        "purpose": "box",
+        "topic": "ik",
+        "text": "搬箱预演被拒。逆解未通过，考虑改变手臂、夹点或姿态，未下发动作。",
+        "tags": [
+          "free"
+        ],
+        "evidence": {
+          "call": 9
+        }
+      },
+      {
+        "kind": "executed",
+        "item": "box",
+        "purpose": "box",
+        "topic": "wall_grip",
+        "text": "另一手持物，右手在近侧长壁从图左到右约 72.8% 处夹壁，搬箱并撤腕后复测通过。夹点与目标和姿态有关。",
+        "tags": [
+          "held"
+        ],
+        "evidence": {
+          "fraction": 0.728,
+          "side": "right"
+        }
+      },
+      {
+        "kind": "executed",
+        "item": "hammer",
+        "purpose": "packing",
+        "topic": "release",
+        "text": "锤子按箱口相对偏移 [-8, 36] mm 预演，俯仰 -14°，侧倾 0°，回读确认张爪。仅确认张爪，不单独推断落位或得分。核对当前箱内可用空间。 预演松爪 32 mm，回读 32.0 mm。预计支撑高 3 mm，预留 45 mm。",
+        "tags": [
+          "held"
+        ],
+        "evidence": {
+          "step": 508,
+          "width_mm": 31.999890368402006,
+          "offset_mm": [
+            -8,
+            36
+          ],
+          "pitch_deg": -14,
+          "lean_deg": 0,
+          "placement_view": {
+            "open_mm": 32.0,
+            "estimated_support_mm": 3.0,
+            "clearance_mm": 45
+          }
+        }
+      },
+      {
+        "kind": "halted",
+        "item": "car",
+        "purpose": "pick",
+        "topic": "handle",
+        "text": "小车从前往后 42% 处，进近倾角 12°，确认闭合后未完成试抬核验。中止时腕图纹理跟踪未通过。不能据此断定滑移或单一原因。",
+        "tags": [],
+        "evidence": {
+          "fraction": 0.42,
+          "tilt_deg": 12,
+          "step": 527,
+          "verified_grip": {
+            "first": 482,
+            "last": 526,
+            "samples": 45,
+            "width_mm": [
+              66.08,
+              66.1684
+            ],
+            "p90_px_max": 3.363
+          }
+        }
+      }
+    ],
+    "9f9802dc199b3ee9cca44fc1530c3766c9ee62fcf779e983c3f34e2983e6d035": [
+      {
+        "kind": "rejected",
+        "item": "box",
+        "purpose": "box",
+        "topic": "occupied",
+        "text": "搬箱预演被拒。落箱区占用或余量不足，可重新选落点或处理占位，未下发动作。",
+        "tags": [
+          "free",
+          "occupied"
+        ],
+        "evidence": {
+          "call": 2
+        }
+      },
+      {
+        "kind": "executed",
+        "item": "hammer",
+        "purpose": "pick",
+        "topic": "handle",
+        "text": "锤子沿前端向后 61% 处，进近倾角 10°。试抬 149.4 mm 后通过核对。本段及后续有效夹持回读 14.39–14.39 mm。需复核局部形状和腕图。",
+        "tags": [],
+        "evidence": {
+          "event": {
+            "kind": "lifted",
+            "step": 123,
+            "arm": "left",
+            "item": "hammer",
+            "dz_mm": 149.40029382705688
+          },
+          "grip": {
+            "first": 76,
+            "last": 496,
+            "samples": 421,
+            "width_mm": [
+              14.3879,
+              14.3911
+            ],
+            "p90_px_max": 0.841
+          },
+          "fraction": 0.61,
+          "tilt_deg": 10
+        }
+      },
+      {
+        "kind": "rejected",
+        "item": "box",
+        "purpose": "box",
+        "topic": "ik",
+        "text": "搬箱预演被拒。逆解未通过，考虑改变手臂、夹点或姿态，未下发动作。",
+        "tags": [
+          "free"
+        ],
+        "evidence": {
+          "call": 10
+        }
+      },
+      {
+        "kind": "executed",
+        "item": "box",
+        "purpose": "box",
+        "topic": "wall_grip",
+        "text": "另一手持物，右手在近侧长壁从图左到右约 63.8% 处夹壁，搬箱并撤腕后复测通过。夹点与目标和姿态有关。",
+        "tags": [
+          "held"
+        ],
+        "evidence": {
+          "fraction": 0.638,
+          "side": "right"
+        }
+      },
+      {
+        "kind": "executed",
+        "item": "hammer",
+        "purpose": "packing",
+        "topic": "release",
+        "text": "锤子按箱口相对偏移 [-8, 35] mm 预演，俯仰 -14°，侧倾 0°，回读确认张爪。仅确认张爪，不单独推断落位或得分。核对当前箱内可用空间。 预演松爪 30 mm，回读 30.0 mm。预计支撑高 3 mm，预留 32 mm。",
+        "tags": [
+          "held"
+        ],
+        "evidence": {
+          "step": 510,
+          "width_mm": 29.99990494173765,
+          "offset_mm": [
+            -8,
+            35
+          ],
+          "pitch_deg": -14,
+          "lean_deg": 0,
+          "placement_view": {
+            "open_mm": 30.0,
+            "estimated_support_mm": 3.0,
+            "clearance_mm": 32
+          }
+        }
+      },
+      {
+        "kind": "executed",
+        "item": "car",
+        "purpose": "pick",
+        "topic": "handle",
+        "text": "小车沿前端向后 43% 处，进近倾角 25°。试抬 149.1 mm 后通过核对。本段及后续有效夹持回读 66.01–66.11 mm。需复核局部形状和腕图。",
+        "tags": [],
+        "evidence": {
+          "event": {
+            "kind": "lifted",
+            "step": 530,
+            "arm": "right",
+            "item": "car",
+            "dz_mm": 149.11293983459473
+          },
+          "grip": {
+            "first": 483,
+            "last": 827,
+            "samples": 345,
+            "width_mm": [
+              66.0096,
+              66.1101
+            ],
+            "p90_px_max": 4.0
+          },
+          "fraction": 0.43,
+          "tilt_deg": 25
+        }
+      },
+      {
+        "kind": "executed",
+        "item": "electric_toothbrush",
+        "purpose": "pick",
+        "topic": "handle",
+        "text": "电动牙刷沿前端向后 61% 处，进近倾角 0°。试抬 149.3 mm 后通过核对。本段及后续有效夹持回读 20.59–20.59 mm。需复核局部形状和腕图。",
+        "tags": [],
+        "evidence": {
+          "event": {
+            "kind": "lifted",
+            "step": 714,
+            "arm": "left",
+            "item": "electric_toothbrush",
+            "dz_mm": 149.34039115905762
+          },
+          "grip": {
+            "first": 667,
+            "last": 828,
+            "samples": 162,
+            "width_mm": [
+              20.5924,
+              20.5947
+            ],
+            "p90_px_max": 2.295
+          },
+          "fraction": 0.61,
+          "tilt_deg": 0
+        }
+      },
+      {
+        "kind": "halted",
+        "item": "car",
+        "purpose": "packing",
+        "topic": "interrupted",
+        "text": "小车本段执行中止，未获得完整接触交接证据。保留预演与实际执行差异，不能据此断言失败原因。",
+        "tags": [],
+        "evidence": {
+          "step": 828,
+          "call": 35
+        }
+      },
+      {
+        "kind": "executed",
+        "item": "all",
+        "purpose": "packing",
+        "topic": "two_loads",
+        "text": "两手各完成试抬后，有 114 步同时核对两侧夹持回读。需要分别检查两件物品、双臂和箱盖的间隙。",
+        "tags": [],
+        "evidence": {}
+      }
+    ]
+  },
+  "book_sha256": "da1dee7e9c26bb7791585d501527515d7175ec63719da42906bfbbe7de03c457",
+  "view_sha256": "4fd427bf64bf5d32cde7d26553b144b4d759a3a689cc7f136cebcb938ecbe7e4"
+}

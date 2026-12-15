@@ -680,6 +680,88 @@ class ConsoleLearningTest(unittest.TestCase):
         (Path(folder) / f"{run}.json").write_text(json.dumps(case), encoding="utf-8")
         return case
 
+    def test_four_item_demo_reaches_new_seed_without_source_plan(self):
+        with tempfile.TemporaryDirectory() as folder:
+            self.add_practice(folder, "000101")
+            api = self.make_api()
+            api.release_review.set()
+            console = self.make_console(folder, api)
+            self.assertTrue(console.submit("把锤子、小车、牙刷和鞋子全部装箱"))
+            self.wait(console, lambda: console.review and console.review["run"] != "000101"
+                      and console.review["status"] == "reviewed")
+            self.assertEqual(api.context["target_region"]["center_xy_mm"], [0, -105])
+            self.assertEqual(api.context["target_region"]["half_extents_xy_mm"], [30, 30])
+            demo = api.context["packing_demonstration"]
+            self.assertEqual(set(demo), {"provenance", "grasp_candidates", "limits", "decisions"})
+            self.assertEqual(set(demo["grasp_candidates"]), {"hammer", "car", "brush", "shoe", "box_wall"})
+            self.assertNotIn("prior_shoe_trials", api.context)
+            self.assertNotIn("1235", json.dumps(demo))
+            self.assertTrue(any(e.get("code") == "packing_demo_loaded" for e in console.events))
+            self.assertEqual(next(console.learning.cases())[1]["item"], "four_items")
+
+    def test_four_item_demo_respects_history_and_task_boundaries(self):
+        for history, command in [(False, "四件装箱"), (True, "把鞋子放进箱子"),
+                                 (True, "只移动箱子"), (True, "观察四件物品")]:
+            with self.subTest(command=command), tempfile.TemporaryDirectory() as folder:
+                api = self.make_api()
+                api.release_review.set()
+                console = self.make_console(folder if history else None, api)
+                self.assertTrue(console.submit(command))
+                self.wait(console, lambda: not console.active and
+                          (not history or console.review and console.review["status"] == "reviewed"))
+                self.assertNotIn("packing_demonstration", api.context)
+                self.assertEqual("target_region" in api.context, command == "四件装箱")
+
+    def test_cross_scene_evidence_reaches_only_the_requested_task(self):
+        from robodojo_experience import Book, episode, fact, fingerprint
+        for command, enabled, subjects in [
+            ("四件装箱", True, {"hammer", "shoe"}), ("把鞋子放进箱子", True, {"shoe"}),
+            ("观察四件物品", True, set()), ("四件装箱", False, set()),
+        ]:
+            with self.subTest(command=command, enabled=enabled), tempfile.TemporaryDirectory() as folder:
+                book = Book(Path(folder) / "x5-memory")
+                for item in ("hammer", "shoe"):
+                    record = episode(item, 2, 1, "planner", dict(identity=fingerprint(item)),
+                                     [fact("executed", item, "pick", "contact", "按物体重新选点",
+                                           evidence=dict(world_position="previous absolute pose"))])
+                    book.append(record)
+                api = self.make_api()
+                api.release_review.set()
+                console = self.make_console(folder if enabled else None, api)
+                self.assertTrue(console.submit(command))
+                self.wait(console, lambda: not console.active and
+                          (not enabled or console.review and console.review["status"] == "reviewed"))
+                portable = api.context.get("portable_experience", {})
+                entries = portable.get("entries", [])
+                self.assertEqual({e["item"] for e in entries}, subjects)
+                self.assertEqual(bool(subjects), "portable_experience" in api.context)
+                self.assertNotIn("previous absolute pose", str(api.context))
+                self.assertNotIn("prior_shoe_trials", api.context)
+                notices = [e for e in console.events if e.get("code") == "portable_experience_loaded"]
+                self.assertEqual([e["references"] for e in notices],
+                                 [[e["id"] for e in entries]] if subjects else [])
+
+    def test_demo_evidence_and_missing_data(self):
+        from robodojo_learning import RoboDojoLearning
+        folder = Path(__file__).resolve().parents[1] / "benchmarks" / "robodojo-x5"
+        source = json.loads((folder / "packing_demo.json").read_bytes())["source"]
+        runs = json.loads((folder / "runs.json").read_bytes())
+        self.assertEqual([x["mode"] for x in source["episodes"]], ["codex_assisted", "fixed_replay"])
+        self.assertFalse(source["autonomous_planner"])
+        for run, episode in zip(runs, source["episodes"], strict=True):
+            self.assertEqual(run["end"]["result"]["score"], episode["score"])
+            self.assertEqual(run["end"]["previews"], episode["previews"])
+        moves = json.loads((folder / "executedPlan.json").read_bytes())["moves"]
+        for item, step in source["close_action"].items():
+            arm = "left" if item in ("hammer", "brush") else "right"
+            self.assertLess(moves[step]["grippers"][arm], moves[step-1]["grippers"][arm])
+        with patch.object(Path, "read_bytes", side_effect=FileNotFoundError):
+            self.assertIsNone(RoboDojoLearning.packing_demo())
+        runs[0]["result"]["success"] = False
+        original = (folder / "packing_demo.json").read_bytes()
+        with patch.object(Path, "read_bytes", side_effect=[original, json.dumps(runs).encode()]):
+            self.assertIsNone(RoboDojoLearning.packing_demo())
+
     def test_two_checked_successes_reach_planner_once_with_early_observations(self):
         with tempfile.TemporaryDirectory() as folder:
             self.add_practice(folder, "000100", verified=False)

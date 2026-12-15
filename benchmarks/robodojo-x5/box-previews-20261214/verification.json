@@ -1,0 +1,697 @@
+{
+  "straight": {
+    "ok": false,
+    "reason": "搬箱路径与 shoe 间隙不足 5.5 mm，样本 319，需 6 mm"
+  },
+  "detour": {
+    "ok": false,
+    "reason": "桌面轮廓各向外扩 3 px 后，落箱区占用或间隙不足，需清障或换位，shoe (2.0 mm)。请改路线、换落点或先清障"
+  },
+  "occupied": {
+    "ok": false,
+    "reason": "落箱区占用或间隙不足，需清障或换位，hammer (-44.0 mm)、car (-41.0 mm)、electric_toothbrush (-29.0 mm)"
+  },
+  "before_clear": {
+    "ok": false,
+    "reason": "落箱区占用或间隙不足，需清障或换位，hammer (-17.5 mm)"
+  },
+  "holding": {
+    "ok": true,
+    "steps": {
+      "approach": 71,
+      "close": 12,
+      "lift": 22,
+      "carry": 18,
+      "lower": 19,
+      "open": 12,
+      "withdraw": 34,
+      "spread": 12
+    },
+    "total_steps": 200,
+    "arm_gaps_mm": {
+      "table": 55.83,
+      "wall": 8.02,
+      "stationary": 41.8,
+      "arms": 102.19,
+      "shoe": 150.02,
+      "car": 99.5,
+      "electric_toothbrush": 151.87,
+      "held_hammer": 112.34
+    },
+    "box_gaps_mm": {
+      "table_edge": 410.91,
+      "shoe": 150.43,
+      "car": 73.71,
+      "electric_toothbrush": 68.67,
+      "held_hammer": 57.64
+    }
+  },
+  "archived_162": {
+    "center_xy_m": [
+      -0.03534,
+      -0.01715
+    ],
+    "yaw_deg": -0.6,
+    "box_rim_px": [
+      [
+        243.59,
+        197.64
+      ],
+      [
+        354.21,
+        198.56
+      ],
+      [
+        350.1,
+        131.85
+      ],
+      [
+        255.58,
+        131.19
+      ]
+    ],
+    "edge_count": 4,
+    "mean_error_px": 0.94,
+    "center_delta_mm": 9.35
+  },
+  "archived_244": {
+    "center_xy_m": [
+      0.00272,
+      -0.11364
+    ],
+    "yaw_deg": 0.83,
+    "box_rim_px": [
+      [
+        266.74,
+        263.48
+      ],
+      [
+        377.72,
+        262.02
+      ],
+      [
+        368.09,
+        186.03
+      ],
+      [
+        273.3,
+        187.09
+      ]
+    ],
+    "edge_count": 4,
+    "mean_error_px": 0.72,
+    "center_delta_mm": 9.06
+  },
+  "left_max_fk_error_mm": 0.1434,
+  "right_max_fk_error_mm": 0.1411,
+  "replay": {
+    "planner-0": {
+      "calls": [
+        {
+          "original_ok": false,
+          "target_mm": [
+            0.0,
+            -105.0
+          ],
+          "model": {
+            "ok": false,
+            "reason": "搬箱路径与 shoe 间隙不足 5.5 mm，样本 321，需 6 mm"
+          },
+          "manual_contours": {
+            "ok": false,
+            "reason": "搬箱路径与 shoe 间隙不足 5.1 mm，样本 319，需 6 mm"
+          },
+          "manual_all": {
+            "ok": false,
+            "reason": "搬箱路径与 shoe 间隙不足 5.5 mm，样本 319，需 6 mm"
+          }
+        },
+        {
+          "original_ok": false,
+          "target_mm": [
+            0.0,
+            -105.0
+          ],
+          "model": {
+            "ok": false,
+            "reason": "搬箱路径第 150 步关节跳变 3.142 rad"
+          },
+          "manual_contours": {
+            "ok": false,
+            "reason": "搬箱路径第 150 步关节跳变 3.142 rad"
+          },
+          "manual_all": {
+            "ok": false,
+            "reason": "搬箱路径第 149 步关节跳变 3.142 rad"
+          }
+        },
+        {
+          "original_ok": true,
+          "target_mm": [
+            0.0,
+            -105.0
+          ],
+          "model": {
+            "ok": false,
+            "reason": "桌面轮廓各向外扩 3 px 后，落箱区占用或间隙不足，需清障或换位，shoe (-0.7 mm)。请改路线、换落点或先清障",
+            "nominal_box_gaps_mm": {
+              "table_edge": 404.5,
+              "shoe": 7.57,
+              "car": 41.92,
+              "hammer": 53.67,
+              "electric_toothbrush": 151.81
+            }
+          },
+          "manual_contours": {
+            "ok": false,
+            "reason": "桌面轮廓各向外扩 3 px 后，落箱区占用或间隙不足，需清障或换位，shoe (1.6 mm)。请改路线、换落点或先清障",
+            "nominal_box_gaps_mm": {
+              "table_edge": 404.5,
+              "hammer": 53.67,
+              "shoe": 9.96,
+              "car": 47.54,
+              "electric_toothbrush": 151.2
+            }
+          },
+          "manual_all": {
+            "ok": false,
+            "reason": "桌面轮廓各向外扩 3 px 后，落箱区占用或间隙不足，需清障或换位，shoe (2.0 mm)。请改路线、换落点或先清障",
+            "nominal_box_gaps_mm": {
+              "table_edge": 405.51,
+              "hammer": 53.67,
+              "shoe": 10.37,
+              "car": 48.29,
+              "electric_toothbrush": 150.98
+            }
+          }
+        }
+      ],
+      "steps_executed": 0,
+      "requests": 4,
+      "api_s": 56.01,
+      "sensitivity_mm": {
+        "pad0_height1": {
+          "shoe": 7.57,
+          "car": 41.92,
+          "hammer": 53.67,
+          "electric_toothbrush": 151.81
+        },
+        "pad3_height1": {
+          "shoe": -0.75,
+          "car": 34.34,
+          "hammer": 53.67,
+          "electric_toothbrush": 143.37
+        },
+        "pad3_height1.25": {
+          "shoe": -0.75,
+          "car": 34.34,
+          "hammer": 42.67,
+          "electric_toothbrush": 139.46
+        }
+      }
+    },
+    "planner-2": {
+      "calls": [
+        {
+          "original_ok": false,
+          "target_mm": [
+            0.0,
+            -105.0
+          ],
+          "model": {
+            "ok": false,
+            "reason": "搬箱路径第 54 步关节跳变 3.138 rad"
+          },
+          "manual_contours": {
+            "ok": false,
+            "reason": "搬箱路径第 54 步关节跳变 3.138 rad"
+          },
+          "manual_all": {
+            "ok": false,
+            "reason": "搬箱路径第 54 步关节跳变 3.138 rad"
+          }
+        },
+        {
+          "original_ok": true,
+          "target_mm": [
+            0.0,
+            -105.0
+          ],
+          "model": {
+            "ok": true,
+            "total_steps": 200,
+            "arm_gaps_mm": {
+              "table": 55.83,
+              "wall": 8.02,
+              "stationary": 41.74,
+              "arms": 100.39,
+              "shoe": 142.65,
+              "car": 98.69,
+              "electric_toothbrush": 148.25,
+              "held_hammer": 110.56
+            },
+            "box_gaps_mm": {
+              "table_edge": 410.91,
+              "shoe": 152.76,
+              "car": 66.33,
+              "electric_toothbrush": 68.67,
+              "held_hammer": 57.56
+            },
+            "nominal_box_gaps_mm": {
+              "table_edge": 410.91,
+              "shoe": 160.56,
+              "car": 71.91,
+              "electric_toothbrush": 68.67,
+              "held_hammer": 57.56
+            }
+          },
+          "manual_contours": {
+            "ok": true,
+            "total_steps": 200,
+            "arm_gaps_mm": {
+              "table": 55.83,
+              "wall": 8.02,
+              "stationary": 41.74,
+              "arms": 100.39,
+              "shoe": 150.23,
+              "car": 98.69,
+              "electric_toothbrush": 150.02,
+              "held_hammer": 110.56
+            },
+            "box_gaps_mm": {
+              "table_edge": 410.91,
+              "shoe": 150.36,
+              "car": 73.63,
+              "electric_toothbrush": 68.67,
+              "held_hammer": 57.56
+            },
+            "nominal_box_gaps_mm": {
+              "table_edge": 410.91,
+              "shoe": 158.07,
+              "car": 79.29,
+              "electric_toothbrush": 68.67,
+              "held_hammer": 57.56
+            }
+          },
+          "manual_all": {
+            "ok": true,
+            "total_steps": 200,
+            "arm_gaps_mm": {
+              "table": 55.83,
+              "wall": 8.02,
+              "stationary": 41.8,
+              "arms": 100.44,
+              "shoe": 150.22,
+              "car": 98.68,
+              "electric_toothbrush": 150.02,
+              "held_hammer": 110.59
+            },
+            "box_gaps_mm": {
+              "table_edge": 410.91,
+              "shoe": 150.43,
+              "car": 73.71,
+              "electric_toothbrush": 68.67,
+              "held_hammer": 57.64
+            },
+            "nominal_box_gaps_mm": {
+              "table_edge": 410.91,
+              "shoe": 158.14,
+              "car": 79.37,
+              "electric_toothbrush": 68.67,
+              "held_hammer": 57.64
+            }
+          }
+        }
+      ],
+      "steps_executed": 0,
+      "requests": 3,
+      "api_s": 40.94
+    },
+    "region-0": {
+      "calls": [
+        {
+          "original_ok": false,
+          "target_mm": [
+            -26.22,
+            -91.45
+          ],
+          "model": {
+            "ok": false,
+            "reason": "落箱区占用或间隙不足，需清障或换位，shoe (2.7 mm)"
+          },
+          "manual_contours": {
+            "ok": false,
+            "reason": "落箱区占用或间隙不足，需清障或换位，shoe (2.4 mm)"
+          },
+          "manual_all": {
+            "ok": false,
+            "reason": "落箱区占用或间隙不足，需清障或换位，shoe (2.7 mm)"
+          }
+        },
+        {
+          "original_ok": true,
+          "target_mm": [
+            -22.12,
+            -76.07
+          ],
+          "model": {
+            "ok": true,
+            "total_steps": 239,
+            "arm_gaps_mm": {
+              "table": 55.83,
+              "wall": 8.03,
+              "stationary": 139.66,
+              "arms": 175.39,
+              "shoe": 18.0,
+              "car": 81.96,
+              "hammer": 103.95,
+              "electric_toothbrush": 213.89
+            },
+            "box_gaps_mm": {
+              "table_edge": 405.57,
+              "shoe": 11.14,
+              "car": 59.57,
+              "hammer": 53.67,
+              "electric_toothbrush": 166.97
+            },
+            "nominal_box_gaps_mm": {
+              "table_edge": 405.57,
+              "shoe": 17.79,
+              "car": 67.28,
+              "hammer": 55.79,
+              "electric_toothbrush": 175.31
+            }
+          },
+          "manual_contours": {
+            "ok": true,
+            "total_steps": 239,
+            "arm_gaps_mm": {
+              "table": 55.83,
+              "wall": 8.03,
+              "stationary": 139.66,
+              "arms": 175.39,
+              "hammer": 104.14,
+              "shoe": 18.0,
+              "car": 81.96,
+              "electric_toothbrush": 216.87
+            },
+            "box_gaps_mm": {
+              "table_edge": 405.57,
+              "hammer": 53.67,
+              "shoe": 11.14,
+              "car": 61.1,
+              "electric_toothbrush": 165.55
+            },
+            "nominal_box_gaps_mm": {
+              "table_edge": 405.57,
+              "hammer": 56.12,
+              "shoe": 17.79,
+              "car": 68.75,
+              "electric_toothbrush": 173.97
+            }
+          },
+          "manual_all": {
+            "ok": true,
+            "total_steps": 239,
+            "arm_gaps_mm": {
+              "table": 55.83,
+              "wall": 8.03,
+              "stationary": 138.79,
+              "arms": 175.81,
+              "hammer": 104.58,
+              "shoe": 18.0,
+              "car": 81.96,
+              "electric_toothbrush": 217.07
+            },
+            "box_gaps_mm": {
+              "table_edge": 405.51,
+              "hammer": 53.67,
+              "shoe": 11.41,
+              "car": 61.01,
+              "electric_toothbrush": 164.68
+            },
+            "nominal_box_gaps_mm": {
+              "table_edge": 405.51,
+              "hammer": 55.24,
+              "shoe": 18.05,
+              "car": 68.66,
+              "electric_toothbrush": 173.09
+            }
+          }
+        }
+      ],
+      "steps_executed": 0,
+      "requests": 3,
+      "api_s": 58.36,
+      "sensitivity_mm": {
+        "pad0_height1": {
+          "shoe": 17.79,
+          "car": 67.28,
+          "hammer": 55.79,
+          "electric_toothbrush": 175.31
+        },
+        "pad3_height1": {
+          "shoe": 11.14,
+          "car": 59.57,
+          "hammer": 53.67,
+          "electric_toothbrush": 166.97
+        },
+        "pad3_height1.25": {
+          "shoe": 11.14,
+          "car": 59.57,
+          "hammer": 45.42,
+          "electric_toothbrush": 163.05
+        }
+      }
+    },
+    "region-1": {
+      "calls": [
+        {
+          "original_ok": false,
+          "target_mm": [
+            24.18,
+            -83.81
+          ],
+          "model": {
+            "ok": false,
+            "reason": "落箱区占用或间隙不足，需清障或换位，car (-41.0 mm)、hammer (-44.0 mm)、electric_toothbrush (-29.0 mm)"
+          },
+          "manual_contours": {
+            "ok": false,
+            "reason": "落箱区占用或间隙不足，需清障或换位，hammer (-44.0 mm)、car (-41.0 mm)、electric_toothbrush (-29.0 mm)"
+          },
+          "manual_all": {
+            "ok": false,
+            "reason": "落箱区占用或间隙不足，需清障或换位，hammer (-44.0 mm)、car (-41.0 mm)、electric_toothbrush (-29.0 mm)"
+          }
+        }
+      ],
+      "steps_executed": 0,
+      "requests": 2,
+      "api_s": 31.99
+    },
+    "region-2": {
+      "calls": [
+        {
+          "original_ok": false,
+          "target_mm": [
+            23.84,
+            -101.5
+          ],
+          "model": {
+            "ok": false,
+            "reason": "搬箱路径第 49 步关节跳变 3.133 rad"
+          },
+          "manual_contours": {
+            "ok": false,
+            "reason": "搬箱路径第 49 步关节跳变 3.133 rad"
+          },
+          "manual_all": {
+            "ok": false,
+            "reason": "搬箱路径第 49 步关节跳变 3.133 rad"
+          }
+        },
+        {
+          "original_ok": true,
+          "target_mm": [
+            -6.59,
+            -83.81
+          ],
+          "model": {
+            "ok": true,
+            "total_steps": 196,
+            "arm_gaps_mm": {
+              "table": 55.83,
+              "wall": 8.02,
+              "stationary": 50.7,
+              "arms": 98.97,
+              "shoe": 121.84,
+              "car": 97.74,
+              "electric_toothbrush": 145.67,
+              "held_hammer": 109.02
+            },
+            "box_gaps_mm": {
+              "table_edge": 432.1,
+              "shoe": 156.63,
+              "car": 78.54,
+              "electric_toothbrush": 68.67,
+              "held_hammer": 59.75
+            },
+            "nominal_box_gaps_mm": {
+              "table_edge": 432.1,
+              "shoe": 164.14,
+              "car": 84.27,
+              "electric_toothbrush": 68.67,
+              "held_hammer": 59.75
+            }
+          },
+          "manual_contours": {
+            "ok": true,
+            "total_steps": 196,
+            "arm_gaps_mm": {
+              "table": 55.83,
+              "wall": 8.02,
+              "stationary": 50.7,
+              "arms": 98.97,
+              "shoe": 149.67,
+              "car": 97.74,
+              "electric_toothbrush": 148.19,
+              "held_hammer": 109.02
+            },
+            "box_gaps_mm": {
+              "table_edge": 432.1,
+              "shoe": 157.88,
+              "car": 84.58,
+              "electric_toothbrush": 68.67,
+              "held_hammer": 59.75
+            },
+            "nominal_box_gaps_mm": {
+              "table_edge": 432.1,
+              "shoe": 165.59,
+              "car": 90.34,
+              "electric_toothbrush": 68.67,
+              "held_hammer": 59.75
+            }
+          },
+          "manual_all": {
+            "ok": true,
+            "total_steps": 196,
+            "arm_gaps_mm": {
+              "table": 55.83,
+              "wall": 8.02,
+              "stationary": 50.06,
+              "arms": 98.7,
+              "shoe": 149.71,
+              "car": 97.8,
+              "electric_toothbrush": 148.18,
+              "held_hammer": 108.85
+            },
+            "box_gaps_mm": {
+              "table_edge": 432.1,
+              "shoe": 157.03,
+              "car": 83.73,
+              "electric_toothbrush": 68.67,
+              "held_hammer": 58.9
+            },
+            "nominal_box_gaps_mm": {
+              "table_edge": 432.1,
+              "shoe": 164.74,
+              "car": 89.5,
+              "electric_toothbrush": 68.67,
+              "held_hammer": 58.9
+            }
+          }
+        }
+      ],
+      "steps_executed": 0,
+      "requests": 3,
+      "api_s": 41.15
+    }
+  },
+  "different_trajectory": {
+    "130": {
+      "ok": true,
+      "measurement": {
+        "center_xy_m": [
+          -0.0333,
+          -0.02774
+        ],
+        "yaw_deg": -0.61,
+        "box_rim_px": [
+          [
+            250.56,
+            220.39
+          ],
+          [
+            352.69,
+            221.29
+          ],
+          [
+            349.07,
+            155.97
+          ],
+          [
+            260.82,
+            155.3
+          ]
+        ],
+        "edge_count": 4,
+        "mean_error_px": 0.76,
+        "center_delta_mm": 4.29
+      },
+      "phase": "approach",
+      "sha256": "083044a39ec6869d634cbbead54d2407d4c2f24dc3cd16fc452508cd778eb8e0"
+    },
+    "162": {
+      "ok": false,
+      "reason": "lift 箱口角点偏移 8.8 mm 超出路径预留",
+      "phase": "lift",
+      "sha256": "b46efa89acd9bfa0852fce2ec869fee0824fe69b4b09c962e5d2ee361bd27a27"
+    },
+    "179": {
+      "ok": false,
+      "reason": "箱沿仅匹配 2 条，需至少三条边才能复测",
+      "phase": "carry",
+      "sha256": "c3b79ddfce81c66d9140bb3e2f3bb698e1a4c7c2c360430ef67ab01f3446fa76"
+    },
+    "193": {
+      "ok": false,
+      "reason": "箱沿仅匹配 2 条，需至少三条边才能复测",
+      "phase": "lower",
+      "sha256": "ff9c0bee0e7f0cedf3d0af7ae5e4cdc7a292069b15700ad70f8d4fbe217dc5e7"
+    },
+    "244": {
+      "ok": true,
+      "measurement": {
+        "center_xy_m": [
+          0.00272,
+          -0.11364
+        ],
+        "yaw_deg": 0.82,
+        "box_rim_px": [
+          [
+            266.69,
+            263.47
+          ],
+          [
+            377.76,
+            262.03
+          ],
+          [
+            368.13,
+            186.03
+          ],
+          [
+            273.27,
+            187.09
+          ]
+        ],
+        "edge_count": 4,
+        "mean_error_px": 0.74,
+        "center_delta_mm": 9.06
+      },
+      "phase": "spread",
+      "sha256": "0e32c6363b5f19be2a792d5dafee405af816000cfb0ea5c3b3f4fdd9c4424d90"
+    }
+  }
+}

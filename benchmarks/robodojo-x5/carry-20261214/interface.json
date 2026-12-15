@@ -1,0 +1,175 @@
+{
+  "scope": "offline X5 FK mock, authored examples, no planner or simulator",
+  "trial": "native-clear-20261214",
+  "step": 97,
+  "goal_link6_m": [
+    -0.2855524379648641,
+    -0.27780282562040054,
+    1.042007257938385
+  ],
+  "routes": [
+    {
+      "plan_id": "3f587174d26bb0e0",
+      "mode": "direct",
+      "source": "def aside_route(start, goal):\n    return [goal]\n",
+      "version": "c611d12247dc48e9f85e226410f66cc7a7056d9cb2ebae5cd0b76619080b7cf5",
+      "parent": null,
+      "points": [
+        [
+          -0.2855524379648641,
+          -0.27780282562040054,
+          1.042007257938385
+        ]
+      ],
+      "observation": "256342f30027814144519f7cfa194c13fbc5488dde2a73498b23e7e298fbdc22",
+      "steps": 40,
+      "commands_sha256": "466f560f23d41a6826f907020638bcf58b7dc0916d21dc1c302081b2643332c5",
+      "samples": 81,
+      "arm_mm": {
+        "table": 58.5,
+        "wall": 21.52,
+        "stationary": 155.0,
+        "arms": 260.98,
+        "electric_toothbrush": 52.59,
+        "car": 234.47,
+        "shoe": 330.31
+      },
+      "payload_mm": {
+        "box": 18.27,
+        "stationary": 300.96,
+        "electric_toothbrush": 41.65,
+        "car": 271.77,
+        "shoe": 358.68,
+        "stand_0": 110.5,
+        "stand_1": 174.84,
+        "stand_2": 199.17,
+        "stand_3": 322.94,
+        "table": 54.57
+      },
+      "sent": 40,
+      "sent_sha256": "466f560f23d41a6826f907020638bcf58b7dc0916d21dc1c302081b2643332c5",
+      "end_error_mm": 0.0015
+    },
+    {
+      "plan_id": "3389fc2864feff55",
+      "mode": "edited",
+      "source": "def aside_route(start, goal):\n    via = (start[0], start[1], goal[2])\n    return [via, goal]\n",
+      "version": "0e085dc19a68a512612d81a4a5e8e015fe74bc33007fbd0af8f26fd2642fa6f0",
+      "parent": "c611d12247dc48e9f85e226410f66cc7a7056d9cb2ebae5cd0b76619080b7cf5",
+      "points": [
+        [
+          -0.12049799412488937,
+          -0.19310525059700012,
+          1.042007257938385
+        ],
+        [
+          -0.2855524379648641,
+          -0.27780282562040054,
+          1.042007257938385
+        ]
+      ],
+      "observation": "256342f30027814144519f7cfa194c13fbc5488dde2a73498b23e7e298fbdc22",
+      "steps": 51,
+      "commands_sha256": "4c2db8a8d74105456f49b74c1fa3a019eafc17b7dc6ea1083b3681224f21792e",
+      "samples": 103,
+      "arm_mm": {
+        "table": 58.5,
+        "wall": 23.47,
+        "stationary": 155.0,
+        "arms": 260.92,
+        "electric_toothbrush": 61.24,
+        "car": 234.47,
+        "shoe": 330.31
+      },
+      "payload_mm": {
+        "box": 18.21,
+        "stationary": 300.96,
+        "electric_toothbrush": 59.23,
+        "car": 271.77,
+        "shoe": 358.68,
+        "stand_0": 110.52,
+        "stand_1": 174.84,
+        "stand_2": 199.17,
+        "stand_3": 322.93,
+        "table": 54.57
+      },
+      "sent": 51,
+      "sent_sha256": "4c2db8a8d74105456f49b74c1fa3a019eafc17b7dc6ea1083b3681224f21792e",
+      "end_error_mm": 0.0015
+    },
+    {
+      "plan_id": "db7a23516c7edfdc",
+      "mode": "new",
+      "source": "def arc(start, goal):\n    x = (start[0] + goal[0]) / 2\n    y = (start[1] + goal[1]) / 2\n    return [(x, y, goal[2] + 0.012), goal]\n",
+      "version": "65098c637eaec1c330c230a6327ad4ed87d10c36ca23f2ee2a95c9552b20df76",
+      "parent": null,
+      "points": [
+        [
+          -0.20302521604487675,
+          -0.23545403810870033,
+          1.054007257938385
+        ],
+        [
+          -0.2855524379648641,
+          -0.27780282562040054,
+          1.042007257938385
+        ]
+      ],
+      "observation": "256342f30027814144519f7cfa194c13fbc5488dde2a73498b23e7e298fbdc22",
+      "steps": 43,
+      "commands_sha256": "5205d57fd21759ec4835b84d52eac7c26795ff0da7294c97b23a56f9ae77808e",
+      "samples": 87,
+      "arm_mm": {
+        "table": 58.5,
+        "wall": 22.98,
+        "stationary": 155.0,
+        "arms": 260.98,
+        "electric_toothbrush": 56.31,
+        "car": 234.47,
+        "shoe": 330.31
+      },
+      "payload_mm": {
+        "box": 18.27,
+        "stationary": 300.96,
+        "electric_toothbrush": 48.76,
+        "car": 271.77,
+        "shoe": 358.68,
+        "stand_0": 110.5,
+        "stand_1": 174.84,
+        "stand_2": 199.17,
+        "stand_3": 310.94,
+        "table": 54.57
+      },
+      "sent": 43,
+      "sent_sha256": "5205d57fd21759ec4835b84d52eac7c26795ff0da7294c97b23a56f9ae77808e",
+      "end_error_mm": 0.0015
+    }
+  ],
+  "rejected": [
+    {
+      "case": "unreachable",
+      "reason": "离线逆解失败，路点 56，未找到离线解析解",
+      "sent": 0
+    },
+    {
+      "case": "arm_collision",
+      "reason": "持物臂与箱体或翻盖 间隙不足 -34.0 mm，样本 50，需 2 mm",
+      "sent": 0
+    },
+    {
+      "case": "payload_collision",
+      "reason": "持物与箱壁或翻盖 间隙不足 -6.9 mm，样本 20，需 6 mm",
+      "sent": 0
+    },
+    {
+      "case": "stale",
+      "reason": "预演已过期，请重读观测",
+      "sent": 0
+    },
+    {
+      "case": "grip_changed",
+      "reason": "预演已过期，请重读观测",
+      "sent": 0
+    }
+  ]
+}

@@ -20,8 +20,10 @@ import numpy as np
 
 from nero_api_planner import OpenAIPlanner, VisualToolResult, load_api_key
 from packing_ik_mcp import LocalPlanningTools
+import robodojo_box as box_move
+from robodojo_box_vision import target_region
 from robodojo_learning import RoboDojoLearning
-from robodojo_models import PREVIOUS, compatible_models, select_settings
+from robodojo_models import DEFAULT_EFFORT, PREFERRED, compatible_models, select_settings
 from robodojo_paths import Attempts, PathHistory, Sample, describe, interpolate
 from robodojo_shoe import (OBJECT_HEIGHTS, X5_MAX_GAP_M, X5_ZERO_GAP_M, ObjectTransfer, Placement,
                             PreviewBlocked, x5_opening)
@@ -44,12 +46,18 @@ DECISION = {
 INSTRUCTIONS = """你是 RoboDojo ARX X5 的操作助手。按操作者的当前指令行动，用中文回复。
 三张图按头部、左腕、右腕顺序排列。先用 report_plan 给出可检查的阶段。根据实测和新图修正计划。
 通过工具运动，读回后再判断结果。末端位姿参考 link6，位置是场景坐标中的米，z 向上，姿态用 wxyz。
-ee_joint_state 是上一次归一化夹爪命令，0 合拢、1 张开。用 gripper_width_m 的实测开度和图像确认夹持。
+ee_joint_state 是接口回传的归一化夹爪值，0 合拢、1 张开，可能与请求值有差异。用 gripper_width_m 的实测开度和图像确认夹持。
 任意移动都须由用户目标支持。物体位置或夹持中心不明确时，先观察或做贴近当前姿态的小范围调整。
 用户要求评测原题时，使用随观测提供的官方说明。用户要求单独操作时，执行其具体目标。
 装箱时先从三路画面制定整箱方案，并自行决定每件的顺序、抓点、方向和待用的空位。
+四件装箱提供 target_region 时，优先在该范围内自行选箱底中心，长边尽量沿世界 X 轴。区域四角是桌面投影，不能当成箱口或已清空的落点。
 移箱前先比较原位、绕行和清障。只在清障可使整条路线由不可行变为可行，或显著增加关键间隙时才考虑先挪占位物。
-在允许调整物件的仿真装箱任务中，先确认占位物可移动、路径与临时落点不妨碍其余物件和后续装箱。空手分段操作，移动后重新观察、标箱口并完整预演。单点逆解不能证明可推。
+移动空箱只使用 preview_box_move，按当前头图提供未持物品的完整轮廓、近壁上沿夹点和桌面目标中心。
+先确认空箱，视线遮挡时不要编造轮廓。另一臂可以空闲，也可以持已确认提起的物品静止避让。
+直线路径受阻可以指定中间箱心 via_center_px 重新预演。不要用原始移腕和开合命令绕过搬箱拒绝。
+通过后用 execute_box_move 先执行 previewed 阶段夹壁试抬，复核三路图和箱沿后才能执行 lifted 阶段落箱撤出。
+任一步失败先看 box_move。verify 时可用 measure_box_rim 提交新箱沿，halted 时保持停止并报告，不擅自松爪。
+搬箱后所有旧预案失效。按最新头图复测箱口和物品，先安排持物手的去向，重新预演，禁止放回被占用的原位。
 移箱后空手撤出时就核对 pack_grippers。每次装箱松爪并退出后，用最新观测复核两爪实测开度均达到 0.80，才可报告装箱完成。
 若某臂不足，先从图像确认该爪为空，已远离箱壁、翻盖和其他物体，且张开不会带动物体，再仅对该臂用 set_gripper 全开并看回读。
 仍在持物、开度缺失或看不清安全间隙时保持并说明。开度通过只说明这一项达标，仍需验收物体。单独抓起、移臂或保姿任务按原指令。
@@ -114,6 +122,17 @@ def opening_message(check):
     return "、".join(issues) or "双爪实测开度达标，仍需核对物体摆放"
 
 
+def four_item_pack_task(text):
+    """Limit the curated example to explicit whole-task requests."""
+    text = text.lower()
+    if not any(word in text for word in ("箱", "盒", "box", "pack")):
+        return False
+    return (any(word in text for word in ("四件", "4件", "四个物", "4个物", "全部物品",
+                                        "所有物品", "four items", "all four", "all items"))
+            or all(any(name in text for name in names) for names in
+                   (("锤", "hammer"), ("车", "car"), ("刷", "brush"), ("鞋", "shoe"))))
+
+
 def shoe_pack_task(text, held_items=()):
     if ("鞋" in text and any(word in text for word in ("箱", "盒", "装"))) or (
             "shoe" in text.lower() and "box" in text.lower()):
@@ -148,6 +167,8 @@ class Console:
         self.box_release_revision = None
         self.width_state = {}
         self.manipulation_plans = {}
+        self.robodojo_root = None
+        self.box_plan = self.box_rim = None
         self.initial_poses = {}
         self.events = deque(maxlen=100)
         self.paths = PathHistory()
@@ -155,10 +176,10 @@ class Console:
         self.event_id = self.revision = self.scene_version = self.frame_version = self.preview_version = 0
         self.camera = self.step = 0
         self.catalog_verified = available_models is not None
-        self.options = compatible_models(available_models if self.catalog_verified else PREVIOUS)
+        self.options = compatible_models(available_models if self.catalog_verified else PREFERRED)
         if not self.options:
             raise ValueError("当前账号未列出同时支持识图、工具和结构化输出的操控模型")
-        initial = next((m for m in PREVIOUS if m in self.options), next(iter(self.options)))
+        initial = next((m for m in PREFERRED if m in self.options), next(iter(self.options)))
         self.model, self.effort = select_settings(self.options, initial, None)
         self.task_effort = None
         self.task_model = self.response_model = self.plan = self.pending = self.score = None
@@ -172,6 +193,10 @@ class Console:
         if review_directory is not None:
             self.learning = RoboDojoLearning(review_directory, api.review_run, self.publish_review)
             self.learning.restore()
+
+    @property
+    def box_locked(self):
+        return self.box_plan is not None and self.box_plan.stage not in ("previewed", "done")
 
     def event(self, kind, message, **details):
         with self.changed:
@@ -251,6 +276,7 @@ class Console:
             self.plan = None
             self.held_shoe = False
             self.held_objects.clear()
+            self.box_plan = self.box_rim = None
             self.box_release_revision = None
             self.width_state = {}
             self.manipulation_plans.clear()
@@ -303,7 +329,10 @@ class Console:
             revision, model, effort = self.revision, self.model, self.effort
             if self.learning is not None:
                 held_items = (transfer.item for transfer in self.held_objects.values())
-                item = "shoe" if shoe_pack_task(text, held_items) else None
+                if four_item_pack_task(text):
+                    item = "four_items"
+                else:
+                    item = "shoe" if shoe_pack_task(text, held_items) else None
                 self.trial = {"run": f"{time.time_ns():020d}-{revision}", "instructions": text, "model": model,
                               "effort": effort, "item": item, "seed": self.seed, "layout": self.layout,
                               "scene": self.scene_version, "revision": revision, "started_step": self.step,
@@ -455,8 +484,10 @@ class Console:
             order = Action(revision, {"arm": arm, "poses": np.asarray(path, dtype=float).tolist()}, preview=True)
             return self.exchange(order, PREVIEW_TIMEOUT)
 
-    def send_action(self, revision, *, poses=None, grippers=None, joints=None):
+    def send_action(self, revision, *, poses=None, grippers=None, joints=None, box_plan=None):
         with self.changed:
+            if self.box_locked and box_plan is not self.box_plan:
+                raise ValueError("夹壁搬箱尚未核验，禁止其他动作")
             if joints is None:
                 command = self.fast.action(arm_targets=poses, gripper_targets=grippers)
             else:
@@ -477,6 +508,9 @@ class Console:
                                                 transfer.measured(obs), observed=True)}
                                       for arm, transfer in self.held_objects.items()},
                      "robot_state": obs["state"], "official_task": obs["instruction"]}
+            if self.box_plan is not None:
+                state["box_move"] = {"arm": self.box_plan.arm.name, "stage": self.box_plan.stage,
+                                     "locked": self.box_locked, "last_measurement": self.box_rim}
             return state, self.frames, obs["detailed_instruction"]
 
     def report_plan(self, revision, plan, completed):
@@ -614,6 +648,10 @@ class Console:
             self.check(revision)
             start_step = self.step
             held = self.held_objects.get(arm)
+            if held is not None and getattr(held, "source_obsolete", False):
+                if box_rim_px is None:
+                    raise ValueError("搬箱后须提交新箱口四角再预演持物路线")
+                box_rim_px = box_move.remeasure(self, revision, box_rim_px)["measurement"]["box_rim_px"]
         search = search_radius_mm is not None
         if search and (not isinstance(placement, dict) or placement.get("surface") != "box"
                        or not 0 < search_radius_mm <= 30):
@@ -794,6 +832,12 @@ class Console:
                 try:
                     with self.changed:
                         self.check(revision)
+                        if self.box_locked and name not in ("report_plan", "observe_scene", "diagnose_preview",
+                                                            "execute_box_move", "measure_box_rim"):
+                            raise ValueError("搬箱阶段未完成，请复核箱体状态，不可转去执行其他动作")
+                        if name in ("preview_box_move", "measure_box_rim", "execute_box_move"):
+                            self.event("motion" if name == "execute_box_move" else "preview",
+                                       "慢层请求搬箱工具", code="box_request", tool=name, arguments=args)
                         if name in ("preview_waypoints", "preview_manipulation", "search_manipulation", "diagnose_preview"):
                             label = {"preview_waypoints": "检查自定路点", "preview_manipulation": "预演动作",
                                      "search_manipulation": "搜索邻近可达落点", "diagnose_preview": "查询预演详情"}[name]
@@ -854,7 +898,32 @@ class Console:
                         "jaw_pixels": pixel_pair, "jaw_sign": {"enum": [-1, 1]},
                         "source_height_m": number, "grasp_height_m": number, "object_height_m": number,
                         "grasp_pitch_deg": pitch, "placement": placement, "via_points": keypoints}
+        rim = {**pixel_pair, "minItems": 4, "maxItems": 4}
+        contour = {**pixel_pair, "minItems": 3, "maxItems": 32}
+        box_fields = {
+            "arm": arm, "empty_box": {"type": "boolean"}, "box_rim_px": rim,
+            "wall_grasp_px": {**pixel, "description": "近侧长壁上沿夹点，避开两侧翻盖。"},
+            "target_center_px": {**pixel, "description": "目标箱底中心在桌面高度的像素。"},
+            "target_yaw_deg": {"type": "number", "minimum": -30, "maximum": 30,
+                               "description": "箱体长边相对世界 +X 的偏角，默认 0 度。"},
+            "via_center_px": {**pixel, "description": "可选途经箱心在桌面上的像素。"},
+            "obstacles_px": {"type": "object", "properties": {item: contour for item in OBJECT_HEIGHTS},
+                             "additionalProperties": False,
+                             "description": "每件未在手中的物品给出完整外轮廓，快层外扩 3 像素复核。已持物按当前腕姿计算。"},
+        }
         return LocalPlanningTools([*common,
+            register("measure_box_rim", "只读。由当前头图的四个标注角点匹配箱沿，复测桌上箱心及偏角。",
+                     {"box_rim_px": rim}, ["box_rim_px"],
+                     lambda rev, **kw: box_move.remeasure(self, rev, **kw), visuals=True),
+            register("preview_box_move", "只读预演。仅搬空箱，另一臂保持静止。检查箱体、翻盖、持物、"
+                     "机械臂及沿途净空。全部像素使用最新原始头图。须先确认 empty_box。",
+                     box_fields, ["arm", "empty_box", "box_rim_px", "wall_grasp_px",
+                                  "target_center_px", "obstacles_px"],
+                     lambda rev, **kw: box_move.preview(self, rev, **kw), visuals=True),
+            register("execute_box_move", "执行已核对的搬箱阶段。previewed 夹壁试抬；lifted 搬至预定位置、"
+                     "放稳、松爪、撤出并复测。仅在试抬确认后继续。",
+                     {"plan_id": plan_id, "stage": {"enum": ["previewed", "lifted"]}}, ["plan_id", "stage"],
+                     lambda rev, **kw: box_move.execute(self, rev, **kw), visuals=True),
             register("preview_waypoints", "只读。由当前实测腕姿经各关键点插值，按序验证逆解。"
                      "仅用于诊断可达性，未检查持物和箱壁，不能用来执行。",
                      {"arm": arm, "waypoints": keypoints}, ["arm", "waypoints"], self.preview_waypoints),
@@ -898,7 +967,7 @@ class Console:
                      ["arm", "opening"], allow_raw(self.grip), visuals=True),
         ])
 
-    def run_task(self, revision, model, text, effort="low"):
+    def run_task(self, revision, model, text, effort=DEFAULT_EFFORT):
         def check():
             with self.changed:
                 self.check(revision)
@@ -918,7 +987,23 @@ class Console:
             state, frames, rubric = self.read(revision)
             task_context = {"operator": text, "observation": state, "official_description_and_scoring": rubric}
             held_items = (info["item"] for info in state.get("held_objects", {}).values())
-            if self.learning is not None and shoe_pack_task(text, held_items):
+            transferable = []
+            if four_item_pack_task(text):
+                if self.learning is not None:
+                    transferable = self.learning.shared_notes()
+                with self.changed:
+                    self.check(revision)
+                    head = self.fast.observe()["rgb"].get("cam_head")
+                    task_context["target_region"] = target_region(getattr(head, "shape", None))
+                demo = self.learning.packing_demo() if self.learning is not None else None
+                if demo:
+                    task_context["packing_demonstration"] = demo
+                    with self.changed:
+                        self.check(revision)
+                        self.event("review", "已读取四件装箱示范，仅提供候选抓法和条件，需按当前观测决策",
+                                   code="packing_demo_loaded")
+            elif self.learning is not None and shoe_pack_task(text, held_items):
+                transferable = self.learning.shared_notes(item="shoe", purpose="pick")
                 history = self.learning.notes("shoe", self.seed, state["layout"])
                 if history:
                     task_context["prior_shoe_trials"] = history
@@ -931,14 +1016,23 @@ class Console:
                         self.event("review", message, code="experience_loaded",
                                    runs=[row["run"] for row in support] +
                                         [entry["run"] for entry in history if "support" not in entry])
+            if transferable:
+                from robodojo_experience import LIMITS
+                task_context["portable_experience"] = {"limits": LIMITS, "entries": transferable}
+                self.event("review", f"已检索 {len(transferable)} 条跨布局候选，按当前观测重新验证",
+                           code="portable_experience_loaded", references=[e["id"] for e in transferable])
+            history_count = len(transferable) + len(task_context.get("prior_shoe_trials", [])) + int(
+                "packing_demonstration" in task_context)
             context = json.dumps(task_context, ensure_ascii=False, allow_nan=False)
-            self.event("system", f"本轮规划使用 {model} · {effort or '固定'}，带入 {len(task_context.get('prior_shoe_trials', []))} 条历史经验",
+            self.event("system", f"本轮规划使用 {model} · {effort or '固定'}，带入 {history_count} 条历史经验",
                        code="planning_context", model=model, effort=effort,
-                       history_count=len(task_context.get("prior_shoe_trials", [])))
+                       history_count=history_count)
             result = self.api.run_tools(context, frames, INSTRUCTIONS, self.tools(revision),
                                         check, on_event, model=model, schema=DECISION, effort=effort)
             with self.changed:
                 self.check(revision)
+                if result["decision"] == "done" and self.box_locked:
+                    result = {"decision": "hold", "reason": "搬箱动作或落箱复测尚未完成"}
                 if result["decision"] == "done" and self.box_release_revision == revision:
                     latest = pack_grippers(self.fast.observe()["state"], self.held_objects)
                     self.event("motion" if latest["ready"] else "fault", opening_message(latest),
@@ -1153,11 +1247,12 @@ def main():
     try:
         available_models = api.list_model_ids()
     except RuntimeError as error:
-        print(f"{error}，暂时显示原有的两个模型。", flush=True)
+        print(f"{error}，暂时使用本地候选模型列表。", flush=True)
         available_models = None
     console = Console(ArxX5FastLayer("ee"), encode_image_bit, api, args.seed, trace=trace,
                       review_directory=None if args.no_history else args.logs / "experience",
                       available_models=available_models)
+    console.robodojo_root = root
     server = ThreadingHTTPServer(("127.0.0.1", args.port), handler_for(console))
     threading.Thread(target=server.serve_forever, daemon=True).start()
     print(f"ARX X5 操控台 http://127.0.0.1:{args.port}/", flush=True)

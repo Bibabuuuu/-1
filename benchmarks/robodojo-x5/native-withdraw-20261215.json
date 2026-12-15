@@ -1,0 +1,559 @@
+{
+  "seed": 2,
+  "layout": 0,
+  "source": "native-opening-20261215/05",
+  "scope": "Release to pre-insertion staging only. Offline proposal. Same archived slow-layer prefix. Fresh official IK.",
+  "planner": {
+    "model": "gpt-6.3-astra",
+    "effort": "high",
+    "seconds": 67.422,
+    "usage": {
+      "model": "gpt-6.3-astra",
+      "requests": 1,
+      "input_tokens": 2959,
+      "output_tokens": 2226,
+      "cached_input_tokens": 0
+    },
+    "frames": [
+      "8d0d8b256af824e3f0db2b47442417bc6219fe217db82738dd1e3e9f8dfc3af1",
+      "e59f1ba9dc766ea51a54e5c1311955784ea3184ce6a99a833940bbc5391824f0",
+      "530fa9f7c85603cb09c48ef199b24d802d3a3d38ab8232edcc2c589950523a2e"
+    ],
+    "reply": {
+      "reason": "夹爪闭合轴方位约148°，锤柄长轴约58°，箱长边约1°，因此优先顺时针累计旋转57°。首选先抬高并向右适量平移，待右腕开始向右撤离后再继续靠近箱前，保持锤柄水平、夹爪闭合。终点TCP高于翻盖约51毫米，且仍在箱前偏左，兼顾后续入箱距离与箱沿可见性。备选逐渐减少横移或旋转幅度，降低双臂接近、逆解及遮挡风险。锤头实际下垂量、腕部外廓和头图投影遮挡仍有不确定性，需由快层验证持物扫掠、肘部间距及至少三条箱沿可见性。",
+      "candidates": [
+        {
+          "intent": "优先：边抬升边转锤，错峰靠近箱前高位，完成长轴对齐",
+          "delay": 13,
+          "points": [
+            [
+              -173,
+              -279,
+              994,
+              -46
+            ],
+            [
+              -74,
+              -283,
+              998,
+              -57
+            ]
+          ]
+        },
+        {
+          "intent": "稳健：减少向中心横移，保留更大的双臂间距和箱沿视野",
+          "delay": 16,
+          "points": [
+            [
+              -179,
+              -277,
+              985,
+              -42
+            ],
+            [
+              -105,
+              -274,
+              993,
+              -57
+            ]
+          ]
+        },
+        {
+          "intent": "偏左高位：在箱前左侧完成对齐，适度向箱方向推进，减少中央遮挡",
+          "delay": 18,
+          "points": [
+            [
+              -191,
+              -272,
+              986,
+              -40
+            ],
+            [
+              -136,
+              -246,
+              996,
+              -57
+            ]
+          ]
+        },
+        {
+          "intent": "保守：短程斜向抬升并完成转向，保持在右腕撤离通道之外",
+          "delay": 10,
+          "points": [
+            [
+              -159,
+              -274,
+              980,
+              -57
+            ]
+          ]
+        },
+        {
+          "intent": "最小动作备选：主要在原持物区域抬升和预旋转，限制横移及腕部扫掠",
+          "delay": 5,
+          "points": [
+            [
+              -205,
+              -275,
+              965,
+              -42
+            ]
+          ]
+        }
+      ]
+    },
+    "selected_index": 2,
+    "hashes": {
+      "answer.json": "223efb31e49442192303655c59887f87a7cc16bf7aba80b9355eb92aecf10f50",
+      "input.json": "e4ea1e772bc8e417663b42e19767d51caecc2de29ba68a44097e968442751047",
+      "responses.jsonl": "9a4277728ab8f83e973e12a6d3ea8c4177c7ff769b05899ae87d3def70432238",
+      "screen.json": "e587c61c486e0040263d55bf13a7c19bb505999f0c68505f11a0a24477c3c8a5",
+      "timing.jsonl": "d018e5e250e58cc89cd599f77a14d326c0b7f2074c8fc11a77b10af662be2981"
+    }
+  },
+  "offline": [
+    {
+      "index": 0,
+      "ok": false,
+      "steps": 43,
+      "reason": "撤腕后手臂仍遮挡箱口，预计可见过半的箱沿少于三条"
+    },
+    {
+      "index": 1,
+      "ok": false,
+      "steps": 36,
+      "reason": "载荷与手臂遮挡箱沿 [10, 32, 32, 0]"
+    },
+    {
+      "index": 2,
+      "ok": true,
+      "steps": 33,
+      "reason": null
+    },
+    {
+      "index": 3,
+      "ok": true,
+      "steps": 23,
+      "reason": null
+    },
+    {
+      "index": 4,
+      "ok": true,
+      "steps": 17,
+      "reason": null
+    }
+  ],
+  "comparison": {
+    "steps_saved": 33,
+    "tail_reduction_percent": 31.13,
+    "remaining": 921,
+    "terminal_box_delta_mm": 0.23,
+    "terminal_tcp_delta_mm": {
+      "left": 0.5923,
+      "right": 0.0612
+    },
+    "same_route_deltas": [
+      {
+        "segment": "prefix",
+        "arm": "left",
+        "samples": 307,
+        "max_delta_mm": 0.0
+      },
+      {
+        "segment": "prefix",
+        "arm": "right",
+        "samples": 307,
+        "max_delta_mm": 0.0732
+      },
+      {
+        "segment": "withdraw",
+        "arm": "right",
+        "samples": 73,
+        "max_delta_mm": 0.0615
+      },
+      {
+        "segment": "staging",
+        "arm": "left",
+        "samples": 33,
+        "max_delta_mm": 0.0003
+      },
+      {
+        "segment": "end",
+        "arm": "left",
+        "samples": 1,
+        "max_delta_mm": 0.6308
+      },
+      {
+        "segment": "end",
+        "arm": "right",
+        "samples": 1,
+        "max_delta_mm": 0.0612
+      }
+    ],
+    "observed_seconds_saved": {
+      "release_to_start": 0.001,
+      "movement_and_checks": 7.328,
+      "release_through_checks": 7.329
+    }
+  },
+  "paired": {
+    "run": "paired01",
+    "mode": "paired",
+    "official": {
+      "layout_id": 0,
+      "success": false,
+      "score": 0.0
+    },
+    "checked_actions": 379,
+    "post_release_steps": 73,
+    "delay": 18,
+    "left_steps": 33,
+    "first_left_action": 325,
+    "last_left_action": 357,
+    "motion": {
+      "both_gt_0_5mm": 34,
+      "both_gt_1mm": 33,
+      "first": 325,
+      "last": 358,
+      "both_gt_2mm": 33,
+      "both_gt_3mm": 33
+    },
+    "left_settling_mm": 0.5241,
+    "timing_s": {
+      "release_to_start": 1.531,
+      "movement_and_checks": 18.047,
+      "release_through_checks": 19.578
+    },
+    "grip": {
+      "samples": 307,
+      "after_release": 73,
+      "width_mm": [
+        11.454,
+        11.455
+      ],
+      "min_tracked": 48,
+      "max_median_px": 0.238,
+      "max_p90_px": 0.464
+    },
+    "right_width_mm": 88.81,
+    "left_start_tcp_mm": [
+      -236.54,
+      -274.99,
+      901.69
+    ],
+    "left_end_tcp_mm": [
+      -136.06,
+      -245.95,
+      995.98
+    ],
+    "yaw_change_deg": -56.985,
+    "rim": {
+      "center_xy_m": [
+        -0.00021,
+        -0.10545
+      ],
+      "yaw_deg": 0.82,
+      "box_rim_px": [
+        [
+          266.48,
+          258.95
+        ],
+        [
+          374.52,
+          257.56
+        ],
+        [
+          365.47,
+          183.04
+        ],
+        [
+          273.02,
+          184.06
+        ]
+      ],
+      "edge_count": 4,
+      "mean_error_px": 0.25,
+      "center_delta_mm": 0.51
+    },
+    "stability": {
+      "first": 367,
+      "last": 379,
+      "observations": 13,
+      "min_visible_edges": 4,
+      "maximum_pairwise_center_mm": 0.388,
+      "yaw_range_deg": 0.281
+    },
+    "readback_sweep": {
+      "samples": 152,
+      "gaps_mm": {
+        "left": {
+          "wall": 58.71,
+          "table": 58.5,
+          "stand_0": 110.65,
+          "stand_1": 221.27,
+          "stand_2": 163.98,
+          "stand_3": 144.11,
+          "electric_toothbrush": 98.82,
+          "shoe": 349.34,
+          "car": 246.21
+        },
+        "right": {
+          "wall": 6.22,
+          "table": 55.83,
+          "stand_0": 105.74,
+          "stand_1": 158.67,
+          "stand_2": 84.09,
+          "stand_3": 72.95,
+          "electric_toothbrush": 167.32,
+          "shoe": 72.83,
+          "car": 108.82
+        },
+        "arms": 75.82,
+        "hammer": {
+          "box": 21.75,
+          "electric_toothbrush": 90.68,
+          "shoe": 347.08,
+          "car": 231.19,
+          "stand_0": 109.68,
+          "stand_1": 165.3,
+          "stand_2": 187.0,
+          "stand_3": 223.98,
+          "right": 62.65
+        }
+      },
+      "visible_of_32": [
+        25,
+        32,
+        32,
+        15
+      ]
+    },
+    "hashes": {
+      "actions.jsonl": "6bd5b6b3d6b31f3388f480d4e9d9b9db09d13512290d3dd9d89abcb823b121ab",
+      "box_preview.json": "9e9bc8ef8a0dbfdec8f95d7f92c36478b3c628411bd8d6f76bc304e128a58af6",
+      "candidates.jsonl": "9ced72331a2232e3222ea5ff1d1ce6bca1d1cc895ab7acd32651be4efcd0c5ac",
+      "choice.json": "7b7e23cfa146e34243aae8ae84ec8e89a999cfbef9e13c9a3275c594eac1ead1",
+      "end.json": "8d86ca97271024f95d44f8447303d1b9c3b0b2670ecdb76969cd7e07e7a55246",
+      "events.jsonl": "b46c83549056be576f0e91bf0e486cf4715b551e4e1c157ec514f1dff87e75df",
+      "fixed.jsonl": "e4befc51cf8b64f66b3de38259070e5bdb0347914621188a34cec296eb6abd5a",
+      "grip.jsonl": "5a5ee1ec76c97e1a44b3623c349f4acf0a1f533f7956aa8b7b47b16141f525f2",
+      "handoff.jsonl": "18ca50fb42df1f735b302eccc26d2a700cf6f5e242e41688a69c70f504d1be7b",
+      "hold_plan_1.json": "2feb2ca60abe6f715b7eb53b5f6122319ad5ecc317f688bae1d876a4d612ff9c",
+      "ik.jsonl": "988fb3392af678246fcf6d187b2a104076d02d73ea949f302f496a8e117d3219",
+      "mode.json": "9b0f4dfefb335bad0004bdba0eda7a14789c3581c3a41dcd0d7bd1ba742cbada",
+      "preflight.json": "ff547d25aa8a0313164edd32ed6dc34978e74abad3fc61f30df4d89906fab436",
+      "preview.json": "c657d6b6577ac7e1291af6d95bfe6fbc60abb0cad641c562e1fc9d33f83b8db7",
+      "rim.jsonl": "2cdc192cf3289fcce1e8888b506cfb642bde96618ce00f210323301e09d4aca4",
+      "source_hashes.json": "f13c1c742050fe0f862ca744f5d4b21a673fd58a753c3d314829b45fa1da34b7",
+      "stages.jsonl": "2844b575646f3d95955eff4b52b0219db0c46793e9808086252e290094789c55",
+      "states.jsonl": "c3fdf116c3ecb22248945c429c10361ac1f5bd03ca578758fa5ed32c6c743712",
+      "sweep.jsonl": "875904ae482b484651e4ee60da2b3d35f69b70f89c53b989d08aa46fd3790297",
+      "timing.jsonl": "8b60ecdff0e748e189a873b829f0b51a200c1aa735be92d8b268f5de2306341a"
+    }
+  },
+  "serial": {
+    "run": "serial02",
+    "mode": "serial",
+    "official": {
+      "layout_id": 0,
+      "success": false,
+      "score": 0.0
+    },
+    "checked_actions": 412,
+    "post_release_steps": 106,
+    "delay": 73,
+    "left_steps": 33,
+    "first_left_action": 380,
+    "last_left_action": 412,
+    "motion": {
+      "both_gt_0_5mm": 0,
+      "both_gt_1mm": 0,
+      "first": null,
+      "last": null,
+      "both_gt_2mm": 0,
+      "both_gt_3mm": 0
+    },
+    "left_settling_mm": null,
+    "timing_s": {
+      "release_to_start": 1.532,
+      "movement_and_checks": 25.375,
+      "release_through_checks": 26.907
+    },
+    "grip": {
+      "samples": 340,
+      "after_release": 106,
+      "width_mm": [
+        11.454,
+        11.4549
+      ],
+      "min_tracked": 50,
+      "max_median_px": 0.242,
+      "max_p90_px": 0.467
+    },
+    "right_width_mm": 88.81,
+    "left_start_tcp_mm": [
+      -236.54,
+      -274.99,
+      901.69
+    ],
+    "left_end_tcp_mm": [
+      -136.59,
+      -246.21,
+      995.92
+    ],
+    "yaw_change_deg": -56.804,
+    "rim": {
+      "center_xy_m": [
+        -0.00044,
+        -0.10544
+      ],
+      "yaw_deg": 1.0,
+      "box_rim_px": [
+        [
+          266.48,
+          259.09
+        ],
+        [
+          374.53,
+          257.4
+        ],
+        [
+          365.22,
+          182.93
+        ],
+        [
+          272.77,
+          184.17
+        ]
+      ],
+      "edge_count": 4,
+      "mean_error_px": 0.29,
+      "center_delta_mm": 0.63
+    },
+    "stability": {
+      "first": 400,
+      "last": 412,
+      "observations": 13,
+      "min_visible_edges": 4,
+      "maximum_pairwise_center_mm": 0.355,
+      "yaw_range_deg": 0.197
+    },
+    "readback_sweep": {
+      "samples": 218,
+      "gaps_mm": {
+        "left": {
+          "wall": 58.81,
+          "table": 58.5,
+          "stand_0": 110.65,
+          "stand_1": 221.29,
+          "stand_2": 163.99,
+          "stand_3": 144.27,
+          "electric_toothbrush": 98.82,
+          "shoe": 349.99,
+          "car": 246.21
+        },
+        "right": {
+          "wall": 6.25,
+          "table": 55.83,
+          "stand_0": 105.74,
+          "stand_1": 158.68,
+          "stand_2": 84.08,
+          "stand_3": 72.93,
+          "electric_toothbrush": 167.26,
+          "shoe": 72.83,
+          "car": 108.82
+        },
+        "arms": 118.55,
+        "hammer": {
+          "box": 21.59,
+          "electric_toothbrush": 90.68,
+          "shoe": 347.63,
+          "car": 231.75,
+          "stand_0": 109.68,
+          "stand_1": 165.34,
+          "stand_2": 187.08,
+          "stand_3": 224.06,
+          "right": 125.81
+        }
+      },
+      "visible_of_32": [
+        25,
+        32,
+        32,
+        15
+      ],
+      "spread_visible_of_32": [
+        32,
+        32,
+        32,
+        32
+      ]
+    },
+    "hashes": {
+      "actions.jsonl": "76043ac11acbabc68d658bd6daa7a303ed224769066c93cfb6c10914ea9ecfff",
+      "box_preview.json": "8bc1b5f3253eafc45d00f626ecfb980d9e1637b0f2f1991533f59179ef5b0d24",
+      "candidates.jsonl": "18cb2e3fc1422a0e50d31085b7d033442a6706d2447d45228fd36317164aa81a",
+      "choice.json": "f2f6e1df5146eb559454005e1c43cf228eea54969160cbbf6b214c70ed7697d9",
+      "end.json": "0b0b6158427ee3e7abf0a935fdc3c7254e51c9a2252489d2c570192840de10ca",
+      "events.jsonl": "e085cc2695112a8bef5dff248d9dd5938b59302492d311521dc8710df2bec9d8",
+      "fixed.jsonl": "ba0395f6857f11fc4bd4fd18da5fed5b66021231d516b83d74657f94d8b348af",
+      "grip.jsonl": "e9111cccf5ef2a6fe85aa072e0b2c27949c596cd2218befdb8a8c0a7b360ed17",
+      "handoff.jsonl": "af379bcd071a15ec6dd47d5c4bf05d6b9d9caac38a54946f699307f780fd8aa2",
+      "hold_plan_1.json": "2feb2ca60abe6f715b7eb53b5f6122319ad5ecc317f688bae1d876a4d612ff9c",
+      "ik.jsonl": "181461d65ce102a531ac0500007cf9a299c318b50a36ad9d2e4c4a72ae466ccf",
+      "mode.json": "2beb0f40eb7910f3116873f039bedac73660e56535d5a22b3cee349efa4af650",
+      "preflight.json": "ae9a170163463564c4d9cfa171603303cb3d9f7190c19d91de7b36a73f69b3db",
+      "preview.json": "b7b40cfcf6ad1f3ed845697e03aa86b095a8a3d182a96544cd149d4e8c942a0a",
+      "rim.jsonl": "d9b1f255ae381e438cb4a618665f184d251940f8b3869262a4749c01e70007b0",
+      "source_hashes.json": "f13c1c742050fe0f862ca744f5d4b21a673fd58a753c3d314829b45fa1da34b7",
+      "stages.jsonl": "601d8acf2a53a0a57ca55ea61eab51ddfad7ee90204105050982f5bf0dcf7ff6",
+      "states.jsonl": "6e6e0f7ceb53f48d57fe01eee2184833e28ebc44a0f4e1d01b5f7e099714efec",
+      "sweep.jsonl": "4adf5abafd9641c314373f8e7002ed32540a6806715584f722faab4421ebfdd1",
+      "timing.jsonl": "00d8c795cddbf6bc5a43a8458f42833d95ab2cc95fd6c651469f064e7de5a32e"
+    }
+  },
+  "stopped_before_release": [
+    {
+      "run": "serial01",
+      "official": {
+        "layout_id": 0,
+        "success": false,
+        "score": 0.0
+      },
+      "step": 235,
+      "stop": "close 箱口角点偏移 6.4 mm 超出路径预留",
+      "tolerance_mm": 6.0,
+      "recheck": [
+        {
+          "step": 234,
+          "edges": 3,
+          "max_corner_mm_rounded_source": 3.76
+        },
+        {
+          "step": 235,
+          "edges": 3,
+          "max_corner_mm_rounded_source": 6.378
+        }
+      ],
+      "hashes": {
+        "actions.jsonl": "b3e91cd170acf64c1fa96f3bf9838d1d744f9abfdf9b6e2ac9a818a284e91729",
+        "box_preview.json": "4987c6ba39b29a57e718d00b603d814565f96fe2036c72cbf38b573f1cd530eb",
+        "candidates.jsonl": "930b5504240b1cd7380da6774717f262e4449b1aac99e21308ae02e0ac85bb26",
+        "choice.json": "ca27382ea1f09b155644e3853d00ed54da3f6b1b205ddd18eba0b6c3b213da3a",
+        "end.json": "09a586a918b3d499a7a2ad12cd4977180984d7700d7fa8a69088586ac1fa0134",
+        "events.jsonl": "56a6cd6db273323c78e61f49fea82b247e662b05416c585c1bd2e69ad864fb50",
+        "fixed.jsonl": "d1326dfcb7e85bcb5867b195c3dbb5c8127fee201ef1b1c6636b5374cfa500ce",
+        "grip.jsonl": "f29be338d24d102ddce3b651fccff041caf149e699297dfc874d03e8823de3d4",
+        "handoff.jsonl": "91e14e8cbf73690610b492fc05706f4c3188b1acd2a41245ed6b5607066833e8",
+        "hold_plan_1.json": "2feb2ca60abe6f715b7eb53b5f6122319ad5ecc317f688bae1d876a4d612ff9c",
+        "ik.jsonl": "1a01f0194e723664b93f85025a97d9eb320649eb7b753e0a92313a5dd2d2053a",
+        "mode.json": "2beb0f40eb7910f3116873f039bedac73660e56535d5a22b3cee349efa4af650",
+        "preview.json": "0f7e9c343311524f74212846ca4479a9f27435db920d688e03cad0d6c98dd81f",
+        "source_hashes.json": "f13c1c742050fe0f862ca744f5d4b21a673fd58a753c3d314829b45fa1da34b7",
+        "stages.jsonl": "b59695f228e5ec71f332255f348d2761af8958939e7c054272648d67d8a71056",
+        "states.jsonl": "66b50353893ba1978cf64ed5a01709c2c318002954fd6e64f7222dc7d4cf4265",
+        "stop.jsonl": "0cdd98aad774be7b1a62a996191c7b38860e02877436cfb16f470b02ea8f3e7a"
+      }
+    }
+  ]
+}

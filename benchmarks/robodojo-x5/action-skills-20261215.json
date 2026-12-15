@@ -1,0 +1,1472 @@
+{
+  "controls": [
+    {
+      "seed": 0,
+      "action": {
+        "op": "box_lift",
+        "arm": "left",
+        "wall_grasp_px": [
+          276,
+          213
+        ],
+        "target_xy_mm": [
+          0,
+          -105
+        ]
+      },
+      "ok": false,
+      "reason": "桌面轮廓各向外扩 3 px 后，落箱区占用或间隙不足，需清障或换位，shoe (3.6 mm)。请改路线、换落点或先清障",
+      "lift_steps": null,
+      "full_preview": null
+    },
+    {
+      "seed": 0,
+      "action": {
+        "op": "box_lift",
+        "arm": "left",
+        "wall_grasp_px": [
+          276,
+          213
+        ],
+        "target_xy_mm": [
+          -6.5943,
+          -83.808
+        ]
+      },
+      "ok": true,
+      "reason": null,
+      "lift_steps": 130,
+      "full_preview": 270
+    },
+    {
+      "seed": 2,
+      "action": {
+        "op": "box_lift",
+        "arm": "right",
+        "wall_grasp_px": [
+          326,
+          220
+        ],
+        "target_xy_mm": [
+          0,
+          -105
+        ]
+      },
+      "ok": false,
+      "reason": "落箱区占用或间隙不足，需清障或换位，hammer (-15.8 mm)",
+      "lift_steps": null,
+      "full_preview": null
+    }
+  ],
+  "failed_edit": {
+    "run": "edit01",
+    "requested_edit": true,
+    "assessment": {
+      "ready": false,
+      "executed_actions": 0,
+      "calls": 9
+    },
+    "model": {
+      "model": "gpt-6.3-astra",
+      "requests": 10,
+      "input_tokens": 38563,
+      "output_tokens": 1118,
+      "cached_input_tokens": 28347
+    },
+    "planner_decision": {
+      "result": "hold",
+      "plan_id": "",
+      "reason": "已保留原版并修改技能副本，但离线预演均因数值范围校验失败，未生成有效预演编号。九次调用额度已用尽，无法确认姿态、净空、可见性及双臂耗时满足要求。未执行实际运动。"
+    },
+    "rejected_previews": 6,
+    "reasons": [
+      "需要有限且在范围内的数值"
+    ],
+    "host_error": "NumPy scalars at the route input failed the native numeric type check.",
+    "hashes": {
+      "answer.json": "da7f5b6a9a56d7bfb65e55d71e22d9e91ed93e3af6a97848d607db7f7a870859",
+      "assessment.json": "38353fbcc0ed8144bb4ccb36a6743643069d08b2dfb410aa827112e84331dbe3",
+      "calls.jsonl": "4588d8c95a6fd36c7d9b821aea79fd86ff612197435efff72ab4ad611260adcd",
+      "input.json": "0345b4a94629fb0efccad19d826bf2eb2eab517226d848eb1b13c618c3067575",
+      "responses.jsonl": "ef6f1f1088fce6d32fc8d18a4ebfac8ebe77247c448bddaacf9d942f5fbd63f9"
+    },
+    "source_sha256": "a2ce2b5c64d0ae955912c08980fb883da56e9bcd71e1ebe935feb640b501f1f3"
+  },
+  "edit": {
+    "run": "edit02",
+    "requested_edit": true,
+    "assessment": {
+      "ready": true,
+      "executed_actions": 0,
+      "calls": 5,
+      "original": "3e135e17a5d8f035b5ae33999ad4cc1757ae874d1cb0fe097ec89ad97d62fb7b",
+      "version": "84b32739ba4970dce47daf7d278dc12edc32e34658733cca606ba1db1620a85f",
+      "first_segment_combined": true,
+      "edited": true,
+      "steps": 73,
+      "left_steps": 37,
+      "delay": 0,
+      "rise_mm": 93.307,
+      "approach_mm": 91.44,
+      "jaw_error_deg": 0.02
+    },
+    "cross": [
+      {
+        "code": 1,
+        "goal": 1,
+        "ok": false,
+        "reason": "持物扫掠 26/152: 持物与箱壁或翻盖 间隙不足 6.0 mm，样本 0，需 6 mm",
+        "min_box_mm": null
+      },
+      {
+        "code": 1,
+        "goal": 2,
+        "ok": false,
+        "reason": "持物扫掠 30/152: 持物与箱壁或翻盖 间隙不足 5.9 mm，样本 0，需 6 mm",
+        "min_box_mm": null
+      },
+      {
+        "code": 2,
+        "goal": 1,
+        "ok": false,
+        "reason": "持物扫掠 49/174: 持物与箱壁或翻盖 间隙不足 5.0 mm，样本 0，需 6 mm",
+        "min_box_mm": null
+      },
+      {
+        "code": 2,
+        "goal": 2,
+        "ok": true,
+        "reason": null,
+        "min_box_mm": 16.01
+      }
+    ],
+    "same_goal_controls": {
+      "source": "offline host comparisons",
+      "new_commands_sent": 0,
+      "cases": {
+        "withdraw_only": {
+          "ok": true,
+          "reason": null,
+          "steps": 73,
+          "commands_sha256": "c41e92db1d090b6d567dc2947bd19468ef2aac0338cdf7a94f7e9f33f598b291",
+          "parts": [
+            {
+              "op": "withdraw",
+              "arm": "right",
+              "steps": 73,
+              "moving_steps": 61
+            }
+          ],
+          "min_box_mm": 54.34
+        },
+        "direct": {
+          "ok": false,
+          "reason": "持物扫掠 24/155: 持物与箱壁或翻盖 间隙不足 5.8 mm，样本 0，需 6 mm",
+          "steps": null,
+          "commands_sha256": null,
+          "parts": null,
+          "min_box_mm": null
+        },
+        "raise_then_shift": {
+          "ok": true,
+          "reason": null,
+          "steps": 73,
+          "commands_sha256": "cb13c12967fcb6aa05b7ce6a0697e08ed2302be49ac5e499de9102aa2d13bb47",
+          "parts": [
+            {
+              "op": "withdraw",
+              "arm": "right",
+              "steps": 73,
+              "moving_steps": 61
+            },
+            {
+              "op": "move",
+              "arm": "left",
+              "steps": 43,
+              "delay": 0,
+              "name": "raise_then_shift",
+              "version": "3e135e17a5d8f035b5ae33999ad4cc1757ae874d1cb0fe097ec89ad97d62fb7b",
+              "mode": "builtin",
+              "parent": null,
+              "points": [
+                [
+                  -236.53854549830302,
+                  -274.9875392234169,
+                  995.0,
+                  0.0
+                ],
+                [
+                  -183.0,
+                  -185.0,
+                  995.0,
+                  -58.0
+                ]
+              ]
+            }
+          ],
+          "min_box_mm": 31.18
+        },
+        "edited": {
+          "ok": true,
+          "reason": null,
+          "steps": 73,
+          "commands_sha256": "2713c3d79e552ea7b9842f836811c636396b9982c55de86a218c3e5f8cd0b302",
+          "parts": [
+            {
+              "op": "withdraw",
+              "arm": "right",
+              "steps": 73,
+              "moving_steps": 61
+            },
+            {
+              "op": "move",
+              "arm": "left",
+              "steps": 37,
+              "delay": 0,
+              "name": "draft_84b32739ba49",
+              "version": "84b32739ba4970dce47daf7d278dc12edc32e34658733cca606ba1db1620a85f",
+              "mode": "edited",
+              "parent": "3e135e17a5d8f035b5ae33999ad4cc1757ae874d1cb0fe097ec89ad97d62fb7b",
+              "points": [
+                [
+                  -232.2554618584388,
+                  -267.7885360855435,
+                  974.472519809006,
+                  -4.64
+                ],
+                [
+                  -183.0,
+                  -185.0,
+                  995.0,
+                  -58.0
+                ]
+              ]
+            }
+          ],
+          "min_box_mm": 16.01
+        },
+        "new": {
+          "ok": true,
+          "reason": null,
+          "steps": 73,
+          "commands_sha256": "2713c3d79e552ea7b9842f836811c636396b9982c55de86a218c3e5f8cd0b302",
+          "parts": [
+            {
+              "op": "withdraw",
+              "arm": "right",
+              "steps": 73,
+              "moving_steps": 61
+            },
+            {
+              "op": "move",
+              "arm": "left",
+              "steps": 37,
+              "delay": 0,
+              "name": "draft_d07a91b9d68e",
+              "version": "d07a91b9d68e4c676df009333efbf92461a0dd5f13525038a9d7ee40962d12ab",
+              "mode": "new",
+              "parent": null,
+              "points": [
+                [
+                  -232.2554618584388,
+                  -267.7885360855435,
+                  974.472519809006,
+                  -4.64
+                ],
+                [
+                  -183.0,
+                  -185.0,
+                  995.0,
+                  -58.0
+                ]
+              ]
+            }
+          ],
+          "min_box_mm": 16.01
+        },
+        "points": {
+          "ok": true,
+          "reason": null,
+          "steps": 73,
+          "commands_sha256": "2713c3d79e552ea7b9842f836811c636396b9982c55de86a218c3e5f8cd0b302",
+          "parts": [
+            {
+              "op": "withdraw",
+              "arm": "right",
+              "steps": 73,
+              "moving_steps": 61
+            },
+            {
+              "op": "move",
+              "arm": "left",
+              "steps": 37,
+              "delay": 0,
+              "mode": "points",
+              "points": [
+                [
+                  -232.2554618584388,
+                  -267.7885360855435,
+                  974.472519809006,
+                  -4.64
+                ],
+                [
+                  -183.0,
+                  -185.0,
+                  995.0,
+                  -58.0
+                ]
+              ]
+            }
+          ],
+          "min_box_mm": 16.01
+        }
+      }
+    },
+    "model": {
+      "model": "gpt-6.3-astra",
+      "requests": 6,
+      "input_tokens": 22741,
+      "output_tokens": 833,
+      "cached_input_tokens": 19554
+    },
+    "tool_calls": [
+      {
+        "tool": "read_skill",
+        "arguments": {
+          "name": "raise_then_shift"
+        },
+        "ok": true
+      },
+      {
+        "tool": "save_skill",
+        "arguments": {
+          "source": "def raise_shift_turn(start, goal):\n    mid = (start[0] + (goal[0] - start[0]) * 0.4, start[1] + (goal[1] - start[1]) * 0.4, start[2] + (goal[2] - start[2]) * 0.65, start[3] + (goal[3] - start[3]) * 0.45)\n    return [mid, goal]\n",
+          "parent": "3e135e17a5d8f035b5ae33999ad4cc1757ae874d1cb0fe097ec89ad97d62fb7b"
+        },
+        "ok": true
+      },
+      {
+        "tool": "preview_actions",
+        "arguments": {
+          "actions": [
+            {
+              "op": "withdraw",
+              "arm": "right"
+            },
+            {
+              "op": "move",
+              "arm": "left",
+              "skill": "draft_f5e2c08cfaa1",
+              "goal": [
+                -178,
+                -174,
+                978,
+                -58
+              ]
+            }
+          ]
+        },
+        "ok": false
+      },
+      {
+        "tool": "save_skill",
+        "arguments": {
+          "source": "def raise_shift_turn(start, goal):\n    mid = (start[0] + (goal[0] - start[0]) * 0.08, start[1] + (goal[1] - start[1]) * 0.08, start[2] + (goal[2] - start[2]) * 0.78, start[3] + (goal[3] - start[3]) * 0.08)\n    return [mid, goal]\n",
+          "parent": "3e135e17a5d8f035b5ae33999ad4cc1757ae874d1cb0fe097ec89ad97d62fb7b"
+        },
+        "ok": true
+      },
+      {
+        "tool": "preview_actions",
+        "arguments": {
+          "actions": [
+            {
+              "op": "withdraw",
+              "arm": "right"
+            },
+            {
+              "op": "move",
+              "arm": "left",
+              "skill": "draft_84b32739ba49",
+              "goal": [
+                -183,
+                -185,
+                995,
+                -58
+              ]
+            }
+          ]
+        },
+        "ok": true
+      }
+    ],
+    "hashes": {
+      "answer.json": "961bd43114131153eb71a66f9f8bb09e53139868970a6c50414de5e9b7ccbd36",
+      "assessment.json": "b99a8196462a08e7638ef316c5036ec3ae481596db810970efceeb6dbd1bb1d7",
+      "calls.jsonl": "b91d57a1493bb10f53d84717d17d1463fcc148a7e3eb33bf27b5a347048a565d",
+      "input.json": "0345b4a94629fb0efccad19d826bf2eb2eab517226d848eb1b13c618c3067575",
+      "responses.jsonl": "ed6261429202320fb95b2f629f47a2b9f24f4914c8a186ccc78fc21b8371b01a"
+    }
+  },
+  "native": [
+    {
+      "run": "open01",
+      "seed": 2,
+      "layout": 0,
+      "ready_item_required": false,
+      "goal": "你在 RoboDojo 的 ARX X5 官方仿真中操控两只手。目标是让空箱在两臂共用区放稳，长边朝世界 X（允许偏差5度），不要压住物品。结束时双手离开箱壁，箱沿可复测，桌上物品安全，若持有物品继续握稳，不装箱、不放物。",
+      "context_sources": [
+        "revalidated opening silhouettes and rim",
+        "advisory prior box-wall contact fractions",
+        "current head and wrist RGB and arm state"
+      ],
+      "checked_actions": 255,
+      "official": {
+        "layout_id": 0,
+        "success": false,
+        "score": 0.0
+      },
+      "model": {
+        "model": "gpt-6.3-astra",
+        "requests": 10,
+        "input_tokens": 65413,
+        "output_tokens": 623,
+        "cached_input_tokens": 51184
+      },
+      "effort": "high",
+      "planning_seconds": 27.846,
+      "workspace_steps": 255,
+      "ik": 4,
+      "tool_sequence": [
+        {
+          "step": 0,
+          "tool": "preview_actions",
+          "arguments": {
+            "actions": [
+              {
+                "op": "box_lift",
+                "arm": "right",
+                "wall_grasp_px": [
+                  321.3,
+                  218.98
+                ],
+                "target_xy_mm": [
+                  26,
+                  -81
+                ]
+              }
+            ]
+          },
+          "ok": false,
+          "reason": "桌面轮廓各向外扩 3 px 后，落箱区占用或间隙不足，需清障或换位，hammer (2.3 mm)。请改路线、换落点或先清障"
+        },
+        {
+          "step": 0,
+          "tool": "preview_actions",
+          "arguments": {
+            "actions": [
+              {
+                "op": "box_lift",
+                "arm": "right",
+                "wall_grasp_px": [
+                  321.3,
+                  218.98
+                ],
+                "target_xy_mm": [
+                  28,
+                  -79
+                ],
+                "yaw_deg": 3.3
+              }
+            ]
+          },
+          "ok": true,
+          "plan_id": "41422a6305901049cc37",
+          "steps": 132,
+          "commands_sha256": "8831b59e01449fd80f3c2aec630b226dc2a6554895776792590769ad56edb39c"
+        },
+        {
+          "step": 0,
+          "tool": "preview_actions",
+          "arguments": {
+            "actions": [
+              {
+                "op": "box_lift",
+                "arm": "right",
+                "wall_grasp_px": [
+                  321.3,
+                  218.98
+                ],
+                "target_xy_mm": [
+                  25,
+                  -85
+                ],
+                "yaw_deg": 3.5
+              }
+            ]
+          },
+          "ok": true,
+          "plan_id": "0255d9287c066820b564",
+          "steps": 132,
+          "commands_sha256": "8831b59e01449fd80f3c2aec630b226dc2a6554895776792590769ad56edb39c"
+        },
+        {
+          "step": 0,
+          "tool": "preview_actions",
+          "arguments": {
+            "actions": [
+              {
+                "op": "box_lift",
+                "arm": "right",
+                "wall_grasp_px": [
+                  321.3,
+                  218.98
+                ],
+                "target_xy_mm": [
+                  26,
+                  -85
+                ],
+                "yaw_deg": 3
+              }
+            ]
+          },
+          "ok": true,
+          "plan_id": "3e66299e59f300b63d0a",
+          "steps": 132,
+          "commands_sha256": "8831b59e01449fd80f3c2aec630b226dc2a6554895776792590769ad56edb39c"
+        },
+        {
+          "step": 132,
+          "tool": "execute_preview",
+          "arguments": {
+            "plan_id": "3e66299e59f300b63d0a"
+          },
+          "ok": true
+        },
+        {
+          "step": 132,
+          "tool": "preview_actions",
+          "arguments": {
+            "actions": [
+              {
+                "op": "carry_box"
+              }
+            ]
+          },
+          "ok": true,
+          "plan_id": "a2ac99ea53f38e21ffba",
+          "steps": 50,
+          "commands_sha256": "a33c495b65e4ee3c5c094d9415af546a1dce51704711e24105d30fd320d655bb"
+        },
+        {
+          "step": 182,
+          "tool": "execute_preview",
+          "arguments": {
+            "plan_id": "a2ac99ea53f38e21ffba"
+          },
+          "ok": true
+        },
+        {
+          "step": 182,
+          "tool": "preview_actions",
+          "arguments": {
+            "actions": [
+              {
+                "op": "withdraw",
+                "arm": "right"
+              }
+            ]
+          },
+          "ok": true,
+          "plan_id": "8c83f15a130239c6ea8e",
+          "steps": 73,
+          "commands_sha256": "aee30659e0edfd204758fc187b34da53031b64d8a7f15670820011b4eb47d1d8",
+          "parts": [
+            {
+              "op": "withdraw",
+              "arm": "right",
+              "steps": 73,
+              "moving_steps": 61
+            }
+          ]
+        },
+        {
+          "step": 255,
+          "tool": "execute_preview",
+          "arguments": {
+            "plan_id": "8c83f15a130239c6ea8e"
+          },
+          "ok": true
+        }
+      ],
+      "simultaneous_tcp_gt_0_5mm": 0,
+      "paired_moves": [],
+      "grip": null,
+      "planner_decision": {
+        "decision": "done",
+        "reason": "空箱已放稳在双臂共用区，复测箱底中心为（25.59，-85.36）毫米，长边偏航角4.01°，符合5°以内的要求。箱沿四边均可复测，双手已撤离箱壁并张开，均未持物。四件物品仍在桌面，未被箱体压住。共执行255步，剩余1045步。"
+      },
+      "outcome": {
+        "reached": true,
+        "phase": "free",
+        "empty_hands_open": true,
+        "measurement": {
+          "center_xy_m": [
+            0.02559,
+            -0.08537
+          ],
+          "yaw_deg": 4.01,
+          "box_rim_px": [
+            [
+              284.9,
+              251.19
+            ],
+            [
+              390.23,
+              244.67
+            ],
+            [
+              374.64,
+              173.69
+            ],
+            [
+              284.14,
+              178.49
+            ]
+          ],
+          "edge_count": 4,
+          "mean_error_px": 0.31,
+          "center_delta_mm": 0.0
+        },
+        "endpoint": {
+          "samples": 3,
+          "gaps_mm": {
+            "left": {
+              "wall": 131.72,
+              "table": 58.5,
+              "stand_0": 110.65,
+              "stand_1": 225.41,
+              "stand_2": 243.44,
+              "stand_3": 329.26,
+              "electric_toothbrush": 97.33,
+              "hammer": 82.33,
+              "shoe": 508.67,
+              "car": 383.14
+            },
+            "right": {
+              "wall": 97.49,
+              "table": 58.5,
+              "stand_0": 105.74,
+              "stand_1": 220.43,
+              "stand_2": 236.5,
+              "stand_3": 180.76,
+              "electric_toothbrush": 409.09,
+              "hammer": 287.23,
+              "shoe": 72.83,
+              "car": 108.83
+            },
+            "arms": 418.98
+          },
+          "visible_of_32": [
+            32,
+            32,
+            32,
+            32
+          ]
+        },
+        "box_gaps_mm": {
+          "table_edge": 424.57,
+          "electric_toothbrush": 116.07,
+          "hammer": 7.2,
+          "shoe": 124.45,
+          "car": 56.67
+        },
+        "remaining": 1045,
+        "held": {}
+      },
+      "terminal_texture_checks": {
+        "electric_toothbrush": [
+          {
+            "offset_px": [
+              0,
+              0
+            ],
+            "correlation": 0.9884153158063775,
+            "alternative": 0.9370275574803106
+          },
+          {
+            "offset_px": [
+              0,
+              0
+            ],
+            "correlation": 0.9653854588257396,
+            "alternative": 0.8508010482667107
+          }
+        ],
+        "hammer": [
+          {
+            "offset_px": [
+              0,
+              0
+            ],
+            "correlation": 0.9295883019107023,
+            "alternative": 0.8644699554281786
+          },
+          {
+            "offset_px": [
+              0,
+              0
+            ],
+            "correlation": 0.9912916836138026,
+            "alternative": 0.908605383216438
+          }
+        ],
+        "shoe": [
+          {
+            "offset_px": [
+              -2,
+              3
+            ],
+            "correlation": 0.31756045015839,
+            "alternative": 0.3309851292040289
+          },
+          {
+            "offset_px": [
+              -1,
+              -1
+            ],
+            "correlation": 0.1423547526762423,
+            "alternative": 0.17070262253783505
+          }
+        ],
+        "car": [
+          {
+            "offset_px": [
+              0,
+              0
+            ],
+            "correlation": 0.9575116458971401,
+            "alternative": 0.879512776130845
+          },
+          {
+            "offset_px": [
+              0,
+              0
+            ],
+            "correlation": 0.8666172117253392,
+            "alternative": 0.7591084801090818
+          }
+        ]
+      },
+      "terminal_stationarity_inconclusive": [
+        "shoe",
+        "car"
+      ],
+      "hashes": {
+        "actions.jsonl": "d1c610fa0396c37434ed318a50036013265a857f004f52230a53baa63a08acff",
+        "answer.json": "37d8b8615ccd2ac3b46dfb787ee2d56c06ea5acad65f7abfcf8e7ec267f8230a",
+        "calls.jsonl": "a5d68fc48bde129bdfb948ecf639e5b9968110b8ecd8e05275eaabf7d27b6a9a",
+        "end.json": "682a3fe45fa2bfa728c2dff4b79b7723daafc35248052edfde457569960a5c34",
+        "events.jsonl": "982c62976ddf897c25cc8a31a7dab0e3d7019583820e9a3d12069b97ec75ca5b",
+        "evidence.jsonl": "aa1149069ef10a173d7b75ed8f4f21009b8e012f4c59235599b59c2a0e229530",
+        "ik.jsonl": "47695a475c3d0c5a9466d537ba495eebccda0e99e048da04574b9b919bc1d95e",
+        "input.json": "283ca3af36e3d550623b967ef83495ca9702e5030642ed3f30960e7d5f9f9ef2",
+        "outcome.json": "a1c7ed27c4a5a6dca0ea87756b566889eb351d6bbe1138ebcae049cd52d3e3f4",
+        "responses.jsonl": "bfaadcb2aa4006600d326bdf934f89c63215d0d77f1c46f53deeebf43bc09b27",
+        "source_hashes.json": "51482a32885deb9ae01675c0d9e9b1b8fdf36c9aded4c008998516c45a446673",
+        "states.jsonl": "15892f9cc32e8cc7348c22e2d82ec23c1f97143a29a9810825b2eb05d65877f8"
+      }
+    },
+    {
+      "run": "ready01",
+      "seed": 2,
+      "layout": 0,
+      "ready_item_required": true,
+      "goal": "你在 RoboDojo 的 ARX X5 官方仿真中操控两只手。目标是让空箱在两臂共用区放稳，长边朝世界 X（允许偏差5度），不要压住物品。结束时双手离开箱壁，箱沿可复测，桌上物品安全，若持有物品继续握稳，不装箱、不放物。\n这局还有一个终态目标：双手中有一手已经稳定夹起任选的一件待装物品。结束时夹持中心 TCP 比刚夹住时高至少 90 mm，留在箱外，便于稍后送入。由你挑选物品、操作时机和预备位置。",
+      "context_sources": [
+        "revalidated opening silhouettes and rim",
+        "advisory prior box-wall contact fractions",
+        "current head and wrist RGB and arm state"
+      ],
+      "checked_actions": 394,
+      "official": {
+        "layout_id": 0,
+        "success": false,
+        "score": 0.0
+      },
+      "model": {
+        "model": "gpt-6.3-astra",
+        "requests": 19,
+        "input_tokens": 174960,
+        "output_tokens": 1556,
+        "cached_input_tokens": 149170
+      },
+      "effort": "high",
+      "planning_seconds": 72.843,
+      "workspace_steps": 394,
+      "ik": 9,
+      "tool_sequence": [
+        {
+          "step": 0,
+          "tool": "preview_actions",
+          "arguments": {
+            "actions": [
+              {
+                "op": "pick",
+                "arm": "left",
+                "item": "hammer",
+                "grasp_px": [
+                  267,
+                  269
+                ],
+                "length_axis_px": [
+                  256,
+                  282.5
+                ],
+                "x": 0
+              }
+            ]
+          },
+          "ok": false,
+          "reason": "参数不符，必填 ['op', 'arm', 'item', 'grasp_px', 'length_axis_px']，可选 []"
+        },
+        {
+          "step": 0,
+          "tool": "preview_actions",
+          "arguments": {
+            "actions": [
+              {
+                "op": "pick",
+                "arm": "left",
+                "item": "hammer",
+                "grasp_px": [
+                  267,
+                  269
+                ],
+                "length_axis_px": [
+                  [
+                    258,
+                    280
+                  ],
+                  [
+                    276,
+                    258
+                  ]
+                ]
+              }
+            ]
+          },
+          "ok": false,
+          "reason": "清障臂与箱体或翻盖 间隙不足 -13.6 mm，样本 162，需 2 mm。换离障碍更远的可见抓点或避让位置，不缩小轮廓"
+        },
+        {
+          "step": 0,
+          "tool": "preview_actions",
+          "arguments": {
+            "actions": [
+              {
+                "op": "box_lift",
+                "arm": "right",
+                "wall_grasp_px": [
+                  321.1,
+                  219
+                ],
+                "target_xy_mm": [
+                  24,
+                  -85
+                ],
+                "yaw_deg": 0
+              }
+            ]
+          },
+          "ok": false,
+          "reason": "桌面轮廓各向外扩 3 px 后，落箱区占用或间隙不足，需清障或换位，hammer (0.1 mm)。请改路线、换落点或先清障"
+        },
+        {
+          "step": 0,
+          "tool": "preview_actions",
+          "arguments": {
+            "actions": [
+              {
+                "op": "pick",
+                "arm": "left",
+                "item": "hammer",
+                "grasp_px": [
+                  258,
+                  280
+                ],
+                "length_axis_px": [
+                  [
+                    240,
+                    302
+                  ],
+                  [
+                    276,
+                    258
+                  ]
+                ]
+              }
+            ]
+          },
+          "ok": true,
+          "plan_id": "c3cd82e4caea798e0b3e",
+          "steps": 97,
+          "commands_sha256": "287677a47b065986944d9c2e2f398cf9ad5195ab5180232efec8411ff5400ff2"
+        },
+        {
+          "step": 0,
+          "tool": "preview_actions",
+          "arguments": {
+            "actions": [
+              {
+                "op": "pick",
+                "arm": "left",
+                "item": "hammer",
+                "grasp_px": [
+                  260.5,
+                  277
+                ],
+                "length_axis_px": [
+                  [
+                    244.5,
+                    296
+                  ],
+                  [
+                    276.5,
+                    258
+                  ]
+                ]
+              }
+            ]
+          },
+          "ok": true,
+          "plan_id": "093fef16d1920a74c10d",
+          "steps": 98,
+          "commands_sha256": "591e24f265ebf4fab547d977914a5d33fe9a85755888700a6c2e5b8a3ee5aeb0"
+        },
+        {
+          "step": 98,
+          "tool": "execute_preview",
+          "arguments": {
+            "plan_id": "093fef16d1920a74c10d"
+          },
+          "ok": true
+        },
+        {
+          "step": 98,
+          "tool": "preview_actions",
+          "arguments": {
+            "actions": [
+              {
+                "op": "move",
+                "arm": "left",
+                "points": [
+                  [
+                    -255,
+                    -208,
+                    940,
+                    0
+                  ]
+                ]
+              }
+            ]
+          },
+          "ok": true,
+          "plan_id": "20e7899f481666c08f13",
+          "steps": 35,
+          "commands_sha256": "e40ec114b6e3f24584e02b194f348ee274f31d0c032287b6c036b28ea6e3f53c",
+          "parts": [
+            {
+              "op": "move",
+              "arm": "left",
+              "steps": 35,
+              "delay": 0,
+              "mode": "points",
+              "points": [
+                [
+                  -255.0,
+                  -208.0,
+                  940.0,
+                  0.0
+                ]
+              ]
+            }
+          ]
+        },
+        {
+          "step": 98,
+          "tool": "preview_actions",
+          "arguments": {
+            "actions": [
+              {
+                "op": "move",
+                "arm": "left",
+                "points": [
+                  [
+                    -218,
+                    -208,
+                    927,
+                    0
+                  ]
+                ]
+              }
+            ]
+          },
+          "ok": true,
+          "plan_id": "d60c098190d154ada76f",
+          "steps": 28,
+          "commands_sha256": "b949ff27bca7ea9ef18d8e8f1efa8537b7f17a1d6bcf8d55c6b1a8f46b1ff12e",
+          "parts": [
+            {
+              "op": "move",
+              "arm": "left",
+              "steps": 28,
+              "delay": 0,
+              "mode": "points",
+              "points": [
+                [
+                  -218.0,
+                  -208.0,
+                  927.0,
+                  0.0
+                ]
+              ]
+            }
+          ]
+        },
+        {
+          "step": 126,
+          "tool": "execute_preview",
+          "arguments": {
+            "plan_id": "d60c098190d154ada76f"
+          },
+          "ok": true
+        },
+        {
+          "step": 126,
+          "tool": "preview_actions",
+          "arguments": {
+            "actions": [
+              {
+                "op": "box_lift",
+                "arm": "right",
+                "wall_grasp_px": [
+                  321.6,
+                  219.26
+                ],
+                "target_xy_mm": [
+                  1,
+                  -100
+                ],
+                "yaw_deg": 0
+              }
+            ]
+          },
+          "ok": false,
+          "reason": "electric_toothbrush: displacement or occlusion, re-observe before reusing contours"
+        },
+        {
+          "step": 126,
+          "tool": "preview_actions",
+          "arguments": {
+            "actions": [
+              {
+                "op": "move",
+                "arm": "left",
+                "points": [
+                  [
+                    -287,
+                    -210,
+                    935,
+                    0
+                  ]
+                ]
+              }
+            ]
+          },
+          "ok": true,
+          "plan_id": "44ac4b1a4245d83e4f21",
+          "steps": 14,
+          "commands_sha256": "bb33c53849287824214d72ed1b8f51911e5c91deaff98bcd40770f479cbaba8c",
+          "parts": [
+            {
+              "op": "move",
+              "arm": "left",
+              "steps": 14,
+              "delay": 0,
+              "mode": "points",
+              "points": [
+                [
+                  -287.0,
+                  -210.0,
+                  935.0,
+                  0.0
+                ]
+              ]
+            }
+          ]
+        },
+        {
+          "step": 140,
+          "tool": "execute_preview",
+          "arguments": {
+            "plan_id": "44ac4b1a4245d83e4f21"
+          },
+          "ok": true
+        },
+        {
+          "step": 140,
+          "tool": "preview_actions",
+          "arguments": {
+            "actions": [
+              {
+                "op": "box_lift",
+                "arm": "right",
+                "wall_grasp_px": [
+                  320.9,
+                  219.4
+                ],
+                "target_xy_mm": [
+                  0,
+                  -100
+                ],
+                "yaw_deg": 0
+              }
+            ]
+          },
+          "ok": true,
+          "plan_id": "84665d60d6366cd59709",
+          "steps": 132,
+          "commands_sha256": "9d7d28cb7f9c24e990ea8cc3efdae1dd582a403e9d9394814bc8cff902e22948"
+        },
+        {
+          "step": 272,
+          "tool": "execute_preview",
+          "arguments": {
+            "plan_id": "84665d60d6366cd59709"
+          },
+          "ok": true
+        },
+        {
+          "step": 272,
+          "tool": "preview_actions",
+          "arguments": {
+            "actions": [
+              {
+                "op": "carry_box"
+              }
+            ]
+          },
+          "ok": true,
+          "plan_id": "c0e78f1e06262a8fdb7c",
+          "steps": 49,
+          "commands_sha256": "3bdd5d6cea9bc2b141dad678f6c50b93e8372530334a23d61b6e4db9d2e924c0"
+        },
+        {
+          "step": 321,
+          "tool": "execute_preview",
+          "arguments": {
+            "plan_id": "c0e78f1e06262a8fdb7c"
+          },
+          "ok": true
+        },
+        {
+          "step": 321,
+          "tool": "preview_actions",
+          "arguments": {
+            "actions": [
+              {
+                "op": "withdraw",
+                "arm": "right"
+              },
+              {
+                "op": "move",
+                "arm": "left",
+                "points": [
+                  [
+                    -210,
+                    -185,
+                    1000,
+                    0
+                  ],
+                  [
+                    -158,
+                    -157,
+                    1015,
+                    0
+                  ]
+                ]
+              }
+            ]
+          },
+          "ok": true,
+          "plan_id": "94a79b24cddc1619f48c",
+          "steps": 73,
+          "commands_sha256": "061d858e5b679de09c36a4dbe01d9fbb991feecee94512c0f1ff8a52d17e8223",
+          "parts": [
+            {
+              "op": "withdraw",
+              "arm": "right",
+              "steps": 73,
+              "moving_steps": 61
+            },
+            {
+              "op": "move",
+              "arm": "left",
+              "steps": 34,
+              "delay": 0,
+              "mode": "points",
+              "points": [
+                [
+                  -210.0,
+                  -185.0,
+                  1000.0,
+                  0.0
+                ],
+                [
+                  -158.0,
+                  -157.0,
+                  1015.0,
+                  0.0
+                ]
+              ]
+            }
+          ]
+        },
+        {
+          "step": 394,
+          "tool": "execute_preview",
+          "arguments": {
+            "plan_id": "94a79b24cddc1619f48c"
+          },
+          "ok": true
+        }
+      ],
+      "simultaneous_tcp_gt_0_5mm": 35,
+      "paired_moves": [
+        {
+          "plan_id": "94a79b24cddc1619f48c",
+          "first_step": 322,
+          "last_step": 394,
+          "both_tcp_gt_0_5mm_at": [
+            322,
+            323,
+            324,
+            325,
+            326,
+            327,
+            328,
+            329,
+            330,
+            331,
+            332,
+            333,
+            334,
+            335,
+            336,
+            337,
+            338,
+            339,
+            340,
+            341,
+            342,
+            343,
+            344,
+            345,
+            346,
+            347,
+            348,
+            349,
+            350,
+            351,
+            352,
+            353,
+            354,
+            355,
+            356
+          ],
+          "min_arm_gap_mm": 39.2,
+          "min_load_to_box_mm": 34.97
+        }
+      ],
+      "grip": {
+        "first": 75,
+        "samples": 320,
+        "width_mm": [
+          14.3899,
+          14.392
+        ],
+        "p90_px_max": 0.674
+      },
+      "planner_decision": {
+        "decision": "done",
+        "reason": "空箱已放稳在双臂共用区，实测中心为（-0.46，-100.33）毫米，长边偏航角1.09°，符合要求。双手均已离开箱壁，箱口四边可复测，未压住任何物品。左手稳定夹持锤子，夹持中心比刚夹住时升高约233毫米，停在箱外预备位置；右手已撤离并张开。其余三件物品留在桌面，未装箱、未放物。本阶段共执行394步。"
+      },
+      "outcome": {
+        "reached": true,
+        "phase": "free",
+        "empty_hands_open": true,
+        "measurement": {
+          "center_xy_m": [
+            -0.00047,
+            -0.10033
+          ],
+          "yaw_deg": 1.09,
+          "box_rim_px": [
+            [
+              266.83,
+              256.51
+            ],
+            [
+              374.29,
+              254.68
+            ],
+            [
+              364.92,
+              180.94
+            ],
+            [
+              272.9,
+              182.28
+            ]
+          ],
+          "edge_count": 4,
+          "mean_error_px": 0.39,
+          "center_delta_mm": 0.01
+        },
+        "endpoint": {
+          "samples": 3,
+          "gaps_mm": {
+            "left": {
+              "wall": 60.16,
+              "table": 58.5,
+              "stand_0": 110.65,
+              "stand_1": 223.23,
+              "stand_2": 203.1,
+              "stand_3": 190.08,
+              "electric_toothbrush": 184.86,
+              "shoe": 370.61,
+              "car": 275.59
+            },
+            "right": {
+              "wall": 89.7,
+              "table": 58.5,
+              "stand_0": 105.74,
+              "stand_1": 218.23,
+              "stand_2": 213.92,
+              "stand_3": 174.03,
+              "electric_toothbrush": 371.05,
+              "shoe": 72.83,
+              "car": 108.83
+            },
+            "arms": 271.41,
+            "hammer": {
+              "box": 51.14,
+              "electric_toothbrush": 203.96,
+              "shoe": 395.25,
+              "car": 315.53,
+              "stand_0": 222.96,
+              "stand_1": 218.53,
+              "stand_2": 241.74,
+              "stand_3": 204.99,
+              "right": 309.17
+            }
+          },
+          "visible_of_32": [
+            32,
+            32,
+            32,
+            32
+          ]
+        },
+        "box_gaps_mm": {
+          "table_edge": 414.18,
+          "electric_toothbrush": 86.38,
+          "shoe": 152.92,
+          "car": 68.0,
+          "held_hammer": 51.14
+        },
+        "remaining": 906,
+        "held": {
+          "left": "hammer"
+        },
+        "ready_lift_mm": 232.98114856821016
+      },
+      "terminal_texture_checks": {
+        "electric_toothbrush": [
+          {
+            "offset_px": [
+              0,
+              0
+            ],
+            "correlation": 0.9348895017907989,
+            "alternative": 0.9294454506061491
+          },
+          {
+            "offset_px": [
+              0,
+              0
+            ],
+            "correlation": 0.96438446700134,
+            "alternative": 0.8526579219805921
+          }
+        ],
+        "shoe": [
+          {
+            "offset_px": [
+              -3,
+              -3
+            ],
+            "correlation": 0.29564031462480417,
+            "alternative": 0.3322993836975525
+          },
+          {
+            "offset_px": [
+              3,
+              -3
+            ],
+            "correlation": 0.025271291593760018,
+            "alternative": 0.1082944980055254
+          }
+        ],
+        "car": [
+          {
+            "offset_px": [
+              0,
+              0
+            ],
+            "correlation": 0.9648508715674319,
+            "alternative": 0.8825478862817023
+          },
+          {
+            "offset_px": [
+              0,
+              0
+            ],
+            "correlation": 0.8514324933114302,
+            "alternative": 0.7521136311882455
+          }
+        ]
+      },
+      "terminal_stationarity_inconclusive": [
+        "electric_toothbrush",
+        "shoe",
+        "car"
+      ],
+      "hashes": {
+        "actions.jsonl": "7c4f33fb8b6e42a3249df9e1c7e5f4c078a26e8ed3ec4a94027677d56bf7a340",
+        "answer.json": "abbb82f91d3da67e964905f660e9f9731b5eedb34f3fcb14e977be35c3584d94",
+        "calls.jsonl": "b225258970c2f7b1ed62b24051d86b76e1a80980f2fbc0cca932fb0bb1821ea6",
+        "end.json": "7d0c97fd3ee5ddbf8b37e5e24cacc3d23bebb6e9f1e44e2de926686eb4d4b9a1",
+        "events.jsonl": "7590fdbac2330f3a4bc2bfbe9ca995646939053fcbeb398cff21435fd403dc85",
+        "evidence.jsonl": "16854f57de4e74178bbbcf90405a07b2e1631118e8aea9af9e4cfdce13ff1e77",
+        "ik.jsonl": "3fc935b3d53fe68cef26490d166117fdfefb4f77a1e8762be97478cf6a24d621",
+        "input.json": "0b1ee5ac223e29f100711a272757621a10d946907ec332da47ebb481be14c46b",
+        "outcome.json": "f5eb784fbada20d50ff5c89233d4b4297b1a7505d6f6a7c1b9416111bed56396",
+        "responses.jsonl": "3550a9c0016aa50d3bac683f19d067622c92a9a0b3e1176a2af45b7e25cea167",
+        "source_hashes.json": "4b45db62e03065feed7609e6474645ff3e88dfbb470d54664994e3ceb80534ab",
+        "states.jsonl": "0d29f033d875f23f5dfdcce326303d912e935479237bd62fc20633a91fed37c8"
+      }
+    }
+  ]
+}

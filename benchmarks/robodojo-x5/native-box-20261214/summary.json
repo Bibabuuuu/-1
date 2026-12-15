@@ -1,0 +1,795 @@
+{
+  "date": "2026-12-14",
+  "scope": "Single empty box in official ARX X5 simulation. No item packing.",
+  "seed": 0,
+  "layout": 0,
+  "selected": "09",
+  "official_full_task_result": {
+    "layout_id": 0,
+    "success": false,
+    "score": 0.0
+  },
+  "limits": [
+    "Trials are engineering iterations with different revisions, not repeated samples of one policy.",
+    "Rechecks use current vision on original frames with rounded plan geometry. +/-11 mm offsets change only the expected centre, not the physical box.",
+    "No depth or simulator truth for box or obstacles. Clearance and displacement are estimates.",
+    "Usage sums count received responses only. They are not billed totals."
+  ],
+  "reported_usage_total": {
+    "requests": 38,
+    "input_tokens": 313093,
+    "cached_input_tokens": 197717,
+    "output_tokens": 5885
+  },
+  "iterations": [
+    {
+      "trial": "01",
+      "completed": false,
+      "steps": 108,
+      "stage": "halted",
+      "stop": "close 箱口角点偏移 7.6 mm 超出路径预留",
+      "elapsed_s": 136.125,
+      "reported_usage": {
+        "input_tokens": 30255,
+        "output_tokens": 678,
+        "requests": 4,
+        "model": "gpt-6.2-astra",
+        "cached_input_tokens": 17916
+      },
+      "four_item_score": {
+        "layout_id": 0,
+        "success": false,
+        "score": 0.0
+      },
+      "archive_calls_sha256": "c69e1d00b52ffb14d4121aac647fc6bdc824629eb97f2fb818d77fe9894a5e0b",
+      "audit_sha256": "eb0d9e9ebdefddb42035ac166f4d93111f56a522a6cb51f17595f71f0d155986",
+      "current_code_recheck": {
+        "nominal_frames": 2,
+        "nominal_accepted": 2,
+        "displaced_priors": 8,
+        "displaced_rejected": 8
+      }
+    },
+    {
+      "trial": "02",
+      "completed": false,
+      "steps": 108,
+      "stage": "halted",
+      "stop": "箱沿仅匹配 2 条，需至少三条边才能复测",
+      "elapsed_s": 131.422,
+      "reported_usage": {
+        "input_tokens": 30028,
+        "output_tokens": 679,
+        "requests": 4,
+        "model": "gpt-6.2-astra",
+        "cached_input_tokens": 17763
+      },
+      "four_item_score": {
+        "layout_id": 0,
+        "success": false,
+        "score": 0.0
+      },
+      "archive_calls_sha256": "0cf816e4b74f353910ef232bf27c9959310cf5092af07fbb6057a17d780c7f53",
+      "audit_sha256": "6d68b192ea4f9c23013105a55c2dc8df103ffe02e6adf3da941371419fb10597",
+      "current_code_recheck": {
+        "nominal_frames": 2,
+        "nominal_accepted": 2,
+        "displaced_priors": 8,
+        "displaced_rejected": 8
+      }
+    },
+    {
+      "trial": "03",
+      "completed": false,
+      "steps": 106,
+      "stage": "halted",
+      "stop": "箱沿仅匹配 2 条，需至少三条边才能复测",
+      "elapsed_s": 115.047,
+      "reported_usage": {
+        "input_tokens": 30280,
+        "output_tokens": 680,
+        "requests": 4,
+        "model": "gpt-6.2-astra",
+        "cached_input_tokens": 17929
+      },
+      "four_item_score": {
+        "layout_id": 0,
+        "success": false,
+        "score": 0.0
+      },
+      "archive_calls_sha256": "03e8cfa826bb602bf0a0eeec9d853150b8af0f4c392bd3c013b79dadaf5b887c",
+      "audit_sha256": "c443c60bfca29dc22cf2069e58845def2d41ab0fad815fab74af9aff15efb292",
+      "current_code_recheck": {
+        "nominal_frames": 2,
+        "nominal_accepted": 2,
+        "displaced_priors": 8,
+        "displaced_rejected": 8
+      }
+    },
+    {
+      "trial": "04",
+      "completed": false,
+      "steps": 168,
+      "stage": "halted",
+      "stop": "carry 箱口角点偏移 8.2 mm 超出路径预留",
+      "elapsed_s": 134.25,
+      "reported_usage": {
+        "input_tokens": 43555,
+        "output_tokens": 729,
+        "requests": 5,
+        "model": "gpt-6.2-astra",
+        "cached_input_tokens": 28624
+      },
+      "four_item_score": {
+        "layout_id": 0,
+        "success": false,
+        "score": 0.0
+      },
+      "archive_calls_sha256": "836bc1074d5d782337ac9fe83493c79670fb49f65c34bfc2c598bfc1d6c8f40c",
+      "audit_sha256": "228dd9b13e023be8756d7c5d7bd08bb867e368f7a19c5d90a8011b3394bb64c7",
+      "current_code_recheck": {
+        "nominal_frames": 4,
+        "nominal_accepted": 4,
+        "displaced_priors": 16,
+        "displaced_rejected": 16
+      }
+    },
+    {
+      "trial": "05",
+      "completed": false,
+      "steps": 0,
+      "stage": null,
+      "stop": "首轮预演拒绝后模型连接中断，未收到最终回答",
+      "elapsed_s": 94.672,
+      "reported_usage": {
+        "input_tokens": 4001,
+        "output_tokens": 258,
+        "requests": 1,
+        "model": "gpt-6.2-astra",
+        "cached_input_tokens": 0
+      },
+      "four_item_score": {
+        "layout_id": 0,
+        "success": false,
+        "score": 0.0
+      },
+      "archive_calls_sha256": "0eb1a783177d1dd918d50e0eb007881ffa74a62c206e419cb7e2c16fe89b76ee",
+      "audit_sha256": "9db151702aa98c23b490e1b1766f77e9444afb4150df7f0981e655b5f4d5c4a4",
+      "current_code_recheck": {
+        "nominal_frames": 0,
+        "nominal_accepted": 0,
+        "displaced_priors": 0,
+        "displaced_rejected": 0
+      }
+    },
+    {
+      "trial": "06",
+      "completed": false,
+      "steps": 241,
+      "stage": "verify",
+      "stop": "箱沿仅匹配 2 条，需至少三条边才能复测",
+      "elapsed_s": 169.938,
+      "reported_usage": {
+        "input_tokens": 58099,
+        "output_tokens": 747,
+        "requests": 6,
+        "model": "gpt-6.2-astra",
+        "cached_input_tokens": 40831
+      },
+      "four_item_score": {
+        "layout_id": 0,
+        "success": false,
+        "score": 0.0
+      },
+      "archive_calls_sha256": "dba784c80be4bac55719919a983c3b40cce90ec3ece087510a59f76330cccaa6",
+      "audit_sha256": "c305b2ae11e84a19b75d028433c95d1d6d2971399a1a8af0bec65f8733aa8000",
+      "current_code_recheck": {
+        "nominal_frames": 6,
+        "nominal_accepted": 6,
+        "displaced_priors": 24,
+        "displaced_rejected": 24
+      }
+    },
+    {
+      "trial": "07",
+      "completed": false,
+      "steps": 168,
+      "stage": "halted",
+      "stop": "carry 箱口角点偏移 6.9 mm 超出路径预留",
+      "elapsed_s": 157.094,
+      "reported_usage": {
+        "input_tokens": 43419,
+        "output_tokens": 677,
+        "requests": 5,
+        "model": "gpt-6.2-astra",
+        "cached_input_tokens": 28523
+      },
+      "four_item_score": {
+        "layout_id": 0,
+        "success": false,
+        "score": 0.0
+      },
+      "archive_calls_sha256": "f2e988982d7a42df40277162d0ec648e99150607d01cba4a814a3d38ea234aaa",
+      "audit_sha256": "ee27655b6c012c25cba9d4c9824d79ac2d43e04bf058fb5efc4fd7201a8c3539",
+      "current_code_recheck": {
+        "nominal_frames": 4,
+        "nominal_accepted": 4,
+        "displaced_priors": 16,
+        "displaced_rejected": 16
+      }
+    },
+    {
+      "trial": "08",
+      "completed": false,
+      "steps": 108,
+      "stage": "halted",
+      "stop": "箱沿仅匹配 2 条，需至少三条边才能复测",
+      "elapsed_s": 120.891,
+      "reported_usage": {
+        "input_tokens": 30025,
+        "output_tokens": 668,
+        "requests": 4,
+        "model": "gpt-6.2-astra",
+        "cached_input_tokens": 17757
+      },
+      "four_item_score": {
+        "layout_id": 0,
+        "success": false,
+        "score": 0.0
+      },
+      "archive_calls_sha256": "adadb5940584910d2c5109aa3f39cbe6c548ae1ffabee9f6123836e65f228cf8",
+      "audit_sha256": "c6b37ead9e7baf04422017eb96b755209a6548ac416d75d9c48da97f1d3d04a7",
+      "current_code_recheck": {
+        "nominal_frames": 2,
+        "nominal_accepted": 2,
+        "displaced_priors": 8,
+        "displaced_rejected": 8
+      }
+    },
+    {
+      "trial": "09",
+      "completed": true,
+      "steps": 270,
+      "stage": "done",
+      "stop": null,
+      "elapsed_s": 177.89,
+      "reported_usage": {
+        "input_tokens": 43431,
+        "output_tokens": 769,
+        "requests": 5,
+        "model": "gpt-6.2-astra",
+        "cached_input_tokens": 28374
+      },
+      "four_item_score": {
+        "layout_id": 0,
+        "success": false,
+        "score": 0.0
+      },
+      "archive_calls_sha256": "2c7d4931ee326f2ec9966ba6a2d3699ef70bb5c63e7756b781a87a107a37332e",
+      "audit_sha256": "8417dc2489f4d99f8a972b2581893621b1f8e2637de895e8669c4ff8834ecdc9",
+      "current_code_recheck": {
+        "nominal_frames": 6,
+        "nominal_accepted": 6,
+        "displaced_priors": 24,
+        "displaced_rejected": 24
+      }
+    }
+  ],
+  "decision_trace_sha256": "4730be4782ad03f4e57f5e973c461d850dca1763c15c02c932655697937ab32b",
+  "review_video": {
+    "sha256": "78e91e48f8204d7cd651db908253f06507544fb002c061ca6a6275a2a4cf6631",
+    "frames": 271,
+    "size": 4700577,
+    "trial": "09"
+  },
+  "source_sha256": {
+    "native_box_trial.py": "cbcd88e4a7089bca5cd9a11b3e53a520cb8839d280cbbc0165cf38795b826e84",
+    "robodojo_attachment.py": "47f80e762f384b12e94df74752533bdc5af39e80f5676a3ed5ba370e473cfbf5",
+    "robodojo_box.py": "636473e634326f5145d3dbcc0043bc38b996c1d318c9bbfed7882dd6d4f8adfd",
+    "robodojo_box_geometry.py": "ee09c46836c6d503b0c87491bc4964e414f93d347a25fde05b780bb11dc17bd4",
+    "robodojo_box_vision.py": "02aedada398cec75af07b5d5b67f18c96da695bcb769015e0ec2f5c366a52edb",
+    "robodojo_box_x5.py": "25a7d0d9af7d95d6df5ee25766be8aa128301516349e1e964e51d286be92fd66",
+    "robodojo_console.py": "e525bd16f09d8061c6acb9d964e6122e0ac4478ee2d2d54cd18b4823270dbb3d",
+    "robodojo_grip_control.py": "462433681c1306075aef24a8829066f38d9f3424aafd66bc827742e8670955df",
+    "robodojo_landing.py": "20a6ab4298a63d2aba8c66be2222d36fd67b472e071a0588bca51652164306cd",
+    "robodojo_learning.py": "adfd3b610f5a2f59f8160c000bcdf26bd5d183e5edac61f5f1283b5b3545c694",
+    "robodojo_mibot.py": "abaf0bb4c74770bf3a106b49cdc9112374153ae39975d26ccf108a890f43d55b",
+    "robodojo_models.py": "bf64bcffb0b2a4af794c608f1f7022bf10dd09a6ca77f6f1a46a81c73bc7e53b",
+    "robodojo_official_assets.py": "35cf7f658368f0b5e943d168bb0bd202df54f3cdea0b2d76effe7f10d6b5cddd",
+    "robodojo_paths.py": "8cc4e558d705173a846c502683f1583eaad03a6cbf8368f1533a5e188b550d0d",
+    "robodojo_release.py": "aa6b8e556bddaece0c0db64d1e09a1c2e1034e225e78b23f25d533775bda66c2",
+    "robodojo_shoe.py": "22168fe81aab2fb86b3bfd9a35898a9a58a8693ab78583db5b1886d1315adf6d",
+    "robodojo_shoe_vision.py": "757c61d78fa1f53098fab96ac36f695cefc2db487cf904962136f5f5afbc5241",
+    "robodojo_slip.py": "0e499dae08805399ebe10df1537e5b79a7fdac7d599e1e90a57ad66b3ca99e0b",
+    "robodojo_wrist_tracking.py": "9eea4e70503debeaf1657aa9e923e6227eb3ed2083adb08de38c07e318b869ae"
+  },
+  "result": {
+    "steps": 270,
+    "preflight_ik_points": 230,
+    "stats": {
+      "input_tokens": 43431,
+      "output_tokens": 769,
+      "requests": 5,
+      "model": "gpt-6.2-astra",
+      "cached_input_tokens": 28374
+    },
+    "elapsed_s": 177.89,
+    "stage": "done",
+    "complete": true,
+    "trace_sha256": "2c7d4931ee326f2ec9966ba6a2d3699ef70bb5c63e7756b781a87a107a37332e",
+    "finished_response": true,
+    "reconstruction": {
+      "waypoints": 234,
+      "scheduled_commands": 270,
+      "max_abs_pose_component_delta": 0.0,
+      "wall_offset_mm": -1.045
+    },
+    "arm": "left",
+    "target": {
+      "center_xy_m": [
+        -0.00659,
+        -0.08381
+      ],
+      "yaw_deg": 0.0,
+      "box_rim_px": [
+        [
+          263.62,
+          247.04
+        ],
+        [
+          368.88,
+          247.04
+        ],
+        [
+          361.98,
+          175.57
+        ],
+        [
+          271.58,
+          175.57
+        ]
+      ]
+    },
+    "source": {
+      "center_xy_m": [
+        -0.10686,
+        -0.01213
+      ],
+      "yaw_deg": 16.93,
+      "box_rim_px": [
+        [
+          227.15,
+          224.02
+        ],
+        [
+          323.11,
+          200.68
+        ],
+        [
+          300.79,
+          143.2
+        ],
+        [
+          216.37,
+          160.95
+        ]
+      ],
+      "edge_count": 4,
+      "mean_error_px": 0.2,
+      "center_delta_mm": 4.85,
+      "aperture_mm": [
+        185.24,
+        166.77
+      ]
+    },
+    "steps_by_phase": {
+      "approach": 96,
+      "close": 12,
+      "lift": 22,
+      "carry": 36,
+      "lower": 19,
+      "open": 12,
+      "withdraw": 61,
+      "spread": 12
+    },
+    "selected_plan": "box-1-2-9",
+    "actions_sha256": "3a3a871e2413dd1c95f26339cf744de28fe9e771e21a2cf06a3364cda3825ad5",
+    "states_sha256": "eae88d96998118e3d4cd6e98bff372a819d2b7044877b45a7618b211731c483b",
+    "accepted_ik_points": 234,
+    "min_clearance_mm": {
+      "table_edge": 405.39,
+      "shoe": 10.77,
+      "car": 56.67,
+      "hammer": 53.67,
+      "electric_toothbrush": 152.59
+    },
+    "other_wrist_motion_mm": 0.0,
+    "checkpoints": [
+      {
+        "step": 96,
+        "phase": "approach",
+        "gripper_width_mm": 88.8,
+        "measurement": {
+          "center_xy_m": [
+            -0.10582,
+            -0.0122
+          ],
+          "yaw_deg": 17.37,
+          "box_rim_px": [
+            [
+              228.11,
+              224.27
+            ],
+            [
+              323.85,
+              200.35
+            ],
+            [
+              300.9,
+              143.06
+            ],
+            [
+              216.59,
+              161.27
+            ]
+          ],
+          "edge_count": 4,
+          "mean_error_px": 0.29,
+          "center_delta_mm": 1.04,
+          "max_corner_mm": 1.94,
+          "cross_check_max_corner_mm": 1.94
+        }
+      },
+      {
+        "step": 108,
+        "phase": "close",
+        "gripper_width_mm": 3.95,
+        "measurement": {
+          "center_xy_m": [
+            -0.10616,
+            -0.0113
+          ],
+          "yaw_deg": 17.64,
+          "box_rim_px": [
+            [
+              228.25,
+              224.0
+            ],
+            [
+              323.8,
+              199.76
+            ],
+            [
+              300.53,
+              142.68
+            ],
+            [
+              216.35,
+              161.15
+            ]
+          ],
+          "edge_count": 3,
+          "mean_error_px": 0.5,
+          "center_delta_mm": 1.09,
+          "max_corner_mm": 2.62,
+          "cross_check_max_corner_mm": 2.57
+        }
+      },
+      {
+        "step": 130,
+        "phase": "lift",
+        "gripper_width_mm": 3.95,
+        "measurement": {
+          "center_xy_m": [
+            -0.10614,
+            -0.01196
+          ],
+          "yaw_deg": 17.85,
+          "box_rim_px": [
+            [
+              219.55,
+              206.83
+            ],
+            [
+              324.26,
+              181.02
+            ],
+            [
+              298.8,
+              122.0
+            ],
+            [
+              207.56,
+              141.2
+            ]
+          ],
+          "edge_count": 4,
+          "mean_error_px": 0.38,
+          "center_delta_mm": 0.74,
+          "max_corner_mm": 2.59,
+          "cross_check_max_corner_mm": 2.59
+        }
+      },
+      {
+        "step": 166,
+        "phase": "carry",
+        "gripper_width_mm": 3.95,
+        "measurement": {
+          "center_xy_m": [
+            -0.00831,
+            -0.08306
+          ],
+          "yaw_deg": 1.2,
+          "box_rim_px": [
+            [
+              257.85,
+              231.48
+            ],
+            [
+              373.7,
+              229.42
+            ],
+            [
+              363.64,
+              154.7
+            ],
+            [
+              265.54,
+              156.18
+            ]
+          ],
+          "edge_count": 3,
+          "mean_error_px": 0.27,
+          "center_delta_mm": 1.87,
+          "max_corner_mm": 4.38,
+          "cross_check_max_corner_mm": 4.38
+        }
+      },
+      {
+        "step": 185,
+        "phase": "lower",
+        "gripper_width_mm": 3.95,
+        "measurement": {
+          "center_xy_m": [
+            -0.00502,
+            -0.08837
+          ],
+          "yaw_deg": -0.37,
+          "box_rim_px": [
+            [
+              263.99,
+              249.02
+            ],
+            [
+              369.72,
+              249.63
+            ],
+            [
+              363.2,
+              177.48
+            ],
+            [
+              272.46,
+              177.03
+            ]
+          ],
+          "edge_count": 3,
+          "mean_error_px": 0.64,
+          "center_delta_mm": 4.83,
+          "max_corner_mm": 5.58,
+          "cross_check_max_corner_mm": 5.58
+        }
+      },
+      {
+        "step": 197,
+        "phase": "open",
+        "gripper_width_mm": 40.0,
+        "measurement": {
+          "center_xy_m": [
+            -0.0052,
+            -0.08378
+          ],
+          "yaw_deg": -0.13,
+          "box_rim_px": [
+            [
+              264.32,
+              246.92
+            ],
+            [
+              369.58,
+              247.13
+            ],
+            [
+              362.76,
+              175.63
+            ],
+            [
+              272.36,
+              175.48
+            ]
+          ],
+          "edge_count": 3,
+          "mean_error_px": 0.62,
+          "center_delta_mm": 1.4,
+          "max_corner_mm": 1.6,
+          "cross_check_max_corner_mm": 1.75
+        }
+      },
+      {
+        "step": 258,
+        "phase": "withdraw",
+        "gripper_width_mm": 40.0,
+        "measurement": null
+      },
+      {
+        "step": 270,
+        "phase": "spread",
+        "gripper_width_mm": 88.81,
+        "measurement": {
+          "center_xy_m": [
+            -0.00758,
+            -0.08399
+          ],
+          "yaw_deg": 0.65,
+          "box_rim_px": [
+            [
+              263.54,
+              247.65
+            ],
+            [
+              368.82,
+              246.6
+            ],
+            [
+              361.01,
+              175.25
+            ],
+            [
+              270.59,
+              176.02
+            ]
+          ],
+          "edge_count": 4,
+          "mean_error_px": 0.2,
+          "center_delta_mm": 1.0
+        }
+      }
+    ],
+    "closed_gap_mm": 3.95,
+    "tcp_lift_mm": 53.412,
+    "object_patches": {
+      "shoe": {
+        "shift_px": [
+          0,
+          0
+        ],
+        "normalized_error": 0.004799,
+        "final_envelope_gap_mm": 11.24
+      },
+      "hammer": {
+        "shift_px": [
+          0,
+          0
+        ],
+        "normalized_error": 0.116522,
+        "final_envelope_gap_mm": 53.67
+      },
+      "car": {
+        "shift_px": [
+          0,
+          0
+        ],
+        "normalized_error": 0.009393,
+        "final_envelope_gap_mm": 56.67
+      },
+      "electric_toothbrush": {
+        "shift_px": [
+          0,
+          0
+        ],
+        "normalized_error": 0.002815,
+        "final_envelope_gap_mm": 153.52
+      }
+    },
+    "stable_rim": {
+      "first": 258,
+      "last": 270,
+      "observations": 13,
+      "min_visible_edges": 4,
+      "maximum_pairwise_center_mm": 0.169,
+      "yaw_range_deg": 0.154
+    },
+    "wrist_view": {
+      "camera": "cam_right_wrist",
+      "item": "hammer",
+      "annotated_on_step": 0,
+      "observations": 271,
+      "max_shift_px": 0.0,
+      "max_normalized_error": 0.005139,
+      "final_shift_px": [
+        0,
+        0
+      ]
+    },
+    "predicted_visible_of_32": [
+      32,
+      32,
+      32,
+      32
+    ],
+    "final_refit": {
+      "center_xy_m": [
+        -0.00758,
+        -0.08399
+      ],
+      "yaw_deg": 0.65,
+      "box_rim_px": [
+        [
+          263.54,
+          247.65
+        ],
+        [
+          368.82,
+          246.6
+        ],
+        [
+          361.01,
+          175.25
+        ],
+        [
+          270.59,
+          176.03
+        ]
+      ],
+      "edge_count": 4,
+      "mean_error_px": 0.2,
+      "center_delta_mm": 0.99
+    },
+    "arm_gaps_mm": {
+      "table": 55.83,
+      "wall": 6.38,
+      "stationary": 126.11,
+      "arms": 159.15,
+      "shoe": 18.0,
+      "car": 73.06,
+      "hammer": 89.61,
+      "electric_toothbrush": 208.18
+    },
+    "changed_preview_after_rejection": true,
+    "final": {
+      "center_xy_m": [
+        -0.00758,
+        -0.08399
+      ],
+      "yaw_deg": 0.65,
+      "box_rim_px": [
+        [
+          263.54,
+          247.65
+        ],
+        [
+          368.82,
+          246.6
+        ],
+        [
+          361.01,
+          175.25
+        ],
+        [
+          270.59,
+          176.02
+        ]
+      ],
+      "edge_count": 4,
+      "mean_error_px": 0.2,
+      "center_delta_mm": 1.0
+    },
+    "movement_mm": 122.56,
+    "center_error_mm": 1.01,
+    "final_gap_mm": 88.81,
+    "hold_gap_range_mm": [
+      3.948,
+      3.952
+    ]
+  }
+}

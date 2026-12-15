@@ -1,0 +1,398 @@
+{
+  "case": "original",
+  "context": {
+    "start": [
+      -0.12049799412488937,
+      -0.19310525059700012,
+      0.981640636920929
+    ],
+    "goal": [
+      -0.2855524379648641,
+      -0.27780282562040054,
+      1.042007257938385
+    ],
+    "units": "世界坐标米，link6，z 向上。朝向、夹持和右臂固定。",
+    "bounds": "物体估计包围盒 [最小 xyz, 最大 xyz]。锤子跟随手腕平移。以预演为准。",
+    "objects": {
+      "hammer": [
+        [
+          -0.20216,
+          -0.28623,
+          0.81963
+        ],
+        [
+          -0.071,
+          -0.12594,
+          0.86363
+        ]
+      ],
+      "electric_toothbrush": [
+        [
+          -0.28474,
+          -0.16987,
+          0.765
+        ],
+        [
+          -0.21899,
+          0.04003,
+          0.794
+        ]
+      ],
+      "car": [
+        [
+          0.18978,
+          -0.26811,
+          0.765
+        ],
+        [
+          0.32912,
+          -0.05228,
+          0.806
+        ]
+      ],
+      "shoe": [
+        [
+          0.28286,
+          -0.19813,
+          0.765
+        ],
+        [
+          0.46697,
+          0.01873,
+          0.842
+        ]
+      ]
+    },
+    "table_z": 0.765,
+    "rim_xy": [
+      [
+        -0.12598,
+        -0.10767
+      ],
+      [
+        0.0599,
+        -0.10764
+      ],
+      [
+        0.05988,
+        0.05988
+      ],
+      [
+        -0.126,
+        0.05986
+      ]
+    ],
+    "rim_z": 0.86267,
+    "flap_extra_height": 0.084148,
+    "short_end_overhang": 0.03870808
+  },
+  "instructions": "你是 X5 的慢层。请将左手正在夹持的锤子移到指定的手腕位置，全程持稳、避开物体。\n这是离线运动学模拟，无物理接触反馈。根据观测自行选择工具和路线。如能通过预演，请亲自调用模拟执行并核对结果。\n可以改方案或停止。每次最多调用一个工具，最多 6 次工具调用。用中文报告实际结果。在满足约束的前提下，尽量减少机械臂动作步数。",
+  "model": "gpt-6.2-astra",
+  "effort": "low",
+  "schema": {
+    "type": "object",
+    "properties": {
+      "result": {
+        "enum": [
+          "done",
+          "hold"
+        ]
+      },
+      "reason": {
+        "type": "string"
+      }
+    },
+    "required": [
+      "result",
+      "reason"
+    ],
+    "additionalProperties": false
+  },
+  "tools": [
+    {
+      "name": "observe_carry",
+      "description": "离线快照。start 和 goal 是 link6 世界坐标 xyz，单位米。",
+      "inputSchema": {
+        "type": "object",
+        "properties": {},
+        "required": [],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "read_route",
+      "description": "返回可选的直达技能源码和版本，可修改副本。",
+      "inputSchema": {
+        "type": "object",
+        "properties": {},
+        "required": [],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "preview_direct",
+      "description": "只读预演现有直达技能。",
+      "inputSchema": {
+        "type": "object",
+        "properties": {},
+        "required": [],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "preview_route",
+      "description": "只读预演自拟代码。修改副本时 parent 填原版本，从零编写填 null。只接受 def 名称(start, goal) 函数。可在新局部变量中用数字、xyz 三元组、下标 0/1/2、加减乘除计算。最后 return 包含 1–16 个 xyz 的列表，终点为 goal。保持朝向和夹持。不能调用函数、导入库或访问控制器。每次新预演替换旧许可。",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "source": {
+            "type": "string",
+            "maxLength": 4096
+          },
+          "parent": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "source",
+          "parent"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "simulate_route",
+      "description": "只模拟一次最近通过的预案，返回新观测。只接受 plan_id，不接受动作。",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "plan_id": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "plan_id"
+        ],
+        "additionalProperties": false
+      }
+    }
+  ],
+  "responses": [
+    {
+      "model": "gpt-6.2-astra",
+      "elapsed_s": 9.718,
+      "usage": {
+        "input_tokens": 901,
+        "input_tokens_details": {
+          "cache_write_tokens": 0,
+          "cache_write_tokens_details": {
+            "ttl_12h_tokens": 0,
+            "ttl_30m_tokens": 0
+          },
+          "cached_tokens": 0
+        },
+        "output_tokens": 15,
+        "output_tokens_details": {
+          "reasoning_tokens": 0
+        },
+        "total_tokens": 916
+      },
+      "output": {
+        "type": "function_call",
+        "status": "completed",
+        "name": "observe_carry",
+        "arguments": "{}"
+      }
+    },
+    {
+      "model": "gpt-6.2-astra",
+      "elapsed_s": 9.125,
+      "usage": {
+        "input_tokens": 1027,
+        "input_tokens_details": {
+          "cache_write_tokens": 0,
+          "cache_write_tokens_details": {
+            "ttl_12h_tokens": 0,
+            "ttl_30m_tokens": 0
+          },
+          "cached_tokens": 0
+        },
+        "output_tokens": 14,
+        "output_tokens_details": {
+          "reasoning_tokens": 0
+        },
+        "total_tokens": 1041
+      },
+      "output": {
+        "type": "function_call",
+        "status": "completed",
+        "name": "preview_direct",
+        "arguments": "{}"
+      }
+    },
+    {
+      "model": "gpt-6.2-astra",
+      "elapsed_s": 12.5,
+      "usage": {
+        "input_tokens": 1434,
+        "input_tokens_details": {
+          "cache_write_tokens": 1310,
+          "cache_write_tokens_details": {
+            "ttl_12h_tokens": 0,
+            "ttl_30m_tokens": 1310
+          },
+          "cached_tokens": 0
+        },
+        "output_tokens": 73,
+        "output_tokens_details": {
+          "reasoning_tokens": 42
+        },
+        "total_tokens": 1507
+      },
+      "output": {
+        "type": "function_call",
+        "status": "completed",
+        "name": "simulate_route",
+        "arguments": "{\"plan_id\":\"3f587174d26bb0e0\"}"
+      }
+    },
+    {
+      "model": "gpt-6.2-astra",
+      "elapsed_s": 12.86,
+      "usage": {
+        "input_tokens": 1624,
+        "input_tokens_details": {
+          "cache_write_tokens": 190,
+          "cache_write_tokens_details": {
+            "ttl_12h_tokens": 0,
+            "ttl_30m_tokens": 190
+          },
+          "cached_tokens": 1310
+        },
+        "output_tokens": 90,
+        "output_tokens_details": {
+          "reasoning_tokens": 0
+        },
+        "total_tokens": 1714
+      },
+      "output": {
+        "type": "message",
+        "status": "completed",
+        "content": [
+          {
+            "text": "{\"result\":\"done\",\"reason\":\"左臂已在离线模拟中沿直达路线完成搬运，共 40 步。预演中，锤子与障碍物的最小间隙为 18.27 毫米。执行后核对，手腕距目标约 0.0015 毫米，锤子夹持稳定。\"}"
+          }
+        ]
+      }
+    }
+  ],
+  "answer": {
+    "result": "done",
+    "reason": "左臂已在离线模拟中沿直达路线完成搬运，共 40 步。预演中，锤子与障碍物的最小间隙为 18.27 毫米。执行后核对，手腕距目标约 0.0015 毫米，锤子夹持稳定。"
+  },
+  "stats": {
+    "model": "gpt-6.2-astra",
+    "requests": 4,
+    "input_tokens": 4986,
+    "output_tokens": 192,
+    "cached_input_tokens": 1310
+  },
+  "calls": [
+    {
+      "tool": "observe_carry",
+      "arguments": {},
+      "result": {
+        "ok": true,
+        "step": 97,
+        "arm": "left",
+        "item": "hammer",
+        "start": [
+          -0.12049799412488937,
+          -0.19310525059700012,
+          0.981640636920929
+        ],
+        "goal": [
+          -0.2855524379648641,
+          -0.27780282562040054,
+          1.042007257938385
+        ],
+        "stable": true,
+        "simulation": "offline_fk"
+      }
+    },
+    {
+      "tool": "preview_direct",
+      "arguments": {},
+      "result": {
+        "ok": true,
+        "plan_id": "3f587174d26bb0e0",
+        "mode": "direct",
+        "source": "def aside_route(start, goal):\n    return [goal]\n",
+        "version": "c611d12247dc48e9f85e226410f66cc7a7056d9cb2ebae5cd0b76619080b7cf5",
+        "parent": null,
+        "points": [
+          [
+            -0.2855524379648641,
+            -0.27780282562040054,
+            1.042007257938385
+          ]
+        ],
+        "observation": "256342f30027814144519f7cfa194c13fbc5488dde2a73498b23e7e298fbdc22",
+        "steps": 40,
+        "commands_sha256": "466f560f23d41a6826f907020638bcf58b7dc0916d21dc1c302081b2643332c5",
+        "samples": 81,
+        "arm_mm": {
+          "table": 58.5,
+          "wall": 21.52,
+          "stationary": 155.0,
+          "arms": 260.98,
+          "electric_toothbrush": 52.59,
+          "car": 234.47,
+          "shoe": 330.31
+        },
+        "payload_mm": {
+          "box": 18.27,
+          "stationary": 300.96,
+          "electric_toothbrush": 41.65,
+          "car": 271.77,
+          "shoe": 358.68,
+          "stand_0": 110.5,
+          "stand_1": 174.84,
+          "stand_2": 199.17,
+          "stand_3": 322.94,
+          "table": 54.57
+        }
+      }
+    },
+    {
+      "tool": "simulate_route",
+      "arguments": {
+        "plan_id": "3f587174d26bb0e0"
+      },
+      "result": {
+        "ok": true,
+        "step": 137,
+        "arm": "left",
+        "item": "hammer",
+        "start": [
+          -0.28555092278638644,
+          -0.27780295176586023,
+          1.042007256588622
+        ],
+        "goal": [
+          -0.2855524379648641,
+          -0.27780282562040054,
+          1.042007257938385
+        ],
+        "stable": true,
+        "simulation": "offline_fk",
+        "sent": 40
+      }
+    }
+  ],
+  "sent": 40,
+  "sent_sha256": "466f560f23d41a6826f907020638bcf58b7dc0916d21dc1c302081b2643332c5"
+}

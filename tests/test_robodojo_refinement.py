@@ -41,6 +41,16 @@ class OperatorSettingsTest(unittest.TestCase):
         fallback = Console(None, None, None, seed=2)
         self.assertFalse(fallback.snapshot()["catalog_verified"])
 
+    def test_x5_default_and_explicit_override(self):
+        for ids in (None, {"gpt-6.2-astra", "gpt-6.3-astra", "gpt-6.2-sol"}):
+            c = Console(None, None, None, 2, available_models=ids)
+            state = c.snapshot()
+            self.assertEqual((state["selected_model"], state["selected_effort"]), ("gpt-6.3-astra", "high"))
+            self.assertEqual(c.configure_model("gpt-6.3-astra", "low")["effort"], "low")
+            self.assertEqual(c.configure_model("gpt-6.3-astra")["effort"], "high")
+        c = Console(None, None, None, 2, available_models={"gpt-6.2-sol"})
+        self.assertEqual(c.model, "gpt-6.2-sol")
+
     def test_model_and_depth_are_frozen_together(self):
         console = Console(Mock(), lambda im, **_: b"h", Mock(), 2, available_models={"gpt-4o", "gpt-6.2-sol"})
         console.fast.observe.return_value = {"state": {}, "rgb": {"cam_head": None}}
@@ -77,7 +87,7 @@ class OperatorSettingsTest(unittest.TestCase):
         api = OpenAIPlanner("test")
         api._post = Mock(return_value={"status": "completed", "output": [
             {"type": "message", "content": [{"type": "output_text", "text": json.dumps({"result": True})}]}]})
-        for model, effort in (("gpt-6.2-sol", "max"), ("gpt-5.5", "none"), ("gpt-4.1", None)):
+        for model, effort in (("gpt-6.3-astra", "high"), ("gpt-6.2-sol", "max"), ("gpt-5.5", "none"), ("gpt-4.1", None)):
             args = dict(model=model, effort=effort, schema={}, instructions="test")
             api.run_tools("test", (), tools=None, check_operator=lambda: None, on_event=Mock(), **args)
             api.plan_stage({}, (), None, lambda: None, **args)

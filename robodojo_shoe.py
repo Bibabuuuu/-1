@@ -128,6 +128,32 @@ class Placement:
         return ok, {"front_error_deg": error, "box_axis_error_deg": axis_error}
 
 
+def start_readonly_plan(console, revision, cancel, api, context, frames, *, model, effort,
+                        instructions, schema, on_start):
+    """Plan from captured inputs only. The caller validates a fresh handoff before use."""
+    future = Future()
+
+    def check():
+        with console.changed:
+            if cancel.is_set():
+                raise RuntimeError("阶段失效")
+            console.check(revision)
+
+    def request():
+        try:
+            check()
+            on_start()
+            result = api.plan_stage(context, frames, LocalPlanningTools([]), check,
+                                    model=model, effort=effort, instructions=instructions, schema=schema)
+            check()
+            future.set_result(result)
+        except Exception as error:
+            future.set_exception(error)
+
+    threading.Thread(target=request, name="robodojo-readonly-plan", daemon=True).start()
+    return future
+
+
 class ObjectTransfer:
     grip_guard = None
     attachment_dirty = False
@@ -184,6 +210,7 @@ class ObjectTransfer:
         self.prepared = None
         self.short_probe_attempted = self.lateral_probe_attempted = False
         self.stage = "new"
+        self.source_obsolete = False
         self.approach_views = deque(maxlen=7)
         self.lift_images = []
 
@@ -1044,7 +1071,11 @@ class ObjectTransfer:
         kwargs = {"joints": {self.arm: joint}}
         if opening is not None:
             kwargs["grippers"] = {self.arm: opening}
-        return self.console.send_action(self.revision, **kwargs)
+        obs = self.console.send_action(self.revision, **kwargs)
+        if opening is not None:
+            # An object can keep the measured joint open against a closing target.
+            self.grip_command = float(opening)
+        return obs
 
     def follow(self, path, joints, *, watch=False, recover=False, remember=False, lifting=False, box_reference=None,
                opening=None):
@@ -1110,7 +1141,6 @@ class ObjectTransfer:
         revision, cancel = self.revision, self.cancel
         state, frames, _ = self.console.read(revision)
         model, effort = self.console.task_model, self.console.task_effort
-        future = self.background = Future()
         constraint = None
         if self.goal is not None:
             constraint = {
@@ -1121,33 +1151,22 @@ class ObjectTransfer:
                 "box_axis_tolerance_deg": self.goal.box_axis_tolerance,
             }
 
-        def check():
-            if cancel.is_set():
-                raise RuntimeError("阶段失效")
-            with self.console.changed:
-                self.console.check(revision)
-
-        def request():
-            try:
-                self.console.shoe_event(revision, "background_api_started", f"{model} 后台请求已发起",
-                                        model=model, effort=effort)
-                result, stats = self.console.api.plan_stage(
-                    {"observation": state, "box_rim_px": self.rim_pixels.tolist(),
-                     "item": self.item, "placement": constraint},
-                    frames, LocalPlanningTools([]), check, model=model, effort=effort,
-                    instructions=("核对已提交的放置条件和画面中的障碍。头部图像是第一张。"
-                                  "需要换手、改变任务目标或重排时把 requires_replan 设为 true 并解释。"
-                                  "有可用的同区域候选可以建议 [x,y]，否则 landing_px 返回 null。"
-                                  "先前画面中的夹持尚未验收。"),
-                    schema=LANDING,
-                )
-                future.set_result((result, stats))
-            except Exception as error:
-                future.set_exception(error)
+        def started():
+            self.console.shoe_event(revision, "background_api_started", f"{model} 后台请求已发起",
+                                    model=model, effort=effort)
 
         self.note("background_started", "抬升／转运期间，慢层已开始后台规划放置",
                   observation_step=state["step"])
-        threading.Thread(target=request, name="robodojo-landing-plan", daemon=True).start()
+        self.background = start_readonly_plan(
+            self.console, revision, cancel, self.console.api,
+            {"observation": state, "box_rim_px": self.rim_pixels.tolist(),
+             "item": self.item, "placement": constraint},
+            frames, model=model, effort=effort, on_start=started, schema=LANDING,
+            instructions=("核对已提交的放置条件和画面中的障碍。头部图像是第一张。"
+                          "需要换手、改变任务目标或重排时把 requires_replan 设为 true 并解释。"
+                          "有可用的同区域候选可以建议 [x,y]，否则 landing_px 返回 null。"
+                          "先前画面中的夹持尚未验收。"),
+        )
 
     def confirm_lift(self, readback, planned_end):
         pose = self.measured(readback)
@@ -1162,6 +1181,12 @@ class ObjectTransfer:
 
     def return_to_table(self, high, pick, failure):
         self.cancel.set()
+        if getattr(self, "source_obsolete", False):
+            reason = "原支撑面可能已被箱子占用，保持夹持，按当前观测另选落点"
+            self.stage = "observation_required"
+            self.note("return_blocked", reason)
+            return {"ok": False, "reason": reason, "failure": failure, "returned_to_table": False,
+                    "observation_required": True, "replan": True, "possibly_holding": self.holding()}
         status = failure["status"]
         reason = "持物复核失败"
         if status == "slipping":

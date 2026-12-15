@@ -1,0 +1,1078 @@
+{
+  "scope": "fixed grasp to trial lift, model controls only the subsequent translation",
+  "end": {
+    "seed": 2,
+    "layout": 0,
+    "completed": true,
+    "step": 144,
+    "issued": 144,
+    "ik": 7,
+    "hold": "transported",
+    "stage": null,
+    "measurement": null,
+    "seconds": 176.703
+  },
+  "official": {
+    "layout_id": 0,
+    "success": false,
+    "score": 0.0
+  },
+  "handoff": 97,
+  "checks": [
+    {
+      "id": 2,
+      "kind": "motion",
+      "message": "清障阶段复核通过",
+      "time": 1797263597.5374062,
+      "step": 62,
+      "scene": 1,
+      "revision": 1,
+      "code": "hold_phase",
+      "phase": "approach",
+      "width_mm": 88.807,
+      "wrist_dz_mm": 0.534,
+      "texture": null
+    },
+    {
+      "id": 3,
+      "kind": "motion",
+      "message": "清障阶段复核通过",
+      "time": 1797263600.1279883,
+      "step": 74,
+      "scene": 1,
+      "revision": 1,
+      "code": "hold_phase",
+      "phase": "close",
+      "width_mm": 14.158,
+      "wrist_dz_mm": 0.007,
+      "texture": {
+        "corners": 51,
+        "matched": 51,
+        "median_px": 0.0,
+        "p90_px": 0.0
+      }
+    },
+    {
+      "id": 4,
+      "kind": "motion",
+      "message": "清障阶段复核通过",
+      "time": 1797263605.5054595,
+      "step": 97,
+      "scene": 1,
+      "revision": 1,
+      "code": "hold_phase",
+      "phase": "test_lift",
+      "width_mm": 14.157,
+      "wrist_dz_mm": 54.641,
+      "texture": {
+        "corners": 51,
+        "matched": 51,
+        "median_px": 0.164,
+        "p90_px": 0.311
+      }
+    },
+    {
+      "id": 5,
+      "kind": "motion",
+      "message": "清障阶段复核通过",
+      "time": 1797263701.4419632,
+      "step": 144,
+      "scene": 1,
+      "revision": 1,
+      "code": "hold_phase",
+      "phase": "move_aside",
+      "width_mm": 14.148,
+      "wrist_dz_mm": 114.821,
+      "texture": {
+        "corners": 51,
+        "matched": 50,
+        "median_px": 0.525,
+        "p90_px": 0.761
+      }
+    }
+  ],
+  "input": {
+    "model": "gpt-6.3-astra",
+    "effort": "high",
+    "context": {
+      "start": [
+        -0.12049799412488937,
+        -0.19310525059700012,
+        0.981640636920929
+      ],
+      "goal": [
+        -0.286,
+        -0.08,
+        1.042
+      ],
+      "units": "世界坐标米，link6，z 向上。朝向、夹持和右臂固定。",
+      "bounds": "物体估计包围盒 [最小 xyz, 最大 xyz]。锤子跟随手腕平移。以预演为准。",
+      "objects": {
+        "hammer": [
+          [
+            -0.20216,
+            -0.28623,
+            0.81963
+          ],
+          [
+            -0.071,
+            -0.12594,
+            0.86363
+          ]
+        ],
+        "electric_toothbrush": [
+          [
+            -0.28474,
+            -0.16987,
+            0.765
+          ],
+          [
+            -0.21899,
+            0.04003,
+            0.794
+          ]
+        ],
+        "car": [
+          [
+            0.18978,
+            -0.26811,
+            0.765
+          ],
+          [
+            0.32912,
+            -0.05228,
+            0.806
+          ]
+        ],
+        "shoe": [
+          [
+            0.28286,
+            -0.19813,
+            0.765
+          ],
+          [
+            0.46697,
+            0.01873,
+            0.842
+          ]
+        ]
+      },
+      "table_z": 0.765,
+      "rim_xy": [
+        [
+          -0.12632,
+          -0.11236
+        ],
+        [
+          0.05956,
+          -0.11294
+        ],
+        [
+          0.06009,
+          0.05958
+        ],
+        [
+          -0.12578,
+          0.06016
+        ]
+      ],
+      "rim_z": 0.86267,
+      "flap_extra_height": 0.084148,
+      "short_end_overhang": 0.03870808,
+      "step": 97,
+      "grip_width_mm": 14.156927496165038,
+      "wrist_tracking": {
+        "corners": 51,
+        "matched": 51,
+        "median_px": 0.164,
+        "p90_px": 0.311
+      },
+      "goal_tolerance_mm": 3
+    },
+    "frames": [
+      "392cde968008c9b981c56cbd025fc6ed731fa2aa6e2461f674594aea42f46865",
+      "ae1a01140f854ad6d5506a03c956f6f7c562006cd01b8b62284f194f98635114",
+      "1096d076f7e14ad234f78de1c8ecd50ef564720c61e7cb32a51ccefd33bae6d3"
+    ],
+    "obs": {
+      "revision": 1,
+      "scene": 1,
+      "step": 97,
+      "frame": 98,
+      "limit": 1300,
+      "arm": "left",
+      "held": {
+        "left": "hammer"
+      },
+      "grip_command": 0.04,
+      "state": {
+        "left_arm_joint_state": [
+          -0.608578622341156,
+          1.7479277849197388,
+          1.3349792957305908,
+          -1.1578887701034546,
+          -3.679431529235444e-06,
+          -0.02179192751646042
+        ],
+        "left_ee_joint_state": [
+          0.10588204696498535
+        ],
+        "right_arm_joint_state": [
+          1.0881046497851488e-12,
+          -2.4576375090963826e-15,
+          2.1459005655342587e-17,
+          1.6738918990456082e-15,
+          -2.129650622517687e-12,
+          5.333128036411061e-12
+        ],
+        "right_ee_joint_state": [
+          1.0
+        ],
+        "left_ee_pose": [
+          -0.12049799412488937,
+          -0.19310525059700012,
+          0.981640636920929,
+          0.6231716275215149,
+          -0.3341328203678131,
+          0.6231977343559265,
+          0.33412107825279236
+        ],
+        "right_ee_pose": [
+          0.3004709482192993,
+          -0.35229986906051636,
+          0.921500027179718,
+          0.7069999575614929,
+          -4.327419134142474e-08,
+          -6.000607299938565e-08,
+          0.7072135210037231
+        ],
+        "left_gripper_width_m": [
+          0.014156927496165038
+        ],
+        "right_gripper_width_m": [
+          0.08880639975142479
+        ]
+      },
+      "pick": [
+        -0.12050042301416397,
+        -0.1931057870388031,
+        0.927007257938385,
+        0.6231935024261475,
+        -0.3341217339038849,
+        0.6231740117073059,
+        0.3341355323791504
+      ],
+      "box_rim_px": [
+        [
+          251.9,
+          221.08
+        ],
+        [
+          352.12,
+          221.34
+        ],
+        [
+          347.91,
+          154.55
+        ],
+        [
+          261.62,
+          154.36
+        ]
+      ],
+      "outlines": {
+        "hammer": [
+          [
+            219,
+            304
+          ],
+          [
+            223,
+            302
+          ],
+          [
+            229,
+            306
+          ],
+          [
+            234,
+            303
+          ],
+          [
+            254,
+            280
+          ],
+          [
+            256,
+            275
+          ],
+          [
+            273,
+            255
+          ],
+          [
+            280,
+            258
+          ],
+          [
+            278,
+            263
+          ],
+          [
+            260,
+            285
+          ],
+          [
+            256,
+            286
+          ],
+          [
+            239,
+            307
+          ],
+          [
+            240,
+            312
+          ],
+          [
+            253,
+            311
+          ],
+          [
+            256,
+            314
+          ],
+          [
+            246,
+            319
+          ],
+          [
+            236,
+            320
+          ],
+          [
+            229,
+            317
+          ],
+          [
+            218,
+            308
+          ]
+        ],
+        "electric_toothbrush": [
+          [
+            205,
+            194
+          ],
+          [
+            212,
+            194
+          ],
+          [
+            212,
+            204
+          ],
+          [
+            210,
+            219
+          ],
+          [
+            206,
+            259
+          ],
+          [
+            201,
+            262
+          ],
+          [
+            194,
+            258
+          ],
+          [
+            198,
+            232
+          ],
+          [
+            202,
+            215
+          ],
+          [
+            206,
+            210
+          ]
+        ],
+        "car": [
+          [
+            432,
+            226
+          ],
+          [
+            464,
+            229
+          ],
+          [
+            469,
+            303
+          ],
+          [
+            465,
+            310
+          ],
+          [
+            438,
+            309
+          ],
+          [
+            430,
+            304
+          ],
+          [
+            429,
+            248
+          ]
+        ],
+        "shoe": [
+          [
+            469,
+            209
+          ],
+          [
+            476,
+            202
+          ],
+          [
+            485,
+            201
+          ],
+          [
+            497,
+            209
+          ],
+          [
+            520,
+            222
+          ],
+          [
+            526,
+            230
+          ],
+          [
+            528,
+            246
+          ],
+          [
+            531,
+            249
+          ],
+          [
+            516,
+            263
+          ],
+          [
+            505,
+            265
+          ],
+          [
+            493,
+            257
+          ],
+          [
+            475,
+            232
+          ],
+          [
+            469,
+            219
+          ]
+        ]
+      },
+      "stable": true,
+      "box_locked": false,
+      "texture": {
+        "corners": 51,
+        "matched": 51,
+        "median_px": 0.164,
+        "p90_px": 0.311
+      }
+    },
+    "instructions": "你是 ARX X5 慢层，正在官方仿真中操作。左手已试抬锤子。请持稳避障，将左腕 link6 移至 goal，\n到达后保持夹持并停止。右臂保持不动。三路图按头、左腕、右腕排列。几何估计来自开局标注和当前手腕读数。\n请自行选择工具和路线，在满足约束的前提下尽量减少动作步数。预演不移动，预演失败可换路线。\n只有最新通过的 plan_id 可以执行一次，执行后请核对回读。若执行中止或夹持不明则保持停止，不重抓。\n每轮最多一个工具，最多八次调用。用中文报告实际结果和局限。",
+    "schema": {
+      "type": "object",
+      "properties": {
+        "result": {
+          "enum": [
+            "done",
+            "hold"
+          ]
+        },
+        "reason": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "result",
+        "reason"
+      ],
+      "additionalProperties": false
+    },
+    "tools": [
+      {
+        "name": "observe_carry",
+        "description": "当前观测。start 和 goal 是 link6 世界坐标 xyz，单位米。",
+        "inputSchema": {
+          "type": "object",
+          "properties": {},
+          "required": [],
+          "additionalProperties": false
+        }
+      },
+      {
+        "name": "read_route",
+        "description": "返回可选的直达技能源码和版本，可修改副本。",
+        "inputSchema": {
+          "type": "object",
+          "properties": {},
+          "required": [],
+          "additionalProperties": false
+        }
+      },
+      {
+        "name": "preview_direct",
+        "description": "只读预演现有直达技能。",
+        "inputSchema": {
+          "type": "object",
+          "properties": {},
+          "required": [],
+          "additionalProperties": false
+        }
+      },
+      {
+        "name": "preview_route",
+        "description": "只读预演自拟代码。修改副本时 parent 填原版本，从零编写填 null。只接受 def 名称(start, goal) 函数。可在新局部变量中用数字、xyz 三元组、下标 0/1/2、加减乘除计算。最后 return 包含 1–16 个 xyz 的列表，终点为 goal。保持朝向和夹持。不能调用函数、导入库或访问控制器。每次新预演替换旧许可。",
+        "inputSchema": {
+          "type": "object",
+          "properties": {
+            "source": {
+              "type": "string",
+              "maxLength": 4096
+            },
+            "parent": {
+              "type": [
+                "string",
+                "null"
+              ]
+            }
+          },
+          "required": [
+            "source",
+            "parent"
+          ],
+          "additionalProperties": false
+        }
+      },
+      {
+        "name": "execute_route",
+        "description": "执行一次已通过官方逆解和扫掠检查的最新预案。返回当前观测。",
+        "inputSchema": {
+          "type": "object",
+          "properties": {
+            "plan_id": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "plan_id"
+          ],
+          "additionalProperties": false
+        }
+      }
+    ]
+  },
+  "calls": [
+    {
+      "tool": "preview_direct",
+      "arguments": {},
+      "start": 97,
+      "end": 97,
+      "seconds": 11.391,
+      "result": {
+        "ok": false,
+        "reason": "持物臂与箱体或翻盖 间隙不足 -18.7 mm，样本 34，需 2 mm",
+        "sent": 0,
+        "stage": "lifted",
+        "step": 97,
+        "width_mm": 14.156927496165038
+      }
+    },
+    {
+      "tool": "preview_route",
+      "arguments": {
+        "source": "def carry(start, goal):\n    turn = (-0.235, -0.194, goal[2])\n    return [turn, goal]",
+        "parent": null
+      },
+      "start": 97,
+      "end": 97,
+      "seconds": 17.516,
+      "result": {
+        "ok": true,
+        "plan_id": "ab72800f995b74b2",
+        "mode": "new",
+        "source": "def carry(start, goal):\n    turn = (-0.235, -0.194, goal[2])\n    return [turn, goal]",
+        "version": "75ab3d0f344d0f3d83473c173a1fc9f0b19ebfa9fe8bff3f1e5be909134967e8",
+        "parent": null,
+        "points": [
+          [
+            -0.235,
+            -0.194,
+            1.042
+          ],
+          [
+            -0.286,
+            -0.08,
+            1.042
+          ]
+        ],
+        "observation": "9e608aa06e52f26d5b7422da0fd21aa50248f048e515a512f08f55d1d9aec809",
+        "steps": 51,
+        "commands_sha256": "3165ef8131951e3daa4ef9cb26ecbdfb1944c002ca8588bc4b85ea97165f837e",
+        "samples": 103,
+        "arm_mm": {
+          "table": 58.5,
+          "wall": 3.49,
+          "stationary": 155.84,
+          "arms": 260.98,
+          "electric_toothbrush": 48.59,
+          "car": 234.47,
+          "shoe": 330.31
+        },
+        "payload_mm": {
+          "box": 13.46,
+          "stationary": 300.96,
+          "electric_toothbrush": 39.63,
+          "car": 271.77,
+          "shoe": 358.68,
+          "stand_0": 137.57,
+          "stand_1": 174.84,
+          "stand_2": 199.17,
+          "stand_3": 322.94,
+          "table": 54.57
+        },
+        "stage": "lifted",
+        "step": 97,
+        "width_mm": 14.156927496165038
+      }
+    },
+    {
+      "tool": "preview_route",
+      "arguments": {
+        "source": "def carry(start, goal):\n    turn = (-0.207, -0.173, 1.039)\n    return [turn, goal]",
+        "parent": null
+      },
+      "start": 97,
+      "end": 97,
+      "seconds": 9.75,
+      "result": {
+        "ok": false,
+        "reason": "持物臂与箱体或翻盖 间隙不足 -9.5 mm，样本 28，需 2 mm",
+        "sent": 0,
+        "stage": "lifted",
+        "step": 97,
+        "width_mm": 14.156927496165038
+      }
+    },
+    {
+      "tool": "preview_route",
+      "arguments": {
+        "source": "def carry(start, goal):\n    return [(-0.195, -0.195, 1.011), (-0.218, -0.183, 1.020), goal]",
+        "parent": null
+      },
+      "start": 97,
+      "end": 97,
+      "seconds": 11.797,
+      "result": {
+        "ok": true,
+        "plan_id": "2a3089c6f1887da8",
+        "mode": "new",
+        "source": "def carry(start, goal):\n    return [(-0.195, -0.195, 1.011), (-0.218, -0.183, 1.020), goal]",
+        "version": "b3e2798610f62ded40e8dcc308288eac74b6496a4c5180d70d4bf11b8f1361c2",
+        "parent": null,
+        "points": [
+          [
+            -0.195,
+            -0.195,
+            1.011
+          ],
+          [
+            -0.218,
+            -0.183,
+            1.02
+          ],
+          [
+            -0.286,
+            -0.08,
+            1.042
+          ]
+        ],
+        "observation": "9e608aa06e52f26d5b7422da0fd21aa50248f048e515a512f08f55d1d9aec809",
+        "steps": 49,
+        "commands_sha256": "618da6affa2b5da873d6555360622408f817bc2f534fd37a4120dbdbb436d0cc",
+        "samples": 99,
+        "arm_mm": {
+          "table": 58.5,
+          "wall": 4.22,
+          "stationary": 155.84,
+          "arms": 260.98,
+          "electric_toothbrush": 45.87,
+          "car": 234.47,
+          "shoe": 330.31
+        },
+        "payload_mm": {
+          "box": 13.47,
+          "stationary": 300.96,
+          "electric_toothbrush": 37.66,
+          "car": 271.77,
+          "shoe": 358.68,
+          "stand_0": 137.27,
+          "stand_1": 174.84,
+          "stand_2": 199.17,
+          "stand_3": 324.64,
+          "table": 54.57
+        },
+        "stage": "lifted",
+        "step": 97,
+        "width_mm": 14.156927496165038
+      }
+    },
+    {
+      "tool": "preview_route",
+      "arguments": {
+        "source": "def carry(start, goal):\n    return [(-0.206, -0.192, 1.005), goal]",
+        "parent": null
+      },
+      "start": 97,
+      "end": 97,
+      "seconds": 13.781,
+      "result": {
+        "ok": true,
+        "plan_id": "b54e4ed6c10453cb",
+        "mode": "new",
+        "source": "def carry(start, goal):\n    return [(-0.206, -0.192, 1.005), goal]",
+        "version": "c1bc4254522f128fb501067993b267b6e6234a45d1b078bc16a2b285d3a64635",
+        "parent": null,
+        "points": [
+          [
+            -0.206,
+            -0.192,
+            1.005
+          ],
+          [
+            -0.286,
+            -0.08,
+            1.042
+          ]
+        ],
+        "observation": "9e608aa06e52f26d5b7422da0fd21aa50248f048e515a512f08f55d1d9aec809",
+        "steps": 47,
+        "commands_sha256": "4ce0b2b2050897ab67873802bc3b8aa6870082d0abd1746d767ef7d802399b3c",
+        "samples": 95,
+        "arm_mm": {
+          "table": 58.5,
+          "wall": 2.57,
+          "stationary": 155.84,
+          "arms": 260.98,
+          "electric_toothbrush": 42.86,
+          "car": 234.47,
+          "shoe": 330.31
+        },
+        "payload_mm": {
+          "box": 9.59,
+          "stationary": 300.96,
+          "electric_toothbrush": 34.66,
+          "car": 271.77,
+          "shoe": 358.68,
+          "stand_0": 137.66,
+          "stand_1": 174.84,
+          "stand_2": 199.17,
+          "stand_3": 325.18,
+          "table": 54.57
+        },
+        "stage": "lifted",
+        "step": 97,
+        "width_mm": 14.156927496165038
+      }
+    },
+    {
+      "tool": "preview_route",
+      "arguments": {
+        "source": "def carry(start, goal):\n    return [(-0.212, -0.193, 1.007), goal]",
+        "parent": null
+      },
+      "start": 97,
+      "end": 97,
+      "seconds": 11.75,
+      "result": {
+        "ok": true,
+        "plan_id": "fb7cd58dcd830956",
+        "mode": "new",
+        "source": "def carry(start, goal):\n    return [(-0.212, -0.193, 1.007), goal]",
+        "version": "d4e918907f6faafdfa496f18373d8604f336cc3b161d844adfbbb6fa00a03fe4",
+        "parent": null,
+        "points": [
+          [
+            -0.212,
+            -0.193,
+            1.007
+          ],
+          [
+            -0.286,
+            -0.08,
+            1.042
+          ]
+        ],
+        "observation": "9e608aa06e52f26d5b7422da0fd21aa50248f048e515a512f08f55d1d9aec809",
+        "steps": 47,
+        "commands_sha256": "bc767d91ce3aa01ebce1d358fa900bdd5ceeb51f152fb1eee2326409179dc01a",
+        "samples": 95,
+        "arm_mm": {
+          "table": 58.5,
+          "wall": 3.04,
+          "stationary": 155.84,
+          "arms": 260.98,
+          "electric_toothbrush": 43.12,
+          "car": 234.47,
+          "shoe": 330.31
+        },
+        "payload_mm": {
+          "box": 13.42,
+          "stationary": 300.96,
+          "electric_toothbrush": 34.92,
+          "car": 271.77,
+          "shoe": 358.68,
+          "stand_0": 137.66,
+          "stand_1": 174.84,
+          "stand_2": 199.17,
+          "stand_3": 325.13,
+          "table": 54.57
+        },
+        "stage": "lifted",
+        "step": 97,
+        "width_mm": 14.156927496165038
+      }
+    },
+    {
+      "tool": "execute_route",
+      "arguments": {
+        "plan_id": "fb7cd58dcd830956"
+      },
+      "start": 97,
+      "end": 144,
+      "seconds": 9.125,
+      "result": {
+        "ok": true,
+        "step": 144,
+        "arm": "left",
+        "item": "hammer",
+        "start": [
+          -0.2857571542263031,
+          -0.08050815016031265,
+          1.041820764541626
+        ],
+        "goal": [
+          -0.286,
+          -0.08,
+          1.042
+        ],
+        "stable": true,
+        "simulation": "native_x5",
+        "sent": 47,
+        "stage": "transported",
+        "width_mm": 14.148342564672232
+      }
+    }
+  ],
+  "answer": {
+    "reply": {
+      "result": "done",
+      "reason": "已执行47步避障搬运，左腕 link6 到达目标，回读位置为 [-0.285757, -0.080508, 1.041821] 米，位置误差约0.59毫米，满足3毫米容差。锤子夹持稳定，夹爪宽度14.15毫米，右臂保持不动，已停止并保持夹持。预演最小间隙3.04毫米；结果仅适用于本次官方仿真。"
+    },
+    "stats": {
+      "model": "gpt-6.3-astra",
+      "requests": 8,
+      "input_tokens": 56378,
+      "output_tokens": 572,
+      "cached_input_tokens": 42935
+    },
+    "error_mm": 0.5910296141199413
+  },
+  "model_and_effort_verified": 8,
+  "api_seconds": 96.657,
+  "seconds_to_first_command": 86.982,
+  "clock": {
+    "event": {
+      "provider": "Microsoft-Windows-Kernel-General",
+      "id": 1,
+      "record": 70416,
+      "old": "2026-12-14T15:55:00.8778554Z",
+      "new": "2026-12-14T15:54:58.4269672Z",
+      "delta_ms": -2450
+    },
+    "step": 130,
+    "raw_order_passed": false,
+    "raw_seconds": -2.25008487701416,
+    "adjusted_seconds": 0.20080327987670898
+  },
+  "desktop_commands": 144,
+  "motion_seconds": null,
+  "selected": "fb7cd58dcd830956",
+  "commands_sha256": "bc767d91ce3aa01ebce1d358fa900bdd5ceeb51f152fb1eee2326409179dc01a",
+  "carry_steps": 47,
+  "readback_sweep": {
+    "samples": 95,
+    "arm_mm": {
+      "table": 58.5,
+      "wall": 3.04,
+      "stationary": 155.84,
+      "arms": 260.98,
+      "electric_toothbrush": 42.92,
+      "car": 234.47,
+      "shoe": 330.31
+    },
+    "payload_mm": {
+      "box": 13.39,
+      "stationary": 300.94,
+      "electric_toothbrush": 34.7,
+      "car": 271.75,
+      "shoe": 358.66,
+      "stand_0": 137.64,
+      "stand_1": 174.83,
+      "stand_2": 199.15,
+      "stand_3": 324.98,
+      "table": 54.56
+    }
+  },
+  "width_range_mm": [
+    14.148303449124098,
+    14.156577318876982
+  ],
+  "peak_median_px": 0.525,
+  "peak_p90_px": 0.761,
+  "max_tracking_mm": 0.5910296141199413,
+  "error_mm": 0.5910296141199413,
+  "hashes": {
+    "actions.jsonl": "9958e0a341c087df19cf31afb0416ac0b3c3cc84df381216db1458132b807647",
+    "calls.jsonl": "89c2fb3a017ebe5d26cc8a2291f02cb5351c9e616c26a95f585d87af649dc9b8",
+    "events.jsonl": "6d30453dc0ce15c06aff10f2dfbadb3dfea8e901285200630f01d6c80e47184a",
+    "grip.jsonl": "d955c09d40c47794cdbfdfeec5718565c8c7a4d9ae76a728c8d117d28391cd08",
+    "ik.jsonl": "8cfac57e24c2097c9fc67668828607f08f92b0207b62f67caf9e0ae7fa3237a4",
+    "requests.jsonl": "9da20d7a30ddeaf2d46bdaf7aa8bffa969981532ada8f923e95a1e75e1924a17",
+    "responses.jsonl": "5aa4775a11efd9b48100652e4b66e418f75fc814484907664d34adf3c70ad0f2",
+    "states.jsonl": "05a5506486f76321da988d37269b1d8162270f030e8d34b402445ab203ad192e",
+    "answer.json": "b3af7b7c182f96925da510b063be8a4232354444c070faa3fbdbdf2ff3a05696",
+    "clock-adjustment.json": "98c56f14a6b98372b6965d31b089d1aba03d5620d956ee0ca23fac2e4f11c6ef",
+    "end.json": "6ddee8295dd76c9f9317f0189a04f78bf5d7a50655a41bdf7ad8af9de555bc75",
+    "hold_plan_1.json": "801d22e810eb91b1a437292b67ab84a077c26ff0ed7556859f84eaba309edabc",
+    "hold_plan_7.json": "a0e8c96022d621925968875a4433ff04a15d5b219eae8c67db9cf394f737303a",
+    "input.json": "d729b92ee78fe0501425e99c2522757615f41210a767ebcb38f13e506b40a1ad",
+    "setup.json": "a514508edf43b815b17370541430bbd9e3d2133d127050a7ac8da46fab859518",
+    "source_hashes.json": "22c9c4d22b3be9477ef1b679fc3884b501188a0d55263dc407976f400b4115f2"
+  },
+  "response_settings": [
+    {
+      "n": 1,
+      "requested": "gpt-6.3-astra",
+      "model": "gpt-6.3-astra",
+      "effort": "high",
+      "returned_effort": "high",
+      "seconds": 11.391
+    },
+    {
+      "n": 2,
+      "requested": "gpt-6.3-astra",
+      "model": "gpt-6.3-astra",
+      "effort": "high",
+      "returned_effort": "high",
+      "seconds": 17.516
+    },
+    {
+      "n": 3,
+      "requested": "gpt-6.3-astra",
+      "model": "gpt-6.3-astra",
+      "effort": "high",
+      "returned_effort": "high",
+      "seconds": 9.75
+    },
+    {
+      "n": 4,
+      "requested": "gpt-6.3-astra",
+      "model": "gpt-6.3-astra",
+      "effort": "high",
+      "returned_effort": "high",
+      "seconds": 11.797
+    },
+    {
+      "n": 5,
+      "requested": "gpt-6.3-astra",
+      "model": "gpt-6.3-astra",
+      "effort": "high",
+      "returned_effort": "high",
+      "seconds": 13.781
+    },
+    {
+      "n": 6,
+      "requested": "gpt-6.3-astra",
+      "model": "gpt-6.3-astra",
+      "effort": "high",
+      "returned_effort": "high",
+      "seconds": 11.75
+    },
+    {
+      "n": 7,
+      "requested": "gpt-6.3-astra",
+      "model": "gpt-6.3-astra",
+      "effort": "high",
+      "returned_effort": "high",
+      "seconds": 9.125
+    },
+    {
+      "n": 8,
+      "requested": "gpt-6.3-astra",
+      "model": "gpt-6.3-astra",
+      "effort": "high",
+      "returned_effort": "high",
+      "seconds": 11.547
+    }
+  ],
+  "video": {
+    "head": {
+      "sha256": "45041dcfcbed726fd1b21855686e9df84bfbb5beda3211fc5e722b85e550fc94",
+      "source": [
+        "rua-console-20261214-235216-80269",
+        "episode_0000000_cam_head_fail.mp4"
+      ],
+      "size": 234824
+    },
+    "left_wrist": {
+      "sha256": "1121fa9bd43c165632c1b4e284eabcf0f4515a7a687e29ede015b7ca79fa5d9c",
+      "source": [
+        "rua-console-20261214-235216-80269",
+        "episode_0000000_cam_left_wrist_fail.mp4"
+      ],
+      "size": 380181
+    },
+    "right_wrist": {
+      "sha256": "d035938f0d6ebeebce3cdabc793d6dd4a7645497332bc03a20b5301be66acacb",
+      "source": [
+        "rua-console-20261214-235216-80269",
+        "episode_0000000_cam_right_wrist_fail.mp4"
+      ],
+      "size": 50410
+    },
+    "review": {
+      "sha256": "560e754f51893f9e8661c4dbfe3f7825c6a38398a5ee9d42b8fbcee31ae70612",
+      "frames": 440,
+      "source_frames": 145,
+      "size": 4847612,
+      "trial": "01"
+    }
+  }
+}

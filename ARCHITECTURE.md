@@ -2,6 +2,22 @@
 
 当前只维护 RoboDojo / ARX X5。见 [策略与贡献](docs/X5_STRATEGY.md) 和 [满分实验记录](benchmarks/robodojo-x5/runs.json)。以下 Panda 和 NERO 内容保留作历史参考。
 
+## X5 四件装箱的控制边界
+
+运行 [native_actions.py](benchmarks/robodojo-x5/native_actions.py) 的 `--pack` 模式时，[会话入口](benchmarks/robodojo-x5/pack_session.py)只给整局目标、官方约束、步数预算、三路观测、标注和可用能力。慢层决定操作顺序、是否搬箱、左右手分工、抓点、落点、并行时机和是否复用技能。快层保留机器人专用标定、默认夹爪参数、规划与检查代码。首帧轮廓和前后端点来自同布局人工标注，开局核对图像差异。新布局尚需处理感知输入。
+
+| 环节 | 输入、输出与失效条件 |
+| --- | --- |
+| [经验读取](benchmarks/robodojo-x5/pack_experience.py) | 从不可变记录生成本局副本，按物体前端重算示范的相对抓点。带来源编号的成功片段与反例可并列出现。整局得分、预演通过、实测夹持和张爪分别记录。 |
+| [动作预演](benchmarks/robodojo-x5/pack_routes.py) | 慢层每次可给一只手或两只手动作，双臂允许错开启动。把物体坐标、手腕姿态、开度和时间展开成同一条时间轴。箱壁接触和试抬单独交接。 |
+| [几何复核](benchmarks/robodojo-x5/pack_sweep.py) | 逐段细分关节变化，检查双臂、两件负载、箱壁、翻盖、支架、桌面与已有落点。预演同时检查持物包络和松开后的预计占用。堆放高度来自形状估计。 |
+| [执行许可与回读](benchmarks/robodojo-x5/pack_execution.py) | 预演绑定状态摘要、起始步、动作散列和一次性许可。新预演废弃旧许可。逐步核对两臂位姿、夹持对象、夹爪开度、[腕图](benchmarks/robodojo-x5/pack_grip.py)和实测路径。任一侧失效即中止整段。请求重试限于模型通信。 |
+| [结算与回写](benchmarks/robodojo-x5/check_packing.py) | 以冻结输入逐条复核请求、图像、预演、选择、实际命令与回读，再核对桌面端官方结果。已通过核验的片段可单独进入经验库。每个动作序列只登记一次。 |
+
+两臂可以在同一步运动。此入口中，慢层在收到上一段的执行反馈后再决策。先前的异步开局单独统计。腕图位移目前可以触发停止，尚未自动纠偏。阶段验收和局限见[操控台计划](docs/plans/03-robodojo-operator-console.md)。
+
+## 历史仿真
+
 Panda 仿真在 20 Hz 的控制循环中调度 OSC_POSE。模型端通过已登录的 Codex CLI 独立推理，只有本地进程拥有仿真和机械臂控制权。
 
 | 入口 | 用途 |
@@ -16,7 +32,30 @@ Panda 仿真在 20 Hz 的控制循环中调度 OSC_POSE。模型端通过已登�
 
 官方对齐实验在台式机运行 Isaac Sim 5.1、双臂 ARX X5 和 `pack_objects_into_box_random`。官方客户端负责物理步进、相机、动作计数和评分。RUA 作为独立的策略进程接收官方 RGB 和机器人状态，通过 XPolicyLab 返回双臂动作。当前联调由 [原生环境实施与验收](docs/plans/02-robodojo-official.md) 跟踪。
 
-**2026-12-13 当前进展**　[四件入箱与双臂回位](pack-results/robodojo-official/console-logs/four-items-20261213/report.html)在种子 2、布局 0 的首轮和同布局复跑均得官方 **100/100**，`success=true`。两次均在第 1,235 / 1,300 步成功，余 65 步。左手先提锤腾出箱位，右手移箱。左手放牙刷时右手抓鞋，两手在第 823–849 步同时持物。首轮参考同布局抓姿分段执行，复跑固定指令。其他布局与自主规划尚未验证，默认策略未改。下一步待讨论，优先验证新布局的箱位和抓姿重算。[转发视频](pack-results/robodojo-official/console-logs/four-items-20261213/share/双臂装箱仿真-转发版.mp4) · [实施与验收](docs/plans/03-robodojo-operator-console.md) · [复跑记录](pack-results/robodojo-official/console-logs/four-items-20261213/reproduced.json)。
+**2026-12-15 当前进展**　[X5 独立仿真入口](benchmarks/robodojo-x5/native_actions.py)通过两次自主开局和一次跨场景搬空箱验证，慢层直接发起全部动作。默认 GPT-6.3 Astra，思考深度高。[动作组合与技能副本](docs/plans/03-robodojo-operator-console.md#动作组合和技能副本已完成) · [跨场景复用与限制](docs/plans/03-robodojo-operator-console.md#跨场景经验与技能记忆已完成) · [核验数据](benchmarks/robodojo-x5/experience-20261215.json)
+
+- **经验**由[本机经验库](robodojo_experience.py)按来源摘要去重，并生成 Markdown。[导入器](benchmarks/robodojo-x5/experience_seed.py)核验既有示范、失败、预演与执行证据。[本局快照](benchmarks/robodojo-x5/action_memory.py)冻结历史，按操作目的、物体、当前持物与共用区占位检索。普通操控台按四件任务或单鞋任务取相关记录。示范里的相对比例可参考，旧绝对抓点、关节指令和执行许可均不迁移。
+- **复盘**通过[逐步复核](benchmarks/robodojo-x5/check_native_actions.py)后才由[记录生成器](benchmarks/robodojo-x5/experience_update.py)提取动作与失败证据。模型引用须在本局已经见过。带工具调用序号的假设与实测分开，仅在相关经验入选时附上待验证标记。诊断不作为动作建议。仅保存已通过复核的来源，缺失的执行证据不能靠模型陈述补足。
+
+- **慢层**从[同一组工具](benchmarks/robodojo-x5/action_tools.py)选观察、读取技能、保存副本、预演或按编号执行。可跳过命名技能，直接指定一臂或两臂的夹持中心路点及启动延迟。试抬后按实际反馈重新请求下一段。没有指定必须先清障、两臂必须同时移动或必须调用技能。
+- **技能**由[会话内版本库](benchmarks/robodojo-x5/action_skills.py)保留原版和草稿。[解释器](benchmarks/robodojo-x5/skill_program.py)仅读取数值、简单算术、局部赋值与路点返回，禁止导入、调用和控制器访问。旧版三维路径沿用原单位，新入口以世界毫米和相对起始偏航度数表示。仅由受限解释器计算路点。当前版本在逐步核验后可保留有预演或执行依据的副本。跨局调用前复核摘要、相对路点、适用物品与手臂，再用新状态求解。同一技能版本按执行手臂实际持有的物品分别保存证据。空手路线只用于空手，另一手的负载不归给它。旧三维源码与被拒版本只存档。
+- **快层**对接[动作预演](benchmarks/robodojo-x5/action_workspace.py)与[一次性执行](benchmarks/robodojo-x5/action_execution.py)。抓物与夹壁继续用已有接触验证，夹壁后试抬、转运松开和撤腕分别复核。空中移动可与另一臂移动或已核验的撤腕段[同步组合](benchmarks/robodojo-x5/action_motion.py)。当前最多一手持物。新预演、保存草稿或状态变化使旧许可失效。执行前比对整段指令，发出每步前再次核对，偏差超限即停。普通操控台权限不变。
+
+**此前的持物平移试验**　[慢层路径编写与预演](docs/plans/03-robodojo-operator-console.md)已通过单场景离线验证。[模型工具](benchmarks/robodojo-x5/carry_tools.py)接收自拟路径函数或选用直达技能，返回一次性预案编号。[模拟执行器](benchmarks/robodojo-x5/offline_carry.py)保管已检查的关节指令，按编号模拟回读。[官方试验适配器](benchmarks/robodojo-x5/native_carry_trial.py)共享路径解析和扫掠检查，使用当次官方逆解，绑定实时状态和夹持参照。只支持固定朝向的持物平移。已完成一次 47 步避让，未在普通控制台开放自写路径。X5 默认 GPT-6.3 Astra，思考深度高。
+
+**2026-12-14 指定策略下的清障与搬箱**　已完成一次。在种子 2、布局 0 中，慢层从空手开局识别锤子占位，选择左手提锤避让，右手搬空箱。第 392 步撤腕复测通过。[清障与搬箱的决策和核验](benchmarks/robodojo-x5/native-clear-20261214.json)。未执行装箱，整局得分 0。
+
+**2026-12-14 种子 0**　[官方预演与慢层自主搬空箱](docs/plans/03-robodojo-operator-console.md)已在种子 0、布局 0 完成一次。慢层首次落点与鞋间隙不足，自行改点并分两次授权，快层用 270 步完成搬箱。原始观测与慢层参数可重建官方 234 个路点。[决策记录](benchmarks/robodojo-x5/native-box-20261214/decision_trace.json) · [核验摘要](benchmarks/robodojo-x5/native-box-20261214/summary.json) · [本地交互复盘](pack-results/robodojo-official/console-logs/native-box-20261214/report.html)。本轮未装物品，官方整局 0 分。
+
+**2026-12-14 离线核对**　[单臂搬箱与持物避让](docs/plans/03-robodojo-operator-console.md)已完成离线验收。给定 60 × 60 mm 的箱心区域，慢层在种子 0 改落点、种子 1 暂停清障、种子 2 从已持锤的存档状态改夹点和落点。[交互对照（本地）](pack-results/robodojo-official/console-logs/box-tools-20261214/report.html) · [核验数据](benchmarks/robodojo-x5/box-previews-20261214/verification.json)。该组未执行仿真动作，自主整局待验证。
+
+**2026-12-14 开局决策**　[三次真实慢层开局规划](docs/plans/03-robodojo-operator-console.md)的占用名单均符合存档标注，分别选择预演夹箱壁、抓小车和提锤子。[开局对照（本地）](pack-results/robodojo-official/console-logs/slow-openings-20261214/report.html)保留原始回答。该组仅判断开局，后续预演见上。
+
+**2026-12-14 示范接入**　[慢层经验输入与自主规划验收](docs/plans/03-robodojo-operator-console.md)已记录。四件装箱示范可跨种子提供抓取候选和判断条件，已用模拟接口核对。已有两次满分分别为外部协助规划、同布局固定回放。自主满分仍待验证。
+
+**2026-12-14 布局分析**　[满分轨迹的跨布局审计](docs/plans/03-robodojo-operator-console.md)已完成。按三个种子的开局图人工标注，满分落点在种子 0 未见物品重叠，在种子 1 涉及锤子、小车和牙刷，在种子 2 涉及锤子。种子 0 和 1 的四个旧抓点都偏离对应目标。[交互对照（本地）](pack-results/robodojo-official/console-logs/layout-audit-20261214/report.html)可逐格检查占用。跨布局执行、快慢层与滑移联合控制尚未验证，默认策略未变。
+
+**2026-12-13 四件入箱记录**　[四件入箱与双臂回位](pack-results/robodojo-official/console-logs/four-items-20261213/report.html)在种子 2、布局 0 的首轮和同布局复跑均得官方 **100/100**，`success=true`。两次均在第 1,235 / 1,300 步成功，余 65 步。左手先提锤腾出箱位，右手移箱。左手放牙刷时右手抓鞋，两手在第 823–849 步同时持物。首轮参考同布局抓姿分段执行，复跑固定指令。其他布局与自主规划尚未验证，默认策略未改。[转发视频](pack-results/robodojo-official/console-logs/four-items-20261213/share/双臂装箱仿真-转发版.mp4) · [实施与验收](docs/plans/03-robodojo-operator-console.md) · [复跑记录](pack-results/robodojo-official/console-logs/four-items-20261213/reproduced.json)。
 
 **2026-12-13 三件入箱记录**　[三件入箱与抓鞋准备](pack-results/robodojo-official/console-logs/three-items-20261213/report.html)在种子 2、布局 0 的首轮与同布局复跑均获官方 **50/100**，整局尚未完成。运车提前 96 步，左手夹牙刷时右手放车，左手运牙刷时右手移向鞋子。第 1009 步左手已归位，双爪张开，余 291 步。当时仅对第 779 步开始抓鞋的候选做了离线初筛，未夹鞋，未改默认策略。[三视角录像](pack-results/robodojo-official/console-logs/three-items-20261213/three-camera.mp4) · [实施与验收](docs/plans/03-robodojo-operator-console.md) · [复跑记录](pack-results/robodojo-official/console-logs/three-items-20261213/reproduced.json)。
 

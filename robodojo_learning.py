@@ -124,6 +124,34 @@ class RoboDojoLearning:
         if status == "pending":
             self.jobs.put((path, case))
 
+    @staticmethod
+    def packing_demo():
+        """Read the curated example separately from mutable per-run reviews."""
+        folder = Path(__file__).resolve().parent / "benchmarks" / "robodojo-x5"
+        try:
+            demo = json.loads((folder / "packing_demo.json").read_bytes())
+            source = demo["source"]
+            runs = json.loads((folder / "runs.json").read_bytes())
+            if (source["autonomous_planner"] is not False or len(runs) != 2
+                    or not all(run["actions_sha256"] == source["actions_sha256"]
+                               and run["result"] == {"layout_id": source["layout"],
+                                                     "score": 1.0, "success": True}
+                               and run["end"]["step"] == source["completed_steps"]
+                               for run in runs)):
+                return None
+            guidance = demo["guidance"]
+            return {key: guidance[key] for key in
+                    ("provenance", "grasp_candidates", "decisions", "limits")}
+        except (OSError, ValueError, KeyError, TypeError):
+            return None
+
+    def shared_notes(self, *, item="all", purpose="packing"):
+        """Curated, portable guidance only. Raw reviews and old state remain local to notes()."""
+        from robodojo_experience import Book, recall
+
+        data = Book(self.directory / "x5-memory").snapshot()
+        return recall(data, item=item, purpose=purpose, demo=item != "all", limit=6)
+
     def notes(self, item, seed, layout):
         if item is None:
             return []

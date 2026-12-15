@@ -6,11 +6,13 @@ https://developers.openai.com/api/docs/models
 https://developers.openai.com/api/docs/guides/reasoning
 """
 
+DEFAULT_MODEL = "gpt-6.3-astra"
+DEFAULT_EFFORT = "high"
 STANDARD = ("low", "medium", "high", "xhigh")
 DEEP = (*STANDARD, "max")
 OPTIONAL = ("none", *STANDARD)
 EFFORTS = {
-    "gpt-6.3-astra": DEEP,
+    DEFAULT_MODEL: DEEP,
     "gpt-6.2-astra": DEEP,
     "gpt-6.2-sol": DEEP,
     "gpt-6.1-sol": DEEP,
@@ -34,7 +36,7 @@ EFFORTS = {
     "gpt-4o": (),
     "gpt-4o-mini": (),
 }
-PREVIOUS = ("gpt-6.2-astra", "gpt-6.2-sol")
+PREFERRED = (DEFAULT_MODEL, "gpt-6.2-astra", "gpt-6.2-sol")
 
 
 def compatible_models(available):
@@ -45,6 +47,8 @@ def select_settings(options, model, effort):
     if not isinstance(model, str) or model not in options:
         raise ValueError("当前账号没有这个可用的操控模型")
     supported = options[model]
+    if effort is None and model == DEFAULT_MODEL and DEFAULT_EFFORT in supported:
+        effort = DEFAULT_EFFORT
     if effort is None:
         effort = "low" if "low" in supported else "medium" if supported else None
     if effort is not None and effort not in supported:
